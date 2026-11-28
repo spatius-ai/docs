@@ -17,24 +17,26 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Start Here",
+            "group": "Choose a starting point",
             "icon": "rocket",
             "pages": [
               "getting-started",
-              "concepts/how-it-works"
+              "resources/templates",
+              "resources/build-with-ai"
             ]
           },
           {
-            "group": "Quickstarts",
+            "group": "Build your first app",
             "icon": "bolt",
             "pages": [
               "quickstarts/web-sdk",
+              "quickstarts/first-conversation",
               "quickstarts/ios-sdk",
               "quickstarts/android-sdk"
             ]
           },
           {
-            "group": "Integrations",
+            "group": "Connect an existing app",
             "icon": "plug",
             "pages": [
               "integrations/overview",
@@ -71,9 +73,10 @@
             ]
           },
           {
-            "group": "Concepts",
+            "group": "Understand the Avatar",
             "icon": "lightbulb",
             "pages": [
+              "concepts/how-it-works",
               "concepts/avatar",
               "concepts/avatar-background",
               "concepts/audio",
@@ -91,9 +94,11 @@
             ]
           },
           {
-            "group": "Examples & Support",
+            "group": "Examples and troubleshooting",
             "icon": "book",
             "pages": [
+              "resources/troubleshooting",
+              "resources/versions",
               "resources/demo-projects",
               "resources/faq"
             ]
