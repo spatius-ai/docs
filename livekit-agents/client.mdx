@@ -2,11 +2,14 @@
 title: "LiveKit Agents Integration Client"
 sidebarTitle: "Client"
 description: "Connect a Web client to a LiveKit Agents room and render the avatar."
+hideFooterPagination: true
 ---
+
+import WebWasm from '/snippets/web-wasm.mdx';
 
 ## Before you start
 
-This guide assumes you already have a LiveKit room service and worker. Starting with an empty directory? Follow [Your first Web conversation](/quickstarts/first-conversation) for the token endpoint, dispatch, and runnable client.
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's [Agent Console](https://docs.livekit.io/agents/start/playground/). Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/quickstarts/first-conversation).
 
 - In the browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true`.
 - Complete the [Agent setup](/livekit-agents/server).
@@ -26,7 +29,7 @@ This packaged LiveKit client path is currently available on Web. The native RTC 
 npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
 ```
 
-Configure your build tool to load the AvatarKit WebAssembly assets. See [Toolchain Setup](/sdk-reference/web-sdk/toolchain).
+<WebWasm />
 
 ## Connect and render
 
@@ -77,10 +80,29 @@ The adapter creates and owns the LiveKit `Room` in this path. If your app must s
 
 To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode. See [Conversation state](/sdk-reference/web-sdk/rtc-adapter#conversation-state).
 
+## Check it works
+
+1. **Room connected.** Confirm that the browser joined the room you signed and that the worker received a job for that room. If it has no job, [check dispatch](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
+2. **Voice replies.** Ask a question from the app and listen for one answer. If the room stays quiet, [check the microphone and audio output](/resources/troubleshooting#the-avatar-is-visible-but-i-hear-no-sound).
+3. **Avatar speaks in sync.** Watch the reply in the AvatarKit Web client. If the viewer is black, [check which client renders the Avatar](/resources/troubleshooting#i-see-a-black-screen-in-a-livekit-viewer). For an echo or drifting lips, [check the playback path](/resources/troubleshooting#i-hear-the-reply-but-the-lips-are-out-of-sync).
+
+## Troubleshooting
+
+| Symptom | Check and repair |
+| --- | --- |
+| Room has no worker | Compare the room and registered agent name with the dispatch. Use explicit dispatch for a named worker. |
+| Avatar never appears | Check the WASM response and wait for the first frame before creating the player. |
+| I hear two voices | Check the worker's room output. Let the Avatar provide playback and keep direct agent audio disabled. |
+| Audio works but the mouth stays still | Check `RTCRtpScriptTransform` in this browser and verify motion in the AvatarKit client. |
+
+## Before production
+
+Deploy the [worker](https://docs.livekit.io/deploy/agents/) and an authenticated room-token service for your users. Sign tokens on the server and dispatch the named agent in the same project. From the deployed Web app, start a fresh room and repeat all three checks. Complete the [production checklist](/production/checklist).
+
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Integration demo" icon="github" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/livekit-demo" />
-  <Card title="RTC Adapter API" icon="code" href="/sdk-reference/web-sdk/rtc-adapter" />
-  <Card title="Client lifecycle" icon="arrows-rotate" href="/concepts/lifecycle" />
+  <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
+  <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
+  <Card title="RTC Adapter reference" icon="book" href="/sdk-reference/web-sdk/rtc-adapter" />
 </CardGroup>

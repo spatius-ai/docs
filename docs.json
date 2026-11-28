@@ -14,87 +14,17 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Start",
         "groups": [
           {
-            "group": "Choose a starting point",
-            "icon": "rocket",
+            "group": "Explore",
             "pages": [
               "getting-started",
-              "credentials",
-              "resources/templates",
-              "resources/build-with-ai"
+              "concepts/how-it-works"
             ]
           },
           {
-            "group": "Build your first app",
-            "icon": "bolt",
-            "pages": [
-              "quickstarts/first-conversation",
-              "quickstarts/ios-sdk",
-              "quickstarts/android-sdk"
-            ]
-          },
-          {
-            "group": "Connect an existing app",
-            "icon": "plug",
-            "pages": [
-              "integrations/overview",
-              {
-                "group": "LiveKit Agents",
-                "tag": "Recommended",
-                "pages": [
-                  "livekit-agents/overview",
-                  "livekit-agents/server",
-                  "livekit-agents/client"
-                ]
-              },
-              {
-                "group": "Agora ConvoAI",
-                "tag": "Recommended",
-                "pages": [
-                  "agora-convoai/overview",
-                  {
-                    "group": "Agent setup",
-                    "pages": [
-                      "agora-convoai/convo-ai-agent",
-                      "agora-convoai/ten-extension"
-                    ]
-                  },
-                  "agora-convoai/client"
-                ]
-              },
-              {
-                "group": "Direct Mode",
-                "pages": [
-                  "direct-mode/client"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Understand the Avatar",
-            "icon": "lightbulb",
-            "pages": [
-              "concepts/how-it-works",
-              "concepts/avatar",
-              "concepts/avatar-background",
-              "concepts/audio",
-              "concepts/lifecycle",
-              "concepts/state-events",
-              "concepts/glossary"
-            ]
-          },
-          {
-            "group": "Go to production",
-            "icon": "clipboard-check",
-            "pages": [
-              "production/checklist"
-            ]
-          },
-          {
-            "group": "Pricing",
-            "icon": "credit-card",
+            "group": "Pricing and limits",
             "pages": [
               "pricing/custom-avatar-creation",
               "pricing/realtime-avatar",
@@ -102,32 +32,164 @@
             ]
           },
           {
-            "group": "Examples and troubleshooting",
-            "icon": "book",
+            "group": "Before you start",
             "pages": [
-              "resources/scenario-demos",
-              "resources/troubleshooting",
-              "resources/demo-projects",
+              "credentials",
+              "concepts/avatar",
+              "custom-avatar"
+            ]
+          },
+          {
+            "group": "Build with AI and FAQ",
+            "pages": [
+              "resources/build-with-ai",
               "resources/faq"
             ]
           }
         ]
       },
       {
-        "tab": "SDK Reference",
-        "groups": [
+        "tab": "Realtime",
+        "menu": [
           {
-            "group": "Reference Overview",
-            "icon": "book-open",
-            "pages": [
-              "reference/overview",
-              "reference/sdk-capabilities"
+            "item": "Choose a path",
+            "groups": [
+              {
+                "group": "Choose and prepare",
+                "pages": [
+                  "integrations/overview",
+                  "production/checklist"
+                ]
+              },
+              {
+                "group": "Templates and examples",
+                "pages": [
+                  "resources/templates",
+                  "resources/scenario-demos",
+                  "resources/demo-projects"
+                ]
+              },
+              {
+                "group": "Improve the experience",
+                "pages": [
+                  "concepts/lifecycle",
+                  "concepts/state-events",
+                  "concepts/avatar-background"
+                ]
+              }
             ]
           },
           {
-            "group": "Client SDKs",
-            "icon": "mobile",
+            "item": "Direct",
+            "groups": [
+              {
+                "group": "Play your own audio",
+                "pages": [
+                  "direct-mode/session-token",
+                  "concepts/audio",
+                  "direct-mode/client"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "LiveKit",
+            "groups": [
+              {
+                "group": "Connect an existing agent",
+                "pages": [
+                  "livekit-agents/overview",
+                  "livekit-agents/server",
+                  "livekit-agents/client"
+                ]
+              },
+              {
+                "group": "Build your first agent",
+                "pages": [
+                  "quickstarts/first-conversation"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Agora",
+            "groups": [
+              {
+                "group": "Connect an existing agent",
+                "pages": [
+                  "agora-convoai/overview",
+                  "agora-convoai/convo-ai-agent",
+                  "agora-convoai/ten-extension",
+                  "agora-convoai/client"
+                ]
+              },
+              {
+                "group": "Agora scenario demos",
+                "pages": [
+                  "quickstarts/ios-sdk",
+                  "quickstarts/android-sdk"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Video",
+        "anchors": [
+          {
+            "anchor": "Video guide",
+            "icon": "video",
             "pages": [
+              "video/overview",
+              "api-reference/video-generation"
+            ]
+          },
+          {
+            "anchor": "Create a video",
+            "icon": "film",
+            "href": "/api-reference/videos/create-a-video"
+          },
+          {
+            "anchor": "Get a video job",
+            "icon": "circle-info",
+            "href": "/api-reference/video-jobs/get-a-video-job"
+          },
+          {
+            "anchor": "List video jobs",
+            "icon": "list",
+            "href": "/api-reference/video-jobs/list-video-jobs"
+          }
+        ]
+      },
+      {
+        "tab": "Maintain",
+        "groups": [
+          {
+            "group": "Troubleshoot and get help",
+            "pages": [
+              "resources/troubleshooting",
+              "resources/errors-and-support",
+              "resources/client-error",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Updates and migration",
+            "pages": [
+              "resources/versions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "SDKs and support matrix",
+            "pages": [
+              "reference/overview",
+              "reference/sdk-capabilities",
               {
                 "group": "Web SDK",
                 "pages": [
@@ -142,31 +204,11 @@
             ]
           },
           {
-            "group": "Error Handling",
-            "icon": "triangle-exclamation",
-            "pages": [
-              "resources/client-error"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API Reference",
-        "groups": [
-          {
-            "group": "Start Here",
-            "icon": "rocket",
+            "group": "HTTP API",
             "pages": [
               "api-reference/overview",
               "api-reference/authentication",
-              "api-reference/errors",
-              "api-reference/regions"
-            ]
-          },
-          {
-            "group": "Sessions",
-            "icon": "key",
-            "pages": [
+              "api-reference/regions",
               "api-reference/api-reference",
               "api-reference/auth"
             ]
@@ -182,29 +224,16 @@
           },
           {
             "group": "Video API",
-            "icon": "video",
-            "tag": "Experimental",
-            "pages": [
-              "api-reference/video-generation",
-              {
-                "group": "Endpoints",
-                "openapi": {
-                  "source": "/openapi/video-open-api.json",
-                  "directory": "api-reference"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Changelog",
-        "groups": [
+            "openapi": {
+              "source": "/openapi/video-open-api.json",
+              "directory": "api-reference"
+            },
+            "tag": "Experimental"
+          },
           {
-            "group": "Releases",
-            "icon": "clock",
+            "group": "Terms and IDs",
             "pages": [
-              "resources/versions"
+              "concepts/glossary"
             ]
           }
         ]

@@ -11,7 +11,7 @@ description: "Common questions about Avatars, audio input, integrations, regions
 
 <Accordion title="How do I create a Custom Avatar?">
 
-Use **Create Avatar** in [Spatius Studio](https://app.spatius.ai). The creation flow shows the current image requirements. After creation, use the Avatar's `avatar-id` in your app.
+Upload your image in [Spatius Studio](https://app.spatius.ai), then replace the Avatar ID in your app once creation finishes. See [Create a Custom Avatar](/custom-avatar).
 
 </Accordion>
 
@@ -39,7 +39,7 @@ No. Motion Server receives the audio the Avatar should speak and generates motio
 
 The canonical input is mono 16-bit PCM (`s16le`) at the sample rate configured for the session. Some SDK entry points also accept Opus, and RTC integrations receive audio through their provider path.
 
-The configured format must match the bytes you send. See [Audio](/concepts/audio) and the SDK Reference for platform-specific formats.
+The configured format must match the bytes you send. See [Audio](/concepts/audio) and the SDK Reference for platform-specific formats. If playback fails, [troubleshoot by symptom](/resources/troubleshooting).
 
 </Accordion>
 
@@ -103,7 +103,7 @@ The pricing docs are the source of truth for current rates, allowances, and plan
 
 <Accordion title="How do I get developer support?">
 
-Join the [Spatius Discord](https://discord.com/invite/9HGhZfHZh9). Include the platform, integration, SDK version, region, error output, and a short screen recording when reporting a visual issue.
+For the details to include, see [Errors and support](/resources/errors-and-support). Join the [Spatius Discord](https://discord.com/invite/9HGhZfHZh9). Include the platform, integration, SDK version, region, error output, and a short screen recording when reporting a visual issue.
 
 </Accordion>
 

@@ -1,9 +1,11 @@
 ---
 title: "Your first conversation with an Avatar on the Web"
-sidebarTitle: "Web"
+sidebarTitle: "Build a Web voice agent"
 description: "Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer."
+hideFooterPagination: true
 ---
 
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 
 ## What you'll build
@@ -25,7 +27,9 @@ The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livek
 
 ### Get your credentials
 
-Prepare your [Spatius credentials](/credentials#spatius-studio). Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the starter's interactive setup.
+<SpatiusCredentials />
+
+Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the starter's interactive setup.
 
 <LiveKitCredentials />
 
@@ -38,9 +42,12 @@ Run these commands from the directory where you keep your projects:
 ```sh
 npx create-spatius-app@0.1.6 my-app --stack cloudflare-livekit --package-manager npm --python-package-manager uv --no-install --no-setup --no-interactive
 cd my-app
+# Starter 0.1.6: npm ci fails with EUSAGE.
 npm install
 uv sync --directory agent --frozen --extra dev
 ```
+
+**Temporary install note for starter 0.1.6.** Use `npm install` in the generated project. Its lockfile and overrides are out of sync, so a clean install with `npm ci` can fail. Keep the frozen uv install for the Python worker.
 
 ### 2. Configure the two server processes
 
@@ -63,6 +70,8 @@ If you prefer manual setup, copy `.dev.vars.example` to `.dev.vars` and `agent/.
 
 ### 3. Follow the room token from the API to the agent
 
+The worker registers with `agent_name="spatius-agent"`, which disables automatic dispatch. Keep the explicit `RoomAgentDispatch` in the generated token. It takes effect when the first participant creates the room. For an existing room, dispatch through the backend API. [LiveKit agent dispatch](https://docs.livekit.io/agents/server/agent-dispatch/)
+
 The generator includes the signing and dispatch code. When you click **Start conversation**, this is the contract you can inspect:
 
 1. The page calls `POST /api/session` on **your app's local API**. In `worker/session.ts` the API creates a unique room and participant identity and signs a ten-minute LiveKit token. The token grants that participant permission to join that room, publish, and subscribe.
@@ -74,7 +83,7 @@ The generator includes the signing and dispatch code. When you click **Start con
 
 ### 4. Wait for the first frame before attaching the player
 
-Keep the generated `avatarkitVitePlugin()` in `vite.config.ts`. It serves AvatarKit's WASM as a separate file. In `web/avatar-session.ts`, replace the two adjacent lines that create `view` and `player` with this block. The starter already supplies the imports, `signal`, and cleanup:
+Keep the generated `avatarkitVitePlugin()` in `vite.config.ts`. It serves AvatarKit's WASM as a separate file. When the page opens in step 5, filter the browser's Network panel for `.wasm` and confirm HTTP `200` and `Content-Type: application/wasm`. [WASM setup and verification](/sdk-reference/web-sdk/toolchain) In `web/avatar-session.ts`, replace the two adjacent lines that create `view` and `player` with this block. The starter already supplies the imports, `signal`, and cleanup:
 
 ```typescript
 const avatarView = new AvatarView(avatar, container);
@@ -131,11 +140,14 @@ Wait for the worker to register. The command then starts the API and frontend an
 | Participant joins the room | In the browser Network panel the session request succeeds. In LiveKit, the browser participant appears in the matching `room_name`. |
 | Agent takes this job | The worker handles that room and logs `Spatius voice session started`. Initial worker registration alone does not confirm dispatch. |
 | Avatar renders | You see the Avatar in the app. In this starter the first-frame callback runs before room join. The requested `.wasm` asset returns HTTP `200` with `Content-Type: application/wasm`. |
-| First conversation completes | You hear the answer “five” and the Avatar's mouth moves with the reply. End the conversation and check that the microphone turns off. |
+| Reply audible | Ask the example question and listen for the answer “five.” |
+| Mouth follows the reply | Watch the Avatar's mouth while you hear the answer. End the conversation and check that the microphone turns off. |
 
 <Note>
 LiveKit Agent Console and Playground show a black carrier track for Spatius. View the Avatar in the starter's Web page, where AvatarKit renders the motion data.
 </Note>
+
+If a check fails, start with the [room and dispatch](/resources/troubleshooting#i-joined-the-room-but-nobody-answers), [audio output](/resources/troubleshooting#the-avatar-is-visible-but-i-hear-no-sound), or [lip sync](/resources/troubleshooting#i-hear-the-reply-but-the-lips-are-out-of-sync) check for that stage.
 
 ## Troubleshooting
 
@@ -146,9 +158,14 @@ LiveKit Agent Console and Playground show a black carrier track for Spatius. Vie
 | The page stays on “Preparing your avatar” | Check the WASM response, browser capability, App ID, and Avatar ID. See whether `onFirstRendering` fired. | Restore the generated Vite plugin, choose an accessible Avatar, and wait for the callback before attaching. |
 | You hear two voices | Check whether your own modifications also play a direct agent audio track. | Keep one audio output for the Avatar. When adapting an existing worker, follow the [agent setup](/livekit-agents/server). |
 
+## Before production
+
+Deploy the Python worker and protect the room-token service with your app's authentication. Configure the same LiveKit project and dispatch name on both services. Test a new room on the deployed Web app, including the WASM response, one spoken reply, and the Avatar's mouth movements. [Worker deployment](https://docs.livekit.io/deploy/agents/) · [Production checklist](/production/checklist)
+
 ## Next steps
 
-<CardGroup cols={2}>
-  <Card title="Add an Avatar to an existing worker" icon="robot" href="/livekit-agents/server" />
-  <Card title="Render an Avatar in an existing Web client" icon="globe" href="/livekit-agents/client" />
+<CardGroup cols={3}>
+  <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
+  <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
+  <Card title="RTC Adapter reference" icon="book" href="/sdk-reference/web-sdk/rtc-adapter" />
 </CardGroup>

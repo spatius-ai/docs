@@ -1,21 +1,30 @@
 ---
-title: "Integrations"
-sidebarTitle: "Overview"
-description: "Explore Spatius data flows, then compare delivery latency, development effort, and ideal use cases."
+title: "Choose a realtime path"
+sidebarTitle: "Choose a path"
+description: "Choose an integration by the voice agent or speech audio you already have."
 ---
 
 import { IntegrationFlowExplorer } from "/snippets/integration-flow-explorer.jsx";
+
+## Do you already have a voice agent that can answer you?
+
+Ask it a question and listen for the answer. A room, API key, or registered worker alone cannot answer. If your app already has the speech audio to play, you can go straight to Direct Mode.
+
+<span id="compare-integrations" />
+
+| What you have | Where to start | What to prepare | Client platforms |
+| --- | --- | --- | --- |
+| Speech audio your app can read | [Direct Mode Integration](/direct-mode/session-token) | A short PCM speech clip or TTS chunks and a backend that can issue Spatius Session Tokens | Web, iOS, Android, and Flutter on iOS or Android |
+| A working LiveKit voice agent | [LiveKit Agents Integration](/livekit-agents/overview) | A worker that answers in your LiveKit project and a backend that can sign room tokens | Packaged Web provider. Native iOS and Android require your own provider. Flutter RTC integration is undocumented. |
+| A working Agora voice agent | [Agora Convo AI Integration](/agora-convoai/overview) | A working Agora channel with Convo AI or a TEN graph, and a backend that issues participant tokens | Packaged Web, iOS, and Android providers. Flutter RTC integration is undocumented. |
+| No voice agent or speech source yet | [Build your first voice agent](/quickstarts/first-conversation) | A LiveKit Cloud project, a microphone, and the tools listed in the starter | Web |
+
+For an MP4, start with [video preparation](/video/overview). To embed a ready-made experience, browse the [templates](/resources/templates). For exact SDK capabilities, see the [support matrix](/reference/sdk-capabilities#integration-support).
+
+## Follow the audio
 
 <Frame>
   <IntegrationFlowExplorer />
 </Frame>
 
-## Compare integrations
-
-| Integration | Delivery latency | Dev effort | Best for |
-| --- | --- | --- | --- |
-| **[LiveKit Agents](/livekit-agents/overview)**<br /><span className="spatius-comparison-recommended">Recommended</span> | Low ⚡ | Low 🟢 | LiveKit voice agents |
-| **[Agora Convo AI](/agora-convoai/overview)**<br /><span className="spatius-comparison-recommended">Recommended</span> | Low ⚡ | Low 🟢 | Agora Convo AI or TEN |
-| **[Direct Mode](/direct-mode/client)** | Variable | Medium 🟡 | Audio available on the client |
-
-*Relative delivery latency after audio is produced; Direct Mode varies with the client network.*
+Once your Avatar speaks, work through the [production checklist](/production/checklist). For UI behavior, see the [view lifecycle](/concepts/lifecycle), [state and events](/concepts/state-events), and [backgrounds](/concepts/avatar-background).

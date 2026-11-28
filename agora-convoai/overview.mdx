@@ -6,6 +6,23 @@ description: "Use Agora Convo AI and Spatius to build voice avatars."
 
 import { AgoraConvoAiDiagram } from '/snippets/spatius-diagrams.jsx'
 
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+
+## What you'll build
+
+Add an Avatar to an Agora conversation that already works. Users on Web, iOS, and Android can hear the agent's reply and see the Avatar speak in sync. The [support matrix](/reference/sdk-capabilities#integration-support) lists the packaged providers.
+
+## Before you start
+
+First test your voice agent without the Avatar. Join its channel with your existing client, allow the microphone, ask a question, and listen for the spoken answer. Agora's [test and validation steps](https://docs.agora.io/en/ai/build/build-server-client#test-and-validate) show how to check that the agent joined and receives speech. If you use Agora Agent Studio, you can also [test the agent there](https://docs.agora.io/en/ai/studio/quickstart). If the agent cannot answer, fix voice input and output first. If you have no agent and want to build your first Web conversation, [use the starter](/quickstarts/first-conversation).
+
+<SpatiusCredentials />
+
+## Steps
+
+1. Pick one backend. For an Agora Convo AI agent, [configure the Spatius avatar provider](/agora-convoai/convo-ai-agent). For an existing TEN graph, [wire the TEN extension](/agora-convoai/ten-extension). Issue channel tokens on your backend and give each participant its own UID.
+2. [Connect the client](/agora-convoai/client) on your platform and check the channel, reply audio, and lip movements.
+
 ## Architecture
 
 <Frame>

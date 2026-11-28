@@ -29,10 +29,11 @@ The first skill covers integration and credentials. The second helps the assista
 ```text
 Build a local Web app where I can speak to a Spatius Avatar using LiveKit.
 Start with https://docs.spatius.ai/quickstarts/first-conversation.
-Use its pinned create-spatius-app release, npm and uv, and the generated locks.
+Use its pinned create-spatius-app release. Run npm install and the frozen uv install.
 Use the generated room-token endpoint and dispatch its named Python worker.
 Keep all signing keys on the server. Ask me to enter secrets in local setup.
-Check RTCRtpScriptTransform, WASM loading, and the first-render callback.
+Check RTCRtpScriptTransform and the first-render callback. Verify that the
+separate WASM request returns HTTP 200 with Content-Type application/wasm.
 Show me how to start the app and where to open its AvatarKit Web client.
 Verify the page, room join, worker job, first frame, and one spoken reply
 with matching lip movement. Tell me which checks still need a real account

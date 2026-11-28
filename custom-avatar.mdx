@@ -1,0 +1,35 @@
+---
+title: "Create and use a Custom Avatar"
+sidebarTitle: "Create a Custom Avatar"
+description: "Create an Avatar from your own image and use its ID in your existing integration."
+---
+
+Start with a [Public Avatar](/concepts/avatar#public-avatars) to check that your app works. When you want your own character, create a Custom Avatar from an image.
+
+## Create one in Studio
+
+1. Open [Spatius Studio](https://app.spatius.ai), upload your image for Avatar creation, and follow the image requirements shown there.
+2. Wait for creation to finish, then copy the new **Avatar ID**. Creation runs asynchronously. Use the completed Avatar as your readiness signal.
+3. Replace the Public Avatar ID in the route you already use. Start a new session and verify that you see the new face and hear the same speech.
+
+| Route | Where to set the new Avatar ID |
+| --- | --- |
+| [Direct](/direct-mode/client) | Load the new ID in the client. |
+| [LiveKit](/livekit-agents/server) | Set the worker's Avatar ID or pass it to the Avatar session. Load the same ID in the Web client. |
+| [Agora](/agora-convoai/convo-ai-agent) | Set the provider's `spatius_avatar_id` or the equivalent TEN setting and load the same ID in the client. |
+| [Video](/video/overview) | Set `avatarId` on a new job. Your account must have video access and permission to use that Avatar. |
+
+## Cost and timing
+
+Creation uses **one Avatar Creation**. The Free plan includes Public Avatars and no monthly creations. Paid allowances and extra creation packs are listed in [Custom Avatar creation pricing](/pricing/custom-avatar-creation). Realtime playback and video generation have their own usage charges.
+
+## Create several Avatars with the API
+
+The [Avatar API](/api-reference/overview#how-avatar-creation-works) requires private beta access. Submit one public image URL per creation. Keep each returned `jobId` and poll its job every 5–10 seconds. Use job status to decide when the Avatar is ready. The public documentation gives a polling interval. It does not give a fixed creation time. On `succeeded`, read `avatarId` from the job. On `failed`, inspect the error before retrying. Respect the account's [rate and concurrency limits](/api-reference/errors).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Create an Avatar" icon="image" href="/api-reference/avatars/create-an-avatar" />
+  <Card title="Choose a realtime path" icon="plug" href="/integrations/overview" />
+</CardGroup>

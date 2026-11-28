@@ -3,7 +3,7 @@ name: Spatius
 description: Choose and verify a Spatius realtime Avatar integration, scaffold a Web app, or use the Spatius API for Avatar creation and asynchronous MP4 generation.
 metadata:
   mintlify-proj: spatius
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Build with Spatius
@@ -12,16 +12,20 @@ For a live conversation, the application or voice platform handles ASR, LLM, TTS
 
 ## Choose one path and check the result
 
+Follow the [realtime path selector](https://docs.spatius.ai/integrations/overview.md). Choose a path holds templates, examples, and the shared checklist. Direct, LiveKit, and Agora each have their own menu. For the existing-agent routes, first hear the agent answer a question without an Avatar. If you need to build the voice agent, use the LiveKit starter.
+
 | Task | Start here | Success looks like | Common error and correction |
 | --- | --- | --- | --- |
-| New Web voice app (default) | Follow the [first Web conversation](https://docs.spatius.ai/quickstarts/first-conversation) from an empty directory. Use its pinned `create-spatius-app` release and LiveKit starter. | The worker receives a job for the browser's room. The user hears an answer and sees matching mouth movements. | Combining the scaffold with a different demo's token service, worker, or ports. Use the generated project's own commands and locks. |
-| Embed an existing experience | Choose one of the [nine templates](https://docs.spatius.ai/resources/templates.md) and follow its README for deployment and embedding. | A question on the host page gets a spoken answer from the visible Avatar. | Copying a widget snippet from another template. Use the chosen template's own asset and API origin rules. |
-| Add an Avatar to an existing LiveKit worker | Read [agent setup](https://docs.spatius.ai/livekit-agents/server.md) then [Web client](https://docs.spatius.ai/livekit-agents/client.md). Use `livekit-plugins-spatius` and the Web RTC Adapter. | The dispatched worker and the participant join the same room. The Avatar responds in the app. | A black frame in Agent Console or Playground. Verify playback in the AvatarKit client. |
-| Use Agora Convo AI Integration | Choose [Agora Convo AI](https://docs.spatius.ai/agora-convoai/convo-ai-agent.md) or [TEN Framework](https://docs.spatius.ai/agora-convoai/ten-extension.md), then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). | The client, agent, and avatar publisher join the same channel with distinct UIDs. A reply is audible and visible. | An Avatar joins but stays silent. Match the agent's TTS output rate to the configured avatar sample rate. |
-| Play your own speech audio in real time | Follow [Direct Mode Integration](https://docs.spatius.ai/direct-mode/client.md) and the [Session Token flow](https://docs.spatius.ai/api-reference/auth.md). | After the first frame and connection, the Avatar plays the supplied speech in sync. | Sending microphone input or audio in a different format. Send the Avatar's reply in the format configured for the view. |
-| Create a Custom Avatar | Follow [Spatius API authentication](https://docs.spatius.ai/api-reference/authentication.md) and [Avatar creation](https://docs.spatius.ai/api-reference/avatars/create-an-avatar.md). | The job reaches `succeeded` and returns an `avatarId` you can load. | Passing the submission's `jobId` to AvatarKit. Poll the job for its result. |
-| Render an MP4 | Follow [video generation](https://docs.spatius.ai/api-reference/video-generation.md). Video access is enabled separately. | The job succeeds and its detail includes a working `videoUrl`. | Treating acceptance as a finished video. Poll the job before downloading the file. |
+| Direct: your app supplies speech | [Issue the regional token](https://docs.spatius.ai/direct-mode/session-token.md), [prepare PCM](https://docs.spatius.ai/concepts/audio.md), then [connect the client](https://docs.spatius.ai/direct-mode/client.md). Web requires the Vite plugin or Next.js wrapper. | First frame, connected controller, audible phrase, matching lips. | On Web verify the separate WASM asset returns `200` and `application/wasm`, then initialize audio in a click handler. |
+| LiveKit: existing agent | [Test the worker](https://docs.spatius.ai/livekit-agents/overview.md), [sign and dispatch](https://docs.spatius.ai/livekit-agents/server.md), then [connect Web](https://docs.spatius.ai/livekit-agents/client.md). | The worker handles a job in the participant's room. You hear its answer and see the mouth move in the app. | A named worker needs explicit dispatch. Use `RoomAgentDispatch` on the first participant's token for a new room, or the dispatch API. Configure Web WASM and verify `200` and `application/wasm`. |
+| LiveKit: no voice agent yet | Follow the [pinned Web starter](https://docs.spatius.ai/quickstarts/first-conversation). Keep its token service, named worker, and Vite WASM plugin together. | A browser question gets a spoken, synchronized answer in a fresh room. | For 0.1.6 use `npm install`; `npm ci` can fail with `EUSAGE`. Keep the explicit named dispatch. Verify the WASM response is `200` with `application/wasm`. |
+| Agora: existing voice agent | [Test the agent](https://docs.spatius.ai/agora-convoai/overview.md), choose Convo AI or TEN on the server, then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). Configure Web WASM before loading. | Client, agent, and Avatar publisher join the same channel with distinct UIDs. One reply plays in sync. | Match the TTS rate and publish the microphone. On Web verify a separate WASM request with `200` and `application/wasm`. |
+| Embed an existing experience | Choose a [template](https://docs.spatius.ai/resources/templates.md) and follow its own setup and embed instructions. | A question on the host page gets a spoken answer from the visible Avatar. | Use the selected template's own API origin and assets. |
+| Create a Custom Avatar | Follow [Studio or private beta API creation](https://docs.spatius.ai/custom-avatar.md). | The completed Avatar ID loads in the chosen route. | For the API, poll the submission's `jobId` for `avatarId`. |
+| Video: render an MP4 | Check [video preparation](https://docs.spatius.ai/video/overview.md) and follow [generation and download](https://docs.spatius.ai/api-reference/video-generation.md). | The job succeeds and the downloaded MP4 plays. | Python `urllib` can get `403` with code `1010` using its default User-Agent. Set an application User-Agent when calling the Video API. |
 | Manage Studio resources from a terminal | The [Spatius CLI (Beta)](https://github.com/spatius-ai/spatius-cli) can manage apps, browse Avatars, and submit jobs for enrolled accounts. | The requested resource appears in the CLI output, or a submitted job reaches its terminal state. | Assuming that CLI installation grants API access. Check account enrollment for the operation. |
+
+Use Start for shared credentials, pricing, and AI setup. Use Maintain for [errors and support](https://docs.spatius.ai/resources/errors-and-support.md) and version changes. Use Reference for exact SDK signatures, HTTP fields, the support matrix, and glossary.
 
 For the four example scenes, open [Scenario demos](https://docs.spatius.ai/resources/scenario-demos). Use that project’s own backend. Its iOS and Android demos use Agora Convo AI Integration.
 

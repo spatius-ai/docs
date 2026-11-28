@@ -6,7 +6,17 @@ description: "Use LiveKit Agents and Spatius to build voice avatars."
 
 import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
-Starting from an empty directory? Follow [Your first Web conversation](/quickstarts/first-conversation) to generate the client, room-token service, and worker together. For an existing project, use the agent and client guides below.
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+
+## What you'll build
+
+Give an existing LiveKit voice agent a visible Avatar in your Web app. Its spoken answer and lip movements play together. The packaged client uses Web. Check the [platform matrix](/reference/sdk-capabilities#integration-support) for native provider requirements.
+
+## Before you start
+
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's [Agent Console](https://docs.livekit.io/agents/start/playground/). Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/quickstarts/first-conversation).
+
+<SpatiusCredentials />
 
 ## Architecture
 
@@ -18,9 +28,14 @@ Starting from an empty directory? Follow [Your first Web conversation](/quicksta
 
 Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
 
+## Steps
+
+1. [Set up the worker and room-token service](/livekit-agents/server), including dispatch to the worker you tested.
+2. [Connect the Web client](/livekit-agents/client), then check the first frame, spoken answer, and lip movements.
+
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Agent setup" icon="server" href="/livekit-agents/server" />
-  <Card title="Client" icon="globe" href="/livekit-agents/client" />
+  <Card title="Connect my existing worker" icon="server" href="/livekit-agents/server" />
+  <Card title="Build my first voice agent" icon="microphone" href="/quickstarts/first-conversation" />
 </CardGroup>

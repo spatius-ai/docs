@@ -1,6 +1,6 @@
 ---
 title: "Generate a Video"
-sidebarTitle: "Overview"
+sidebarTitle: "Generate and download"
 description: "Turn an existing Avatar and an audio URL into a downloadable MP4."
 ---
 
@@ -12,9 +12,9 @@ The Video API is in private beta and requires separate access from the Avatar AP
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /v1/open/videos` | Accept a job and return `jobId`, `status`, and `createdAt`. |
-| `GET /v1/open/video-jobs/{jobId}` | Read progress, failure details, and a fresh download URL when ready. |
-| `GET /v1/open/video-jobs` | List your account's jobs, newest first, with optional status filters. |
+| [`POST /v1/open/videos`](/api-reference/videos/create-a-video) | Accept a job and return `jobId`, `status`, and `createdAt`. |
+| [`GET /v1/open/video-jobs/{jobId}`](/api-reference/video-jobs/get-a-video-job) | Read progress, failure details, and a fresh download URL when ready. |
+| [`GET /v1/open/video-jobs`](/api-reference/video-jobs/list-video-jobs) | List your account's jobs, newest first, with optional status filters. |
 
 ## Create, poll, and download
 
@@ -59,6 +59,32 @@ done
 ```
 
 Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `video` settings when needed. The [Create a Video reference](/api-reference/videos/create-a-video) lists every field and response.
+
+### Known issue with Python's standard HTTP client
+
+Calls to `console.spatius.ai/v1/open/` with the default `Python-urllib/x.y` User-Agent can return HTTP `403` with `error code: 1010`. If you use Python's `urllib.request`, identify your application in the `User-Agent` header on API requests. The curl example above already sends a User-Agent. Keep the required App ID and API Key headers on your backend.
+
+For example, to read the job you just created:
+
+```python
+import json
+import os
+from urllib.request import Request, urlopen
+
+def get_video_job(job_id):
+    request = Request(
+        f"https://console.spatius.ai/v1/open/video-jobs/{job_id}",
+        headers={
+            "X-App-ID": os.environ["SPATIUS_APP_ID"],
+            "X-API-Key": os.environ["SPATIUS_API_KEY"],
+            "User-Agent": "my-video-app/1.0",
+        },
+    )
+    with urlopen(request, timeout=30) as response:
+        return json.load(response)
+```
+
+For other `403` responses, check the account's [Video API access](/api-reference/authentication). Use the signed download URL separately, without the app's authentication headers.
 
 ## Access and safe retries
 

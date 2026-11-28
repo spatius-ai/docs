@@ -10,13 +10,36 @@ import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 
 This guide adds an Avatar to your existing worker. To create a new app with a token endpoint and matching dispatch already wired up, follow [Your first Web conversation](/quickstarts/first-conversation).
 
-Use an existing LiveKit Agents worker and a room that your client can join.
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's [Agent Console](https://docs.livekit.io/agents/start/playground/). Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/quickstarts/first-conversation).
 
 ### Get your credentials
 
 Prepare your [Spatius credentials](/credentials#spatius-studio) for the worker. If your worker already has credentials for the correct LiveKit project, keep using them. Otherwise, choose a setup method below.
 
 <LiveKitCredentials />
+
+## Sign the room token and dispatch the agent
+
+On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. A worker configured with `agent_name` receives jobs **only through explicit dispatch**. The worker can be registered while the user's room stays empty.
+
+For a new room, set the dispatch on its first participant's token before signing. In your Node backend directory, install the starter's signing library with `npm install livekit-server-sdk@2.19.1`. This example assumes a fixed Avatar ID configured on the worker. Supply the unique room name, participant identity, and registered agent name from your server:
+
+```typescript
+import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk'
+
+export async function signRoomToken(room: string, identity: string, agentName: string) {
+  const token = new AccessToken(process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET, {
+    identity, ttl: '10m',
+  })
+  token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true })
+  token.roomConfig = new RoomConfiguration({
+    agents: [new RoomAgentDispatch({ agentName })],
+  })
+  return await token.toJwt()
+}
+```
+
+Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its [named worker](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/src/agent.py).
 
 ## Install
 

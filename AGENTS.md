@@ -33,28 +33,27 @@ pnpm check
 
 ## Navigation: `docs.json` is the single source of truth
 
-Mintlify reads `docs.json` and serves only what is referenced from `navigation.tabs[*].groups[*].pages`. Files on disk that are not referenced exist but are unreachable through the sidebar. If you add a new `.mdx` and it doesn't appear in the sidebar, the most likely cause is a missing `docs.json` entry. Always check `docs.json` before assuming a page is reachable.
+Use five top-level tabs in this order: **Start**, **Realtime**, **Video**, **Maintain**, and **Reference**. Register every public page in the navigation tree and list every page and generated OpenAPI operation in `llms.txt`. Preserve published paths when changing navigation.
 
-Use four top-level tabs: **Guides**, **SDK Reference**, **API Reference**, and **Changelog**.
-
-- **Guides** follows reader tasks. **Choose a starting point** routes readers to a preview, template, existing app, first app, API, or coding agent. In **Build your first app**, the single **Web** entry is the pinned `create-spatius-app` first-conversation tutorial. Label the iOS and Android quickstarts as Agora scenario demos. **Examples and troubleshooting** owns the **Scenario demos** page for Web, iOS, and Android. Point default Web links in Welcome, the AI index, and the skill to the first-conversation tutorial.
-- **Connect an existing app** groups LiveKit Agents, Agora ConvoAI (including agent setup), and Direct Mode. **Understand the Avatar** holds concepts and the **Glossary**. Define each term with its point of use, published field or setting where applicable, and a link. Link the glossary from the AI index and skill. **Go to production** holds the prelaunch checklist. Link every check to its published source. **Pricing** owns plan limits and billing terms.
-- **SDK Reference** owns the reference overview, capability matrix, Web (including its RTC Adapter), iOS, Android, Flutter, and client error handling.
-- **API Reference** owns all backend HTTP interfaces. Put regions and endpoints in **Start Here** and the regional token endpoint and auth flow in **Sessions**. The Avatar API and Video API groups contain their operation pages generated from the two files in `openapi/`. Their access requirements and authentication differ from Session Token issuance.
-- **Changelog** owns **Versions and changes** in **Releases**. Date release records, list them newest first, and give the version and public source for each entry. Keep example dependency pins distinct from package publication dates.
+- **Start** owns the home page, product explanation, pricing, shared credentials, Public and Custom Avatar preparation, AI setup, and FAQ. Route from home by what the reader already has.
+- **Realtime** uses `tab.menu` in this order: **Choose a path**, **Direct**, **LiveKit**, **Agora**. Give each menu item its own groups. Choose a path holds the support summary, production checklist, templates, examples, and shared experience guides. Link the experience guides from each route. Keep Direct audio guidance in Direct. Keep the no-agent Web starter under LiveKit and label the native Agora scenario demos under Agora. Use `hideFooterPagination: true` at route and standalone tutorial endings to keep automatic pagination within the chosen route.
+- **Video** owns preparation and the generation guide. Link to the three operation pages from the video sidebar. Generate each operation once under Reference.
+- **Maintain** owns symptom-based troubleshooting, client and HTTP error lookup, support, and dated versions and migrations. Keep release records newest first, cite public release sources, and distinguish example pins from publication dates.
+- **Reference** owns the SDK and integration support matrix, the four platform references, Web toolchain and RTC Adapter, HTTP API authentication, regions, Session Tokens, Avatar and Video operations, and glossary. Preserve each API's access requirements and credential contract.
 
 LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration are the public realtime paths. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
 
 **Withdrawn integration (do not reintroduce):** Backend Mode is withdrawn from all public documentation. Do not present, compare, recommend, or link it, including incidental mentions, mode tables, diagrams, demo links, and FAQ answers. Do not document client SDK APIs or driving-mode values that only serve it (the application feeding audio or motion data into AvatarKit itself), and do not reintroduce the Python, Go, or JavaScript Server SDK reference pages, the Server Error Handling page, or a Server SDK capability section. The removed URLs are kept only as `docs.json` redirects.
 
-**Task pages** use these headings in order:
+**Realtime routes** cover these seven sections in reading order. An existing-agent route can span the overview, backend, and client pages. Other task guides use the sections relevant to their task.
 
 1. **What you'll build** gives the result a reader can see or hear.
 2. **Before you start** names the account, server-only credentials, client-safe values, tools, and required runtime capabilities.
 3. **Steps** follows one runnable example. Give complete commands or code for the chosen path, name the working directory, and pin reproducible examples to a release or commit and its lockfiles.
 4. **Check it works** gives observable checkpoints from startup through the user's first successful result.
 5. **Troubleshooting** starts with a symptom, then gives a likely cause, a way to confirm it, and a repair.
-6. **Next steps** links to the next task or its detailed reference.
+6. **Before production** explains which development services or settings to replace and links to the shared checklist.
+7. **Next steps** links to Custom Avatars, the shared experience guides, and the relevant reference.
 
 Reference pages, troubleshooting lookups, and directories can use the structure that suits the lookup. Integration overviews help readers choose a starting point based on what they already have. Keep existing-project server and client instructions linked to each other and to the first-run guide. Keep the public page inventory in the root `llms.txt` in sync with navigation, including generated OpenAPI pages.
 
@@ -75,7 +74,7 @@ Rules for editing concept pages:
 
 - **Do** include task-oriented narrative, mental model framing, shared-state warnings, links between concepts, and links out to `sdk-reference/` for exact signatures.
 - **Don't** put cross-platform code-tab walls (Web / iOS / Android / Flutter snippets), method signatures, return-type tables, or anything that would need to be rewritten when an SDK ships a new version. Those live in `sdk-reference/{web,ios,android,flutter}-sdk/api-reference.mdx` (and `web-sdk/reference.mdx`).
-- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under **Integrations**.
+- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under the corresponding **Realtime** menu item.
 
 ## Brand and naming (strict)
 
@@ -83,7 +82,7 @@ Use these names verbatim everywhere — including running prose, headings, code 
 
 | Term | Meaning |
 |------|---------|
-| **Spatius** | The product. Never use earlier internal brand names (any variant of the prior org or product spelling). |
+| **Spatius** | The product. Use the current product name. Preserve a verified historical package identifier only when mapping it to its replacement in the migration guide. |
 | **Motion Server** | The cloud service. Input: agent audio. Output: motion data. |
 | **motion data** | The driving data stream produced by Motion Server, ~10–15 KB/s, consumed by the on-device avatar to speak. Lowercase except at sentence start. |
 | **Avatar** / **avatar assets** | The rendered 3D character and its resources (model, textures, metadata). "Avatar" refers to the entity; "avatar assets" refers to the downloadable bundle. |
@@ -91,8 +90,8 @@ Use these names verbatim everywhere — including running prose, headings, code 
 | **Custom Avatar** | An Avatar created by the user. Use this name for every user-created Avatar; never "Personal Avatar". Keep API field names and URL paths as published. |
 | **AvatarKit** | The client-side core SDK that handles rendering and playback. |
 | **`@spatius/avatarkit-rtc`** | The RTC adapter package. Always lowercase, hyphenated, fully scoped. |
-| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The concise navigation label is "LiveKit Agents"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
-| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The concise navigation label is "Agora ConvoAI". |
+| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The Realtime menu label is "LiveKit"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
+| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The Realtime menu label is "Agora". |
 | **Direct Mode Integration** | The public name for the path that maps to `DrivingServiceMode.direct` in SDK code. |
 | **`ConnectionState`** / **`ConversationState`** | The two state enum types. Always in code style with this exact casing. |
 
