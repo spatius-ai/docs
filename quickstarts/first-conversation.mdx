@@ -21,7 +21,7 @@ typeof globalThis.RTCRtpScriptTransform !== 'undefined'
 
 Continue when the result is `true`. The LiveKit RTC Adapter needs this capability to extract motion data, even on a browser that can already join a voice call.
 
-The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livekit-client` **2.22.2**, and `livekit-server-sdk` **2.19.1**. The Python lockfile resolves both `livekit-agents` and `livekit-plugins-spatius` to **1.8.1**. Use the supplied locks for this walkthrough. [Web dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/package-lock.json) · [Python dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/uv.lock)
+The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livekit-client` **2.22.2**, and `livekit-server-sdk` **2.19.1**. The Python lockfile resolves both `livekit-agents` and `livekit-plugins-spatius` to **1.8.1**. Keep the starter’s SDK pins and its Python lockfile for this walkthrough. [Web dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/package-lock.json) · [Python dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/uv.lock)
 
 ## Steps
 
@@ -32,7 +32,7 @@ Run these commands from the directory where you keep your projects:
 ```sh
 npx create-spatius-app@0.1.6 my-app --stack cloudflare-livekit --package-manager npm --python-package-manager uv --no-install --no-setup --no-interactive
 cd my-app
-npm ci
+npm install
 uv sync --directory agent --frozen --extra dev
 ```
 
