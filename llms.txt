@@ -11,10 +11,11 @@
 
 ## Choose your path
 
-1. **Default: new Web + LiveKit app.** Follow “Your first conversation with an Avatar on the Web”. It covers the generated room-token service, named worker and Web client.
+1. **Default: new Web + LiveKit app.** Follow the [first Web conversation](https://docs.spatius.ai/quickstarts/first-conversation) using its pinned `create-spatius-app` release. It covers the generated room-token service, named worker and Web client.
 2. **Embed a ready-made experience.** Open “Templates and scaffolding”, choose a use case, and follow that repository's deployment and embed instructions.
 3. **Connect an existing app.** Use LiveKit Agents or Agora Convo AI for a room-based voice agent. Use Direct Mode Integration when you already produce the Avatar's speech audio.
 4. **Create an Avatar or an MP4 on the backend.** Read Spatius API Authentication, then the selected operation and its job detail page. Avatar and Video access are enabled separately.
+5. **Explore the four example scenes.** [Scenario demos](https://docs.spatius.ai/resources/scenario-demos) uses a separate demo backend for Web, iOS, and Android. The two native demos use Agora.
 
 ## Read in this order
 
@@ -22,6 +23,7 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Key facts
 
+- The [Glossary](https://docs.spatius.ai/concepts/glossary) maps Studio terms, client and server responsibilities, and published field names.
 - [Credentials by integration](https://docs.spatius.ai/credentials) lists where to get each value, the environment variable to set, and which values stay on the server.
 - The client may receive the App ID and Avatar ID. Direct Mode uses a short-lived Session Token issued by your backend for the client's region. RTC clients receive provider-scoped room or channel credentials.
 - Regions are `us-west`, `ap-northeast`, and `cn-beijing`. AvatarKit and the current LiveKit plugin can select a region automatically. Leave endpoint overrides unset during normal setup.
@@ -30,7 +32,7 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Agent resources
 
-- [Default first conversation](https://docs.spatius.ai/quickstarts/first-conversation.md) — follow the complete Web + LiveKit starter from credentials to a spoken reply.
+- [Default first conversation](https://docs.spatius.ai/quickstarts/first-conversation) — follow the complete Web + LiveKit starter from credentials to a spoken reply.
 
 - [Spatius skill](https://docs.spatius.ai/skill.md) — credential ownership, runtime rules, route-specific checks, and common mistakes.
 - [Documentation MCP](https://docs.spatius.ai/mcp) — search the documentation from an MCP client.
@@ -46,10 +48,9 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Guides — Build your first app
 
-- [Web Quickstart](https://docs.spatius.ai/quickstarts/web-sdk.md) — Create a voice app with the Spatius starter, or run a ready-made scene with LiveKit or Agora.
-- [Your first conversation with an Avatar on the Web](https://docs.spatius.ai/quickstarts/first-conversation.md) — Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer.
-- [iOS Quickstart](https://docs.spatius.ai/quickstarts/ios-sdk.md) — Run the native iOS scenario demo with AvatarKit.
-- [Android Quickstart](https://docs.spatius.ai/quickstarts/android-sdk.md) — Run the native Android scenario demo with AvatarKit.
+- [Your first conversation with an Avatar on the Web](https://docs.spatius.ai/quickstarts/first-conversation) — Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer.
+- [iOS Agora scenario demo](https://docs.spatius.ai/quickstarts/ios-sdk.md) — Run the four scenes on iOS with Agora Convo AI Integration.
+- [Android Agora scenario demo](https://docs.spatius.ai/quickstarts/android-sdk.md) — Run the four scenes on Android with Agora Convo AI Integration.
 
 ## Guides — Connect an existing app
 
@@ -71,6 +72,11 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 - [Audio](https://docs.spatius.ai/concepts/audio.md) — How avatar speech audio is formatted, sent, finalized, and interrupted for synchronized Avatar playback.
 - [Client Lifecycle](https://docs.spatius.ai/concepts/lifecycle.md) — The AvatarKit client lifecycle from initialization and asset loading through rendering, interaction, and cleanup.
 - [Client State & Events](https://docs.spatius.ai/concepts/state-events.md) — The two client state dimensions to observe: Avatar conversation playback and Direct Mode connectivity.
+- [Glossary](https://docs.spatius.ai/concepts/glossary) — Product terms, where you use them, and their API or SDK names.
+
+## Guides — Go to production
+
+- [Production checklist](https://docs.spatius.ai/production/checklist) — Check secret handling, token issuance, regions, plan limits, recovery, Web assets, and the demo backend.
 
 ## Guides — Pricing
 
@@ -80,14 +86,14 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Guides — Examples and troubleshooting
 
+- [Scenario demos](https://docs.spatius.ai/resources/scenario-demos) — Run a scene on Web with LiveKit or Agora, or follow the native Agora instructions for iOS and Android.
 - [Troubleshoot by symptom](https://docs.spatius.ai/resources/troubleshooting.md) — Find the first failed checkpoint in a live conversation or an Avatar creation job and verify the repair.
-- [Versions and changes](https://docs.spatius.ai/resources/versions.md) — Look up published SDK versions, reproduce the dependencies used by an example, and migrate deprecated calls.
-- [Demo Projects](https://docs.spatius.ai/resources/demo-projects.md) — Choose a complete scenario quickstart or a runnable integration demo.
+- [Demo Projects](https://docs.spatius.ai/resources/demo-projects.md) — Find the four scenario demos or a runnable project for your integration.
 - [FAQ](https://docs.spatius.ai/resources/faq.md) — Common questions about Avatars, audio input, integrations, regions, and developer support.
 
 ## SDK Reference — Reference Overview
 
-- [Reference Overview](https://docs.spatius.ai/reference/overview.md) — A lookup map for Spatius Client SDKs, Session Token API pages, regions, endpoints, and error codes.
+- [Reference Overview](https://docs.spatius.ai/reference/overview.md) — Find client SDK signatures, compare capabilities, and recover from client errors.
 - [SDK Capability Matrix](https://docs.spatius.ai/reference/sdk-capabilities.md) — Documented Spatius client SDK capabilities across Web, iOS, Android, and Flutter.
 
 ## SDK Reference — Client SDKs
@@ -99,24 +105,21 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 - [Android SDK Reference](https://docs.spatius.ai/sdk-reference/android-sdk/api-reference.md) — Browse the Android AvatarKit SDK API reference.
 - [AvatarKit Flutter SDK Reference](https://docs.spatius.ai/sdk-reference/flutter-sdk/api-reference.md) — AvatarKit Flutter SDK reference for Direct Mode, state callbacks, and demos.
 
-## SDK Reference — Session Token API
-
-- [Session Token API](https://docs.spatius.ai/api-reference/api-reference.md) — Console API endpoint for issuing Spatius Session Tokens.
-- [Session Token Auth Flow](https://docs.spatius.ai/api-reference/auth.md) — How Direct Mode clients obtain and use Spatius Session Tokens without exposing backend API Keys.
-
-## SDK Reference — Regions & Endpoints
-
-- [Regions](https://docs.spatius.ai/api-reference/regions.md) — Supported Spatius regions, endpoint composition, credential portability, and advanced endpoint override notes.
-
 ## SDK Reference — Error Handling
 
 - [Client Error Handling](https://docs.spatius.ai/resources/client-error.md) — How to classify and recover from AvatarKit loading, connection, audio, playback, and runtime errors.
 
 ## API Reference — Start Here
 
-- [Spatius API](https://docs.spatius.ai/api-reference/overview.md) — Access and manage resources in Spatius Studio programmatically.
+- [Spatius API](https://docs.spatius.ai/api-reference/overview.md) — Choose the regional Session Token endpoint or the Avatar and Video APIs.
 - [Spatius API Authentication](https://docs.spatius.ai/api-reference/authentication.md) — Authenticate Spatius API requests with the X-App-ID and X-API-Key header pair.
 - [Spatius API Errors and Limits](https://docs.spatius.ai/api-reference/errors.md) — Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for Avatar and Video APIs.
+- [Regions](https://docs.spatius.ai/api-reference/regions.md) — Supported Spatius regions, endpoint composition, credential portability, and advanced endpoint override notes.
+
+## API Reference — Sessions
+
+- [Session Token API](https://docs.spatius.ai/api-reference/api-reference.md) — Console API endpoint for issuing Spatius Session Tokens.
+- [Session Token Auth Flow](https://docs.spatius.ai/api-reference/auth.md) — How Direct Mode clients obtain and use Spatius Session Tokens without exposing backend API Keys.
 
 ## API Reference — Avatar API
 
@@ -132,3 +135,7 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 - [Create a Video](https://docs.spatius.ai/api-reference/videos/create-a-video.md) — POST `/videos`.
 - [Get a Video Job](https://docs.spatius.ai/api-reference/video-jobs/get-a-video-job.md) — GET `/video-jobs/{jobId}`.
 - [List Video Jobs](https://docs.spatius.ai/api-reference/video-jobs/list-video-jobs.md) — GET `/video-jobs`.
+
+## Changelog — Releases
+
+- [Versions and changes](https://docs.spatius.ai/resources/versions.md) — Read dated Web releases, look up SDK versions, reproduce the dependencies used by an example, and migrate deprecated calls.

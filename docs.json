@@ -30,7 +30,6 @@
             "group": "Build your first app",
             "icon": "bolt",
             "pages": [
-              "quickstarts/web-sdk",
               "quickstarts/first-conversation",
               "quickstarts/ios-sdk",
               "quickstarts/android-sdk"
@@ -82,7 +81,15 @@
               "concepts/avatar-background",
               "concepts/audio",
               "concepts/lifecycle",
-              "concepts/state-events"
+              "concepts/state-events",
+              "concepts/glossary"
+            ]
+          },
+          {
+            "group": "Go to production",
+            "icon": "clipboard-check",
+            "pages": [
+              "production/checklist"
             ]
           },
           {
@@ -98,8 +105,8 @@
             "group": "Examples and troubleshooting",
             "icon": "book",
             "pages": [
+              "resources/scenario-demos",
               "resources/troubleshooting",
-              "resources/versions",
               "resources/demo-projects",
               "resources/faq"
             ]
@@ -135,21 +142,6 @@
             ]
           },
           {
-            "group": "Session Token API",
-            "icon": "key",
-            "pages": [
-              "api-reference/api-reference",
-              "api-reference/auth"
-            ]
-          },
-          {
-            "group": "Regions & Endpoints",
-            "icon": "globe",
-            "pages": [
-              "api-reference/regions"
-            ]
-          },
-          {
             "group": "Error Handling",
             "icon": "triangle-exclamation",
             "pages": [
@@ -167,7 +159,16 @@
             "pages": [
               "api-reference/overview",
               "api-reference/authentication",
-              "api-reference/errors"
+              "api-reference/errors",
+              "api-reference/regions"
+            ]
+          },
+          {
+            "group": "Sessions",
+            "icon": "key",
+            "pages": [
+              "api-reference/api-reference",
+              "api-reference/auth"
             ]
           },
           {
@@ -192,6 +193,18 @@
                   "directory": "api-reference"
                 }
               }
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "groups": [
+          {
+            "group": "Releases",
+            "icon": "clock",
+            "pages": [
+              "resources/versions"
             ]
           }
         ]
@@ -349,19 +362,19 @@
     },
     {
       "source": "/quickstarts/overview",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/quickstarts/first-conversation"
     },
     {
       "source": "/quickstarts/overview.md",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/quickstarts/first-conversation"
     },
     {
       "source": "/quickstarts/livekit-agents",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/quickstarts/first-conversation"
     },
     {
       "source": "/quickstarts/livekit-agents.md",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/quickstarts/first-conversation"
     },
     {
       "source": "/quickstarts/flutter-sdk",
@@ -402,6 +415,16 @@
     {
       "source": "/getting-started/how-to-integrate.md",
       "destination": "/integrations/overview"
+    },
+    {
+      "source": "/quickstarts/web-sdk",
+      "destination": "/resources/scenario-demos",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/web-sdk.md",
+      "destination": "/resources/scenario-demos",
+      "permanent": true
     }
   ],
   "customCSS": "/custom.css",

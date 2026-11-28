@@ -1,28 +1,27 @@
 ---
 title: "Spatius API"
 sidebarTitle: "Overview"
-description: "Access and manage resources in Spatius Studio programmatically."
+description: "Find the HTTP endpoints for Direct Mode Session Tokens, Avatar creation, and video generation."
 ---
 
-The Spatius API lets your backend create and manage avatars, and generate downloadable videos from an existing Avatar and audio.
+Choose the API for the result your backend needs.
 
-| API group | Input | Result |
+| API group | Backend request | Result |
 | --- | --- | --- |
-| Avatar API | Source image URL | A Custom Avatar for SDK integrations. |
-| [Video API](/api-reference/video-generation) | Avatar ID and audio URL | An asynchronous job and a downloadable MP4. |
-
-```
-https://console.spatius.ai/v1/open
-```
+| [Sessions](/api-reference/api-reference) | Send the API Key and `expireAt` to the [regional Console API](/api-reference/regions). | A short-lived `sessionToken` for a Direct Mode client. |
+| [Avatar API](/api-reference/avatars/create-an-avatar) | Submit a source image URL. | A creation job that returns the Custom Avatar's ID when it succeeds. |
+| [Video API](/api-reference/video-generation) | Submit an Avatar ID and an audio URL. | A render job that produces a downloadable MP4. |
 
 ## Before you start
 
 ### Get your credentials
 
-Prepare the App ID and server-only key for your [Spatius API requests](/api-reference/authentication#get-your-credentials).
+For **Sessions**, use the [Direct Mode auth flow](/api-reference/auth). Your backend issues a token in the region where the client will connect to Motion Server.
+
+For the **Avatar API and Video API**, send the App ID and server-only API Key to `https://console.spatius.ai/v1/open`. [Request headers](/api-reference/authentication)
 
 <Warning>
-The Spatius API is currently in **private beta** and is not available to all users. To request access, submit a feedback ticket at [app.spatius.ai/feedback/create](https://app.spatius.ai/feedback/create). If you receive `forbidden` with "API Avatar creation is disabled" or "Open API access is not configured", your account has not been enrolled yet. Video access is enabled separately; Avatar API access alone does not enable video generation.
+Avatar API and Video API access are in **private beta**. Request access through [Studio feedback](https://app.spatius.ai/feedback/create). Each API requires its own enrollment. If you receive `forbidden` with "API Avatar creation is disabled" or "Open API access is not configured", check your account's access for that operation.
 </Warning>
 
 ## How avatar creation works

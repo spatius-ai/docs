@@ -1,0 +1,43 @@
+---
+title: "Glossary"
+description: "Match Spatius terms to the Studio, server, or client that uses them and the names you will see in code."
+---
+
+## Avatars and identifiers
+
+| Term | Meaning | Where you use it | Field or setting |
+| --- | --- | --- | --- |
+| [Avatar](/concepts/avatar) | The 3D character AvatarKit renders on the user's device. | Select it in Studio and render it on the client. | [Get an Avatar](/api-reference/avatars/get-an-avatar) returns `avatar.id`. |
+| [Public Avatar](/concepts/avatar#public-avatars) | An official Avatar or an Avatar another user has made public. | Choose it in the Studio library and load it on the client. | `SPATIUS_AVATAR_ID` selects the character. |
+| [Custom Avatar](/concepts/avatar#custom-avatars) | Any Avatar you create yourself. | Create it in Studio or through the Avatar API, then use its ID in your app. | A successful [creation job](/api-reference/avatar-jobs/get-an-avatar-job) returns `job.avatarId`. |
+| [avatar assets](/concepts/avatar) | The downloadable resources AvatarKit needs to render an Avatar. | The client SDK loads the bundle before rendering. | On Web, `AvatarManager.shared.load(avatarId)` loads the assets. |
+| [Avatar ID](/credentials#spatius-studio) | The identifier for a specific Avatar. | Pass it to the client to load the Avatar or to the Video API to render it. | `SPATIUS_AVATAR_ID`, Video API request field `avatarId`. |
+| [App ID](/credentials#spatius-studio) | The client-safe identifier for a Spatius app. | Use it on the client to initialize AvatarKit and on the backend to identify the app. | `SPATIUS_APP_ID`, Web SDK `appId`, Avatar and Video header `X-App-ID`. |
+
+## Credentials and regions
+
+| Term | Meaning | Where you use it | Field or setting |
+| --- | --- | --- | --- |
+| [API Key](/credentials#spatius-studio) | A secret that authenticates requests for a Spatius app. | Keep it on the backend or voice worker. | `SPATIUS_API_KEY`, HTTP header `X-API-Key`. |
+| [Session Token](/api-reference/auth) | A short-lived credential for a Direct Mode connection to Motion Server. | Your backend obtains it and passes it to the client before connecting. | The regional Console API accepts `expireAt` and returns `sessionToken`. |
+| [Region](/api-reference/regions) | A Spatius deployment location for runtime connections and token issuance. | AvatarKit and the LiveKit plugin can select one automatically. The Direct Mode token issuer and client must use the same region. | `SPATIUS_REGION` for integrations that support an explicit pin. |
+
+## Runtime and integrations
+
+| Term | Meaning | Where you use it | Code or configuration |
+| --- | --- | --- | --- |
+| [Motion Server](/concepts/how-it-works) | The cloud service that turns the Avatar's speech audio into motion data. | The voice integration or Direct Mode client sends the reply audio to this service. | Advanced override: `SPATIUS_INGRESS_ENDPOINT`. See [regional endpoints](/api-reference/regions). |
+| [motion data](/concepts/how-it-works) | The driving data that synchronizes the Avatar's movements with its speech. | Motion Server produces it and AvatarKit consumes it on the client. | — |
+| [AvatarKit](/reference/sdk-capabilities) | The client SDK that loads avatar assets, renders the Avatar, and plays its speech. | Web, iOS, Android, and Flutter clients. | Web package `@spatius/avatarkit`. |
+| [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) | The client transport adapter that connects AvatarKit to an RTC room's Avatar stream. | Web clients use LiveKit or Agora. The iOS and Android RTC packages bundle an Agora provider. | Web package `@spatius/avatarkit-rtc`, iOS `AvatarKitRTC`, Android `ai.spatius:avatarkit-rtc`. |
+| [Direct Mode Integration](/direct-mode/client) | The client connects to Motion Server to animate the Avatar from speech audio your app supplies. | Your backend issues the Session Token and the client sends the speech audio. | `DrivingServiceMode.direct`. |
+| [LiveKit Agents Integration](/livekit-agents/overview) | A LiveKit worker uses the Spatius plugin to publish the Avatar's reply into a LiveKit room. | Run the plugin on the worker and render the reply with AvatarKit on the Web client. | Worker package `livekit-plugins-spatius`, client mode `DrivingServiceMode.rtc`. |
+| [Agora Convo AI Integration](/agora-convoai/overview) | An Agora Convo AI agent or TEN Framework extension delivers the Avatar's reply through an Agora channel. | Configure the agent on the server and render in a Web, iOS, or Android client. | Agora agent sets `properties.avatar.vendor` to `spatius`. TEN uses `spatius_avatar_python`. |
+
+## Plans and usage
+
+| Term | Meaning | Where you use it | Field or setting |
+| --- | --- | --- | --- |
+| [Avatar Creations](/pricing/custom-avatar-creation) | The units spent on creating Custom Avatars. | Check the Studio balance before submitting a creation job from your backend. | When the balance is too low, the API returns `insufficient_avatar_units`. |
+| [Credits](/pricing/realtime-avatar) | The units consumed by realtime Avatar sessions and [video generation](/pricing/video-generation), each at its own per-minute rate. | Studio account billing for realtime sessions and video jobs. | — |
+| [Custom Avatar slots](/pricing/custom-avatar-creation#included-creations) | The number of Custom Avatars your plan lets you keep. | Studio account. Paid plans have unlimited slots during beta. Each creation still uses the creation allowance or an extra creation. | — |

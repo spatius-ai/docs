@@ -1,0 +1,17 @@
+---
+title: "Production checklist"
+description: "Check credentials, regions, plan limits, client recovery, and Web assets before releasing your Avatar app."
+---
+
+## Backend and credentials
+
+- **Keep signing keys on the server.** Check that the browser bundle, mobile app, and session response contain no Spatius API Key, LiveKit signing secret, or Agora App Certificate. A client can receive the App ID, Avatar ID, and the short-lived credential for its integration. [Credentials by integration](/credentials)
+- **Issue Direct Mode tokens for new connections.** On your backend, call `POST /v1/console/session-tokens` with `X-API-Key`. Set `expireAt` to a Unix timestamp in seconds strictly after now and less than 24 hours ahead. Give the client the returned `sessionToken` before it connects. Obtain a fresh token for the next connection. Expiry leaves an established connection open. [Session Token request](/api-reference/api-reference) · [Auth flow and expiration](/api-reference/auth#token-expiration)
+- **Check your runtime region.** AvatarKit and the LiveKit plugin support automatic selection. If you pin a region, use a supported value. For Direct Mode, issue tokens from the Console API in the client's region. Leave advanced endpoint overrides unset for a normal deployment. [Regions and endpoints](/api-reference/regions)
+- **Keep the scenario backend private.** Its configuration and session endpoints accept unauthenticated requests. Run that backend only on your machine or a trusted LAN. [Scenario demos](/resources/scenario-demos) · [Demo backend and endpoints](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
+
+## Capacity and recovery
+
+- **Check both realtime session limits.** Compare the number of people you expect to be connected at once and the length of the longest call with your plan's concurrent sessions and maximum session length. [Limits by plan](/pricing/realtime-avatar#session-limits)
+- **Handle client errors by cause.** For transient connection failures, retry with backoff and stop after a bounded number of attempts. For an expired Direct Mode token, get a fresh one. For an unsupported device, surface the failure to the user. [Client Error Handling](/resources/client-error)
+- **Verify WebAssembly on the deployed Web client.** Serve both AvatarKit WASM builds as separate assets. Open the app and inspect the requested `.wasm` file in the browser's Network panel. It must return HTTP `200` with `Content-Type: application/wasm`. [Toolchain setup and verification](/sdk-reference/web-sdk/toolchain)

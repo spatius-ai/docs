@@ -3,6 +3,21 @@ title: "Versions and changes"
 description: "Look up published SDK versions, reproduce the dependencies used by an example, and migrate deprecated calls."
 ---
 
+## Release history
+
+Stable npm releases of the Web SDK, its RTC Adapter, and the Web starter from October 1 through November 28, 2026. Dates are npm publication dates in UTC.
+
+| Published (UTC) | Package | Version | Source |
+| --- | --- | --- | --- |
+| 2026-11-23 | `@spatius/avatarkit` | 1.3.13 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit) |
+| 2026-11-17 | `@spatius/avatarkit` | 1.3.12 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit) |
+| 2026-11-06 | `create-spatius-app` | 0.1.6 | [npm publication record](https://registry.npmjs.org/create-spatius-app) |
+| 2026-11-03 | `@spatius/avatarkit` | 1.3.11 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit) |
+| 2026-10-20 | `create-spatius-app` | 0.1.5 | [npm publication record](https://registry.npmjs.org/create-spatius-app) |
+| 2026-10-20 | `@spatius/avatarkit-rtc` | 1.1.7 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit-rtc) |
+| 2026-10-20 | `@spatius/avatarkit-rtc` | 1.1.6 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit-rtc) |
+| 2026-10-02 | `@spatius/avatarkit` | 1.3.10 | [npm publication record](https://registry.npmjs.org/@spatius/avatarkit) |
+
 ## Current releases
 
 These are the standard published releases as of **November 28, 2026**. Select the lockfile for your example below when reproducing an integration.
@@ -23,7 +38,7 @@ These are the standard published releases as of **November 28, 2026**. Select th
 | Example | Web dependencies | Worker dependencies and runtime |
 | --- | --- | --- |
 | [First Web conversation](/quickstarts/first-conversation) | Starter 0.1.6 locks AvatarKit 1.3.9, RTC Adapter 1.1.5, LiveKit client 2.22.2, and LiveKit server SDK 2.19.1. | Python 3.11–3.14. The uv lock resolves both LiveKit Agents and its Spatius plugin to 1.8.1. The starter launches the worker and API with the Web app. [Starter and locks](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.6/templates/cloudflare-livekit) |
-| [Web scenario demo](/quickstarts/web-sdk) | AvatarKit 1.3.8, RTC Adapter 1.1.5, LiveKit client 2.21.0, and Agora Web SDK 4.24.7 in the [Web lockfile](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/web/pnpm-lock.yaml). | The backend starts its own LiveKit worker. Its Python requirements set lower bounds, so this example does not pin an exact worker combination. [Requirements](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/backend/requirements.txt) |
+| [Web scenario demo](/resources/scenario-demos) | AvatarKit 1.3.8, RTC Adapter 1.1.5, LiveKit client 2.21.0, and Agora Web SDK 4.24.7 in the [Web lockfile](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/web/pnpm-lock.yaml). | The backend starts its own LiveKit worker. Its Python requirements set lower bounds, so this example does not pin an exact worker combination. [Requirements](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/backend/requirements.txt) |
 | [Separate Gemini integration demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/platform-integrations/livekit-agents-demo/livekit-agent-quickstart) | Its frontend declares ranges for AvatarKit (`^1.3.8`), RTC Adapter (`^1.1.5`), and LiveKit client (`^2.22.0`). | The Python manifest pins `livekit-agents`, `livekit-plugins-google` and `livekit-plugins-spatius` to **1.5.17** together. This demo uses a Google key and separate token server, worker, and frontend processes. |
 
 The table records versions from the example sources. For an upgrade, keep the previous lockfile and repeat the room, worker, first-frame, and spoken-reply checks on your target device.

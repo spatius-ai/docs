@@ -35,9 +35,13 @@ pnpm check
 
 Mintlify reads `docs.json` and serves only what is referenced from `navigation.tabs[*].groups[*].pages`. Files on disk that are not referenced exist but are unreachable through the sidebar. If you add a new `.mdx` and it doesn't appear in the sidebar, the most likely cause is a missing `docs.json` entry. Always check `docs.json` before assuming a page is reachable.
 
-Organize the Guides tab by what the reader wants to accomplish. The welcome page routes readers to a preview, an embeddable template, an existing voice platform, a first app, the Spatius API, or a coding agent. Put the shortest runnable route near the top. Keep the new Web + LiveKit walkthrough distinct from the scenario demos and the guides for existing apps. Native scenario clients use Agora. Flutter has SDK and integration guides.
+Use four top-level tabs: **Guides**, **SDK Reference**, **API Reference**, and **Changelog**.
 
-Use Concepts to explain the pipeline and shared behavior. SDK Reference owns platform signatures, the Direct Mode Session Token, regions, and client errors. API Reference owns the Avatar API and Video API guides, authentication, errors, and the operation pages generated from the two files in `openapi/`. Each API requires its own access.
+- **Guides** follows reader tasks. **Choose a starting point** routes readers to a preview, template, existing app, first app, API, or coding agent. In **Build your first app**, the single **Web** entry is the pinned `create-spatius-app` first-conversation tutorial. Label the iOS and Android quickstarts as Agora scenario demos. **Examples and troubleshooting** owns the **Scenario demos** page for Web, iOS, and Android. Point default Web links in Welcome, the AI index, and the skill to the first-conversation tutorial.
+- **Connect an existing app** groups LiveKit Agents, Agora ConvoAI (including agent setup), and Direct Mode. **Understand the Avatar** holds concepts and the **Glossary**. Define each term with its point of use, published field or setting where applicable, and a link. Link the glossary from the AI index and skill. **Go to production** holds the prelaunch checklist. Link every check to its published source. **Pricing** owns plan limits and billing terms.
+- **SDK Reference** owns the reference overview, capability matrix, Web (including its RTC Adapter), iOS, Android, Flutter, and client error handling.
+- **API Reference** owns all backend HTTP interfaces. Put regions and endpoints in **Start Here** and the regional token endpoint and auth flow in **Sessions**. The Avatar API and Video API groups contain their operation pages generated from the two files in `openapi/`. Their access requirements and authentication differ from Session Token issuance.
+- **Changelog** owns **Versions and changes** in **Releases**. Date release records, list them newest first, and give the version and public source for each entry. Keep example dependency pins distinct from package publication dates.
 
 LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration are the public realtime paths. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
 
@@ -58,8 +62,9 @@ When you rename, move, or delete a page, also add entries to `docs.json > redire
 
 ## IA convention: Concepts vs Reference (hybrid)
 
-`concepts/` pages are **mental model + cross-cutting warnings** for the avatar pipeline. They are **not** API exhaustion. The five pages are:
+`concepts/` pages are **mental model + cross-cutting warnings** for the avatar pipeline. They are **not** API exhaustion. The pipeline pages cover:
 
+- `concepts/how-it-works.mdx` — how speech becomes a locally rendered Avatar
 - `concepts/avatar.mdx` — what an Avatar is, how IDs/loading/caching behave
 - `concepts/avatar-background.mdx` — how Studio backgrounds and app UI backgrounds compose
 - `concepts/audio.mdx` — accepted audio format, when to send, how to interrupt

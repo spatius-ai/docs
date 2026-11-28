@@ -3,7 +3,7 @@ name: Spatius
 description: Choose and verify a Spatius realtime Avatar integration, scaffold a Web app, or use the Spatius API for Avatar creation and asynchronous MP4 generation.
 metadata:
   mintlify-proj: spatius
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Build with Spatius
@@ -14,7 +14,7 @@ For a live conversation, the application or voice platform handles ASR, LLM, TTS
 
 | Task | Start here | Success looks like | Common error and correction |
 | --- | --- | --- | --- |
-| New Web voice app (default) | Generate a project with `npx create-spatius-app my-app`, select LiveKit, and follow the [first conversation](https://docs.spatius.ai/quickstarts/first-conversation.md). | The worker receives a job for the browser's room. The user hears an answer and sees matching mouth movements. | Combining the scaffold with a different demo's token service, worker, or ports. Use the generated project's own commands and locks. |
+| New Web voice app (default) | Follow the [first Web conversation](https://docs.spatius.ai/quickstarts/first-conversation) from an empty directory. Use its pinned `create-spatius-app` release and LiveKit starter. | The worker receives a job for the browser's room. The user hears an answer and sees matching mouth movements. | Combining the scaffold with a different demo's token service, worker, or ports. Use the generated project's own commands and locks. |
 | Embed an existing experience | Choose one of the [nine templates](https://docs.spatius.ai/resources/templates.md) and follow its README for deployment and embedding. | A question on the host page gets a spoken answer from the visible Avatar. | Copying a widget snippet from another template. Use the chosen template's own asset and API origin rules. |
 | Add an Avatar to an existing LiveKit worker | Read [agent setup](https://docs.spatius.ai/livekit-agents/server.md) then [Web client](https://docs.spatius.ai/livekit-agents/client.md). Use `livekit-plugins-spatius` and the Web RTC Adapter. | The dispatched worker and the participant join the same room. The Avatar responds in the app. | A black frame in Agent Console or Playground. Verify playback in the AvatarKit client. |
 | Use Agora Convo AI Integration | Choose [Agora Convo AI](https://docs.spatius.ai/agora-convoai/convo-ai-agent.md) or [TEN Framework](https://docs.spatius.ai/agora-convoai/ten-extension.md), then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). | The client, agent, and avatar publisher join the same channel with distinct UIDs. A reply is audible and visible. | An Avatar joins but stays silent. Match the agent's TTS output rate to the configured avatar sample rate. |
@@ -23,9 +23,11 @@ For a live conversation, the application or voice platform handles ASR, LLM, TTS
 | Render an MP4 | Follow [video generation](https://docs.spatius.ai/api-reference/video-generation.md). Video access is enabled separately. | The job succeeds and its detail includes a working `videoUrl`. | Treating acceptance as a finished video. Poll the job before downloading the file. |
 | Manage Studio resources from a terminal | The [Spatius CLI (Beta)](https://github.com/spatius-ai/spatius-cli) can manage apps, browse Avatars, and submit jobs for enrolled accounts. | The requested resource appears in the CLI output, or a submitted job reaches its terminal state. | Assuming that CLI installation grants API access. Check account enrollment for the operation. |
 
+For the four example scenes, open [Scenario demos](https://docs.spatius.ai/resources/scenario-demos). Use that project’s own backend. Its iOS and Android demos use Agora Convo AI Integration.
+
 ## Credential ownership
 
-Use [Credentials](https://docs.spatius.ai/credentials) for Studio setup, provider console steps, and environment variable names. For LiveKit, prefer the starter’s CLI setup to configure both server processes. For Agora demos, use the published agent’s `pipeline_id` from its embed example as `AGORA_PIPELINE_ID`.
+The [Glossary](https://docs.spatius.ai/concepts/glossary) maps Studio terms to client and server roles and published field names. Use [Credentials](https://docs.spatius.ai/credentials) for Studio setup, provider console steps, and environment variable names. For LiveKit, prefer the starter’s CLI setup to configure both server processes. For Agora demos, use the published agent’s `pipeline_id` from its embed example as `AGORA_PIPELINE_ID`.
 
 | Value | Where to use it |
 | --- | --- |
@@ -44,4 +46,4 @@ Use [Credentials](https://docs.spatius.ai/credentials) for Studio setup, provide
 - Supported regions are `us-west`, `ap-northeast`, and `cn-beijing`. AvatarKit and the current LiveKit plugin select a region automatically. For a fixed region use the documented `SPATIUS_REGION` setting. Mint Direct Mode tokens for the client's region. Leave endpoint override variables unset in normal setup.
 - Use exact published names, wire fields, and SDK methods. Check the [capability matrix](https://docs.spatius.ai/reference/sdk-capabilities.md) and the relevant platform reference. For REST fields fetch the endpoint's single-page Markdown or the [Avatar](https://docs.spatius.ai/openapi/avatar-open-api.json) or [Video](https://docs.spatius.ai/openapi/video-open-api.json) OpenAPI JSON. The full-site text can omit field details.
 
-For template prompts and the docs MCP endpoint, read [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md). For a failed checkpoint, start with [Troubleshoot by symptom](https://docs.spatius.ai/resources/troubleshooting.md).
+Before deployment, follow the [production checklist](https://docs.spatius.ai/production/checklist). For template prompts and the docs MCP endpoint, read [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md). For a failed checkpoint, start with [Troubleshoot by symptom](https://docs.spatius.ai/resources/troubleshooting.md).
