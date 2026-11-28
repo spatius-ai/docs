@@ -1,86 +1,92 @@
 ---
 title: "Web Quickstart"
 sidebarTitle: "Web"
-description: "Run the Web scenario demo with LiveKit Agents or Agora Convo AI."
+description: "Create a voice app with the Spatius starter, or run a ready-made scene with LiveKit or Agora."
 ---
 
-<Card
-  title="Web scenario demo"
-  icon="github"
-  href="https://github.com/spatius-ai/spatius-scenario-demo/tree/main/web"
-  horizontal
->
-  Run four complete avatar scenes in the browser.
-</Card>
+## What you'll build
 
-The Web demo supports both recommended integrations. Choose `livekit` to run the conversation through LiveKit Agents on your machine, or `agora` to use Agora Convo AI.
+A local Web app where you can ask a question and see an Avatar answer in sync with its voice. **Plan for about 15 minutes** with accounts and tools ready. Dependency downloads and account setup can take longer.
 
-## Prerequisites
+## Before you start
 
-- Python 3 and Node.js with pnpm
-- Spatius API Key and App ID from [Spatius Studio](https://app.spatius.ai/apps)
-- One realtime provider:
-  - LiveKit URL, API Key, and API Secret from [LiveKit Cloud](https://cloud.livekit.io)
-  - Or Agora App ID, App Certificate, and published Agent Pipeline ID
+Use Node.js 22.12 or newer and a Spatius Studio app with an App ID and API Key. Pick an Avatar from the [Avatar Library](https://app.spatius.ai/avatars/library).
 
-## Run it
+- **LiveKit (default)** needs Python 3.11–3.14, a LiveKit Cloud project, its URL, API key, and API secret. In your browser console check `typeof globalThis.RTCRtpScriptTransform !== 'undefined'`. Continue with a browser that returns `true`.
+- **Agora** needs an Agora project and its provider credentials. The Agora starter runs without Python. The separate scenario demo below uses a Python backend for either provider.
+- Keep the Spatius API Key, LiveKit signing credentials, and Agora App Certificate on the server. The browser uses the public app and Avatar IDs and short-lived RTC credentials. Allow microphone access when you start the conversation.
 
-<Steps>
-<Step title="Clone the scenario demo">
+## Steps
 
-```bash
-git clone https://github.com/spatius-ai/spatius-scenario-demo.git
-cd spatius-scenario-demo
+### Start a new app
+
+Run the official generator:
+
+```sh
+npx create-spatius-app my-app
 ```
 
-</Step>
+Choose **LiveKit** for a first Web conversation, or **Agora Conversational AI** for your Agora project. Choose a package manager, install dependencies, and enter credentials in the setup prompts. With npm selected, start the app from the generated directory:
 
-<Step title="Configure the shared backend">
+```sh
+cd my-app
+npm run dev
+```
 
-```bash
+Open the URL printed in the terminal. The LiveKit starter starts the worker, API, and frontend together. For the exact version, first-frame setup, and room dispatch used in the LiveKit walkthrough, follow [Your first Web conversation](/quickstarts/first-conversation). [Generator README](https://github.com/spatius-ai/create-spatius-app)
+
+### Run an existing scene instead
+
+Use this separate project if you want a classroom, live room, bank support desk, or companion. It uses pnpm and a Python backend on port `8787`.
+
+```sh
+git clone https://github.com/spatius-ai/spatius-scenario-demo.git
+cd spatius-scenario-demo
+git checkout 81dcff4af275f84f326f7494df601ba55723bd7a
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-In `.env`, set `TRANSPORT=livekit` or `TRANSPORT=agora`, then fill the Spatius and matching provider credentials. The [backend README](https://github.com/spatius-ai/spatius-scenario-demo/tree/main/backend) lists every field. For Agora, also follow its required ASR resource-ID and TTS sample-rate setup.
+In `backend/.env` set `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. For `TRANSPORT=livekit` set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. The backend includes the worker and uses LiveKit Inference. For `TRANSPORT=agora` set `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, and `AGORA_PIPELINE_ID` from the same published pipeline. Match its ASR settings and TTS sample rate to the backend. [Scenario backend setup](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
 
-</Step>
+Run `python server.py` in the backend terminal. In a second terminal, from the repository root:
 
-<Step title="Start the backend">
-
-```bash
-python server.py
-```
-
-Keep it running. It listens on port `8787` and starts the LiveKit agent worker automatically when `TRANSPORT=livekit`.
-
-<Warning>
-The demo backend is unauthenticated. Run it only on your local machine or a trusted LAN; do not expose it publicly.
-</Warning>
-
-</Step>
-
-<Step title="Start the Web client">
-
-In a second terminal:
-
-```bash
-cd spatius-scenario-demo/web
-pnpm install
+```sh
+cd web
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://localhost:5180/spatius-scenario-demo/`, confirm the backend configuration, then choose a scene.
+Open `http://localhost:5180/spatius-scenario-demo/`, confirm the backend configuration, and choose **Bank support**.
 
-</Step>
-</Steps>
+<Warning>
+The scenario backend accepts unauthenticated session requests. Keep it on your machine or a trusted LAN.
+</Warning>
+
+## Check it works
+
+| Checkpoint | What to look for |
+| --- | --- |
+| 1. Page opens | The starter shows a conversation button, or the scenario client shows the scene picker. |
+| 2. Client joins | Start a conversation. Look for the browser participant in the LiveKit room or the client UID in the Agora channel. |
+| 3. Agent takes the session | The LiveKit worker receives a job for that room. In the scenario demo wait for its `ready` signal, or for the Agora agent UID to join. |
+| 4. Avatar appears | You can see the first rendered frame in the app. The starter may prepare the renderer before joining the room. |
+| 5. First reply | Enable the microphone and ask “Can you hear me?” Hear an answer to your question and watch the mouth move with that answer. |
+
+## Troubleshooting
+
+| Symptom | Confirm and fix |
+| --- | --- |
+| LiveKit Agent Console or Playground shows a black screen | Those viewers display the carrier video track. Open the app with AvatarKit and its RTC Adapter to see the Avatar. |
+| The browser joins but nobody answers | Check the room name in the worker log and whether the microphone is publishing. Use the same LiveKit project and dispatch name on both sides. The scenario backend starts its own worker. |
+| The app opens but the Avatar never appears | Check `RTCRtpScriptTransform` on LiveKit. In the Network panel open the requested `.wasm` file. It must return `200` and `application/wasm`. Restore the [build tool setup](/sdk-reference/web-sdk/toolchain) and reload. |
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="LiveKit Agents" icon="radio" href="/livekit-agents/overview" />
-  <Card title="Agora Convo AI" icon="tower-broadcast" href="/agora-convoai/overview" />
+  <Card title="Your first Web conversation" icon="microphone" href="/quickstarts/first-conversation" />
+  <Card title="Templates and scaffolding" icon="layer-group" href="/resources/templates" />
 </CardGroup>

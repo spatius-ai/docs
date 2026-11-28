@@ -1,28 +1,16 @@
 ---
 title: "Welcome to Spatius"
 sidebarTitle: "Welcome"
-description: "What Spatius is, the core components, and how to start integrating."
+description: "Try an Avatar, embed a template, build a voice app, or generate a video."
 ---
 
-import { SpatiusArchitectureDiagram } from '/snippets/spatius-diagrams.jsx'
-
-Spatius turns avatar speech audio into real-time motion data. Your client renders the avatar locally, so you do not need to stream finished avatar video.
-
-<Frame>
-  <SpatiusArchitectureDiagram />
-</Frame>
-
-## Core components
-
-| Term | What it is |
-| --- | --- |
-| **Spatius** | The platform — [Spatius Studio](https://app.spatius.ai) for managing apps and avatars, Motion Server in the cloud, and the AvatarKit SDKs you ship in your app. |
-| **AvatarKit** | The client SDK family that downloads avatar assets, renders the avatar locally, and plays synchronized audio. Available for Web, iOS, Android, and Flutter. |
-| **Motion Server** | The Spatius cloud service that receives avatar speech audio and returns lip-sync motion data, ~10–15 KB/s. |
-
-## Next steps
+Spatius gives your voice a face. When your app has something to say, it sends the reply audio to Motion Server. AvatarKit draws the Avatar on the user's device and plays the reply with matching lip movements. Your voice platform or app listens to the user (ASR), decides what to say (LLM), creates the voice (TTS), and decides when each person can speak or interrupt.
 
 <CardGroup cols={2}>
-  <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
-  <Card title="Web quickstart" icon="bolt" href="/quickstarts/web-sdk" />
+  <Card title="Try an Avatar" icon="play" href="https://app.spatius.ai/avatars/library">Open the Avatar Library in Studio and pick a character to preview.</Card>
+  <Card title="Put an Avatar on my website" icon="window-maximize" href="/resources/templates">Choose a ready-made template, deploy it to Cloudflare, and add its widget to your site.</Card>
+  <Card title="Connect my existing voice agent" icon="plug" href="/integrations/overview">Keep your LiveKit or Agora conversation and add a face to its replies.</Card>
+  <Card title="Build my first voice app" icon="code" href="/quickstarts/web-sdk">Start a new Web project and have your first conversation with an Avatar.</Card>
+  <Card title="Create an Avatar or generate a video" icon="film" href="/api-reference/overview">Use the Spatius API from your backend to turn a photo into an Avatar or an audio clip into an MP4.</Card>
+  <Card title="Build with AI" icon="wand-magic-sparkles" href="/resources/build-with-ai">Give your coding assistant the official skill, a task, and a way to verify the result.</Card>
 </CardGroup>
