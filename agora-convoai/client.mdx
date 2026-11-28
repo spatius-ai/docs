@@ -42,6 +42,10 @@ const avatarView = new AvatarView(
   avatar,
   document.getElementById('avatar-container')!,
 )
+await new Promise<void>((resolve) => {
+  avatarView.onFirstRendering = resolve
+})
+
 const player = new AvatarPlayer(new AgoraProvider(), avatarView, {
   logLevel: 'info',
 })
@@ -64,7 +68,7 @@ async function disconnectAvatar() {
 
 Call the connect flow from a user action so the browser can request microphone permission.
 
-The default `connect()` path lets `AgoraProvider` create and own the Agora client. If your app already owns one, attach the player to it before joining the channel instead. The client must use the H.264 codec. The two paths are mutually exclusive.
+The default `connect()` path lets `AgoraProvider` create and own the Agora client. If your app already owns one, attach the player to it before joining the channel instead. Use the initialized, first-frame-ready `avatarView` from above for either path. The client must use the H.264 codec. The two paths are mutually exclusive.
 
 ```typescript
 import AgoraRTC from 'agora-rtc-sdk-ng'
