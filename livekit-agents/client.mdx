@@ -6,6 +6,9 @@ description: "Connect a Web client to a LiveKit Agents room and render the avata
 
 ## Before you start
 
+This guide assumes you already have a LiveKit room service and worker. Starting with an empty directory? Follow [Your first Web conversation](/quickstarts/first-conversation) for the token endpoint, dispatch, and runnable client.
+
+- In the browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true`.
 - Complete the [Agent setup](/livekit-agents/server).
 - Create a backend endpoint that returns a short-lived LiveKit token, server URL, and room name for the client.
 - Use the same Spatius App ID and Avatar ID as the worker. Keep the Spatius API Key on the worker.
