@@ -13,13 +13,17 @@ description: "Run the native iOS scenario demo with AvatarKit."
   Run four complete AvatarKit scenes on an iOS device. Current demo integration: Agora Convo AI.
 </Card>
 
-## Prerequisites
+<span id="prerequisites" />
+
+## Before you start
 
 - macOS with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 - A physical iOS device; AvatarKit and Agora do not include simulator slices in this demo
 - Python 3
-- Spatius API Key and App ID from [Spatius Studio](https://app.spatius.ai/apps)
-- Agora App ID, App Certificate, and published Agent Pipeline ID
+
+### Get your credentials
+
+Prepare your [Spatius credentials](/credentials#spatius-studio) and [Agora credentials](/credentials#agora-console), including the published Pipeline ID. Put the Spatius API Key and Agora App Certificate in the scenario backend’s `.env` file. The mobile app receives its participant token from that backend.
 
 ## Run it
 

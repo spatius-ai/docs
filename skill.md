@@ -25,6 +25,8 @@ For a live conversation, the application or voice platform handles ASR, LLM, TTS
 
 ## Credential ownership
 
+Use [Credentials](https://docs.spatius.ai/credentials) for Studio setup, provider console steps, and environment variable names. For LiveKit, prefer the starter’s CLI setup to configure both server processes. For Agora demos, use the published agent’s `pipeline_id` from its embed example as `AGORA_PIPELINE_ID`.
+
 | Value | Where to use it |
 | --- | --- |
 | Spatius App ID and Avatar ID | Client-safe identifiers used to initialize AvatarKit and load the chosen Avatar. |

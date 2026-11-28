@@ -21,6 +21,7 @@
             "icon": "rocket",
             "pages": [
               "getting-started",
+              "credentials",
               "resources/templates",
               "resources/build-with-ai"
             ]

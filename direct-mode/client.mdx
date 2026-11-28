@@ -4,9 +4,15 @@ sidebarTitle: "Client"
 description: "Connect AvatarKit directly to Motion Server from Web, iOS, Android, or Flutter."
 ---
 
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+
 ## Before you start
 
-Copy the App ID and API Key from [Apps](https://app.spatius.ai/apps) and the Avatar ID from the [Avatar Library](https://app.spatius.ai/avatars/library). Keep the API Key on your backend and send the client only the App ID, Avatar ID, and a short-lived [Session Token](/api-reference/auth).
+### Get your credentials
+
+<SpatiusCredentials />
+
+Your backend issues a short-lived [Session Token](/api-reference/auth). Send the token and the two client-safe IDs to the app.
 
 ## Choose your client
 

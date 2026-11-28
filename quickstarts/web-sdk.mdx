@@ -12,10 +12,14 @@ A local Web app where you can ask a question and see an Avatar answer in sync wi
 
 ## Before you start
 
-Use Node.js 22.12 or newer and a Spatius Studio app with an App ID and API Key. Pick an Avatar from the [Avatar Library](https://app.spatius.ai/avatars/library).
+Use Node.js 22.12 or newer.
 
-- **LiveKit (default)** needs Python 3.11–3.14, a LiveKit Cloud project, its URL, API key, and API secret. In your browser console check `typeof globalThis.RTCRtpScriptTransform !== 'undefined'`. Continue with a browser that returns `true`.
-- **Agora** needs an Agora project and its provider credentials. The Agora starter runs without Python. The separate scenario demo below uses a Python backend for either provider.
+### Get your credentials
+
+Prepare your [Spatius credentials](/credentials#spatius-studio) and the values for your voice provider.
+
+- **LiveKit (default)** — prepare your [LiveKit credentials](/credentials#livekit-cloud). Install Python 3.11–3.14. In your browser console check `typeof globalThis.RTCRtpScriptTransform !== 'undefined'`. Continue with a browser that returns `true`.
+- **Agora** — prepare your [Agora credentials](/credentials#agora-console). The Agora starter runs without Python. The separate scenario demo below uses a Python backend for either provider.
 - Keep the Spatius API Key, LiveKit signing credentials, and Agora App Certificate on the server. The browser uses the public app and Avatar IDs and short-lived RTC credentials. Allow microphone access when you start the conversation.
 
 <span id="run-it" />
@@ -54,7 +58,7 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-In `backend/.env` set `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. For `TRANSPORT=livekit` set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. The backend includes the worker and uses LiveKit Inference. For `TRANSPORT=agora` set `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, and `AGORA_PIPELINE_ID` from the same published pipeline. Match its ASR settings and TTS sample rate to the backend. [Scenario backend setup](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
+In `backend/.env` set `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. For `TRANSPORT=livekit` set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. The backend includes the worker and uses LiveKit Inference. For `TRANSPORT=agora` set `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` for your project, and `AGORA_PIPELINE_ID` for the agent published in it. Match its ASR settings and TTS sample rate to the backend. [Scenario backend setup](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
 
 Run `python server.py` in the backend terminal. In a second terminal, from the repository root:
 

@@ -62,7 +62,7 @@ Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `vi
 
 ## Access and safe retries
 
-Use a public Avatar, an Avatar actively assigned to your account, or one explicitly allowed for your account. Spatius checks Avatar access when accepting the request and again before rendering.
+Use a Public Avatar, an Avatar actively assigned to your account, or one explicitly allowed for your account. Spatius checks Avatar access when accepting the request and again before rendering.
 
 Apps owned by the same account share video jobs, retry keys, and limits. A job owned by another account returns `404`. Video access can allow reads while creation is paused; removing access also revokes reads.
 

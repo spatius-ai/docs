@@ -22,6 +22,7 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Key facts
 
+- [Credentials by integration](https://docs.spatius.ai/credentials) lists where to get each value, the environment variable to set, and which values stay on the server.
 - The client may receive the App ID and Avatar ID. Direct Mode uses a short-lived Session Token issued by your backend for the client's region. RTC clients receive provider-scoped room or channel credentials.
 - Regions are `us-west`, `ap-northeast`, and `cn-beijing`. AvatarKit and the current LiveKit plugin can select a region automatically. Leave endpoint overrides unset during normal setup.
 - On Web, wait for `onFirstRendering` before constructing the player. LiveKit motion requires `RTCRtpScriptTransform`. Confirm the first frame and synchronized speech in the AvatarKit client.
@@ -39,6 +40,7 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 ## Guides — Choose a starting point
 
 - [Welcome to Spatius](https://docs.spatius.ai/getting-started.md) — Try an Avatar, embed a template, build a voice app, or generate a video.
+- [Credentials](https://docs.spatius.ai/credentials) — Studio, LiveKit Cloud, and Agora Console setup with server and client ownership.
 - [Templates and scaffolding](https://docs.spatius.ai/resources/templates.md) — Embed a ready-made talking Avatar on a website or generate a project for your own LiveKit or Agora app.
 - [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md) — Install the Spatius skills, connect your assistant to the docs, and give it a first-conversation task with observable checks.
 

@@ -10,7 +10,9 @@ description: "How Direct Mode clients obtain and use Spatius Session Tokens with
 
 ## Before you start
 
-Open [Apps](https://app.spatius.ai/apps), select your app, then copy its App ID and generate an API Key under **Developer → API Key**. Session Token issuance requires a server-side component — implement an authentication endpoint on your own business server and keep the API Key there.
+### Get your credentials
+
+Prepare the app values from [Spatius credentials](/credentials#spatius-studio). Implement a token endpoint on your own backend and keep `SPATIUS_API_KEY` there.
 
 The flow involves two distinct Spatius services:
 

@@ -4,14 +4,24 @@ sidebarTitle: "Authentication"
 description: "Authenticate Spatius API requests with the X-App-ID and X-API-Key header pair."
 ---
 
-Every Spatius API request must carry two headers:
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+
+## Before you start
+
+### Get your credentials
+
+<SpatiusCredentials />
+
+## Request headers
+
+Send these headers from your backend with every request.
 
 | Header | Value |
 | --- | --- |
 | `X-App-ID` | Your Spatius App ID |
 | `X-API-Key` | The API key bound to that App ID |
 
-Both values come from your application in [Spatius Studio](https://app.spatius.ai), the same credentials you use for `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. The pair must match exactly: the API key must be the one bound to the given App ID, and the application's owner account must be active. Avatar API and Video API access are enabled separately for the account. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits.
+Use the key bound to that App ID. The application owner’s account must be active. Avatar API and Video API access are enabled separately for the account. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits.
 
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.

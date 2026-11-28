@@ -4,6 +4,16 @@ sidebarTitle: "Convo AI Agent"
 description: "Configure Spatius as an avatar provider for Agora Convo AI."
 ---
 
+import AgoraCredentials from '/snippets/agora-credentials.mdx';
+
+## Before you start
+
+### Get your credentials
+
+Prepare your [Spatius credentials](/credentials#spatius-studio) for the server-side agent configuration.
+
+<AgoraCredentials />
+
 ## Prepare RTC tokens
 
 Generate Agora RTC tokens on your backend with the App Certificate. Use a distinct UID and token for each participant:
@@ -19,8 +29,6 @@ Use distinct Agora UIDs for the user, the Convo AI agent, and the Spatius avatar
 </Warning>
 
 ## Spatius avatar provider
-
-Get the App ID and API Key from [Apps](https://app.spatius.ai/apps) (**Developer → API Key**) and the Avatar ID from the [Avatar Library](https://app.spatius.ai/avatars/library). Keep the API Key in the server-side agent configuration.
 
 Add `properties.avatar` to the Convo AI agent configuration:
 

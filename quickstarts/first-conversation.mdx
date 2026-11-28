@@ -4,6 +4,8 @@ sidebarTitle: "First conversation with LiveKit"
 description: "Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer."
 ---
 
+import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
+
 ## What you'll build
 
 A React page with a microphone and a talking Avatar. You'll run a local API that signs a participant into a LiveKit room and assigns a Python voice agent to that room. One development command starts all three components. This walkthrough uses the **LiveKit starter in `create-spatius-app@0.1.6`** throughout.
@@ -11,8 +13,6 @@ A React page with a microphone and a talking Avatar. You'll run a local API that
 ## Before you start
 
 - Install Node.js 22.12 or later with npm, Python 3.11–3.14, and uv.
-- Have a LiveKit Cloud project with LiveKit Inference available. Keep its URL, API key, and API secret handy. The agent uses LiveKit Inference for speech and replies.
-- Get an App ID and the API Key for that app from [Spatius Studio](https://app.spatius.ai/apps). Pick an Avatar that the app can load. Only the App ID and Avatar ID belong in the Web client.
 - Use a microphone and a browser that supports AvatarKit rendering and WebAssembly. Open the browser console and run:
 
 ```js
@@ -22,6 +22,12 @@ typeof globalThis.RTCRtpScriptTransform !== 'undefined'
 Continue when the result is `true`. The LiveKit RTC Adapter needs this capability to extract motion data, even on a browser that can already join a voice call.
 
 The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livekit-client` **2.22.2**, and `livekit-server-sdk` **2.19.1**. The Python lockfile resolves both `livekit-agents` and `livekit-plugins-spatius` to **1.8.1**. Keep the starter’s SDK pins and its Python lockfile for this walkthrough. [Web dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/package-lock.json) · [Python dependencies](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/uv.lock)
+
+### Get your credentials
+
+Prepare your [Spatius credentials](/credentials#spatius-studio). Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the starter's interactive setup.
+
+<LiveKitCredentials />
 
 ## Steps
 

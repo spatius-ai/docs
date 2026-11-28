@@ -82,7 +82,8 @@ Use these names verbatim everywhere — including running prose, headings, code 
 | **Motion Server** | The cloud service. Input: agent audio. Output: motion data. |
 | **motion data** | The driving data stream produced by Motion Server, ~10–15 KB/s, consumed by the on-device avatar to speak. Lowercase except at sentence start. |
 | **Avatar** / **avatar assets** | The rendered 3D character and its resources (model, textures, metadata). "Avatar" refers to the entity; "avatar assets" refers to the downloadable bundle. |
-| **Custom Avatar** | An Avatar created by the user. Keep API field names and URL paths as published. |
+| **Public Avatar** | An official Avatar or one another user made public. Copy its Avatar ID from the Avatar Library and use it directly. |
+| **Custom Avatar** | An Avatar created by the user. Use this name for every user-created Avatar; never "Personal Avatar". Keep API field names and URL paths as published. |
 | **AvatarKit** | The client-side core SDK that handles rendering and playback. |
 | **`@spatius/avatarkit-rtc`** | The RTC adapter package. Always lowercase, hyphenated, fully scoped. |
 | **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The concise navigation label is "LiveKit Agents"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
