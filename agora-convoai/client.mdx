@@ -27,11 +27,10 @@ Install AvatarKit, the Web RTC Adapter, and Agora's Web SDK:
 pnpm add @spatius/avatarkit @spatius/avatarkit-rtc agora-rtc-sdk-ng
 ```
 
-Configure the AvatarKit WebAssembly assets for [Vite or Next.js](/sdk-reference/web-sdk/toolchain), then connect:
+Configure the AvatarKit WebAssembly assets for [Vite or Next.js](/sdk-reference/web-sdk/toolchain). Run this shared setup before either connection option:
 
 ```typescript
 import { AvatarManager, AvatarSDK, AvatarView, DrivingServiceMode } from '@spatius/avatarkit'
-import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
 
 await AvatarSDK.initialize(spatiusAppId, {
   drivingServiceMode: DrivingServiceMode.rtc,
@@ -45,6 +44,12 @@ const avatarView = new AvatarView(
 await new Promise<void>((resolve) => {
   avatarView.onFirstRendering = resolve
 })
+```
+
+**Let the adapter own the channel.** Using the ready view above, create the player and connect from a user action:
+
+```typescript
+import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
 
 const player = new AvatarPlayer(new AgoraProvider(), avatarView, {
   logLevel: 'info',
@@ -66,9 +71,9 @@ async function disconnectAvatar() {
 }
 ```
 
-Call the connect flow from a user action so the browser can request microphone permission.
+The browser requests microphone permission when you start publishing.
 
-The default `connect()` path lets `AgoraProvider` create and own the Agora client. If your app already owns one, attach the player to it before joining the channel instead. Use the initialized, first-frame-ready `avatarView` from above for either path. The client must use the H.264 codec. The two paths are mutually exclusive.
+**Use an existing Agora client.** If your app owns the channel, use the following block after the shared first-frame setup. Supply an H.264 client, attach before joining, and let your app own audio playback. Choose one connection option per view.
 
 ```typescript
 import AgoraRTC from 'agora-rtc-sdk-ng'

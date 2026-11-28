@@ -29,6 +29,8 @@ Read the Spatius skill, your chosen task page, and the corresponding SDK or API 
 
 ## Agent resources
 
+- [Default first conversation](https://docs.spatius.ai/quickstarts/first-conversation.md) — follow the complete Web + LiveKit starter from credentials to a spoken reply.
+
 - [Spatius skill](https://docs.spatius.ai/skill.md) — credential ownership, runtime rules, route-specific checks, and common mistakes.
 - [Documentation MCP](https://docs.spatius.ai/mcp) — search the documentation from an MCP client.
 - [Avatar OpenAPI JSON](https://docs.spatius.ai/openapi/avatar-open-api.json) — Avatar and Avatar job schemas.

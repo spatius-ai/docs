@@ -88,6 +88,25 @@ player = new AvatarPlayer(new LiveKitProvider(), avatarView);
 
 Keep the following `await player.attach(room)`. The template owns a single LiveKit room and attaches the player before joining. Its UI handles the microphone and audio playback. [First-frame contract](/sdk-reference/web-sdk/rtc-adapter) · [Generated client](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/web/avatar-session.ts)
 
+<Accordion title="If you run the generated client unit tests">
+
+The test double in `tests/web/avatar-session.test.ts` creates a view without a renderer. Give it the same asynchronous first-frame signal. Replace its `AvatarView` mock with:
+
+```typescript
+AvatarView: class {
+  onFirstRendering?: () => void;
+
+  constructor() {
+    sdk.view();
+    queueMicrotask(() => this.onFirstRendering?.());
+  }
+
+  dispose = sdk.dispose;
+},
+```
+
+</Accordion>
+
 ### 5. Start the conversation
 
 Run this in `my-app`:

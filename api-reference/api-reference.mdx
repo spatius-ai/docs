@@ -22,7 +22,7 @@ Call the endpoint `POST /v1/console/session-tokens` on your console host.
 
 - **Body**
   - **expireAt**: int, expiration timestamp in seconds. Range: now < expireAt < now + 24 hours
-  - **modelVersion**: string, optional model version override
+  - **modelVersion**: string, optional model version override. The example below omits it. See [model selection](/resources/versions#session-token-model-selection).
 - **Header**
   - **X-API-Key**: your API key
 
