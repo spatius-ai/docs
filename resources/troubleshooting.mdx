@@ -1,0 +1,77 @@
+---
+title: "Troubleshoot by symptom"
+description: "Find the first failed checkpoint in a live conversation or an Avatar creation job and verify the repair."
+---
+
+For a live app, identify the last thing that worked: opening the page, joining the room, dispatching the agent, drawing the Avatar, or playing the reply. For an API job, keep the job ID and read the job status. Use the checks below for the failure you can see.
+
+### The Avatar never appears in my app
+
+**Likely cause.** The app could not load the selected Avatar, the device cannot render it, or the player started before the view drew its first frame.
+
+**Confirm.** Look for an asset download or initialization error. Verify that the App ID can access the selected Avatar ID. On Web, check `AvatarSDK.checkDeviceSupport()` and whether `onFirstRendering` fires. If the callback fires but the canvas stays empty, check for `renderBlankCanvas` and inspect the Avatar's scale and position.
+
+**Fix.** Use an accessible Avatar and a supported renderer. Restore the default transform if the Avatar is outside the view. Wait for the first frame before creating or connecting the Web player. [Client errors](/resources/client-error) · [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter)
+
+### I see a black screen in a LiveKit viewer
+
+**Likely cause.** The LiveKit video track carries motion data. A generic video renderer displays its black carrier frames.
+
+**Confirm.** Check whether you are watching in LiveKit Agent Console or Playground. If you're already in the AvatarKit client, run `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` in the browser console.
+
+**Fix.** Open the app's AvatarKit Web page and use a browser that passes the check. If the Avatar still does not appear, check asset loading and the first-render callback there. [LiveKit client setup](/livekit-agents/client)
+
+### The Avatar is visible but I hear no sound
+
+**Likely cause.** The browser blocked audio playback, a host-owned room never played the remote audio, or the Agora agent and Avatar use different sample rates.
+
+**Confirm.** Start playback from a click and check the tab, output device, and mute controls. With `attach()`, inspect the host's remote audio subscription. For Agora, compare the published pipeline's TTS output rate with the avatar provider's configured rate.
+
+**Fix.** Allow audio, have the host play the subscribed track once, or match the two sample rates. For the Agora scenario demo the backend setting is `AGORA_AVATAR_SAMPLE_RATE`. [RTC audio ownership](/sdk-reference/web-sdk/rtc-adapter) · [Agora agent setup](/agora-convoai/convo-ai-agent)
+
+### I hear the reply but the lips are out of sync
+
+**Likely cause.** A second audio path plays the original speech separately, or Direct Mode is receiving audio with the wrong format or pacing.
+
+**Confirm.** If the voice echoes, check whether your worker publishes direct audio alongside the Avatar's audio. If you use Direct Mode, compare the source encoding, channel count, and sample rate with the view configuration. Check whether feeding chunks at playback speed produces gaps between segments.
+
+**Fix.** In RTC mode use the Avatar's synchronized playback once and let the adapter deliver motion data. In Direct Mode send the Avatar's reply as mono 16-bit PCM at the configured rate for PCM input. Pre-buffer sources that arrive at playback speed. [Worker audio setup](/livekit-agents/server) · [Audio format and pacing](/concepts/audio)
+
+### I joined the room but nobody answers
+
+**Likely cause.** Joining the room succeeded but the worker never received a job for it, or the microphone is not publishing.
+
+**Confirm.** Match the client's room name with the worker job log. In the pinned starter, check `LIVEKIT_AGENT_NAME=spatius-agent`, the registered worker name, and the LiveKit project in both server environments. If the job started, check microphone permission and mute state.
+
+**Fix.** Dispatch the registered agent to the same room. Connect the worker to the room before starting its Avatar session, then start the voice session. Enable the microphone from a user action. In the scenario demo, wait for the LiveKit agent's `ready` signal or the Agora agent UID before sending the first line. [First-conversation checkpoints](/quickstarts/first-conversation)
+
+### A WASM file returns 404 or has the wrong MIME type
+
+**Likely cause.** The build omitted a runtime asset or served the HTML fallback at its URL.
+
+**Confirm.** In the Network panel open the exact `.wasm` request. Check the status, response type, and content. A `200` containing HTML still fails this check.
+
+**Fix.** Restore `avatarkitVitePlugin()` for Vite or `withAvatarkit` for Next.js. Serve the SIMD and non-SIMD assets at their expected paths. Reload and confirm that the requested file is a separate response with `200` and `Content-Type: application/wasm`. [Web toolchain](/sdk-reference/web-sdk/toolchain)
+
+### My token is rejected
+
+**Likely cause.** The credential expired, belongs to another room or region, or came from the wrong issuer.
+
+**Confirm.** Identify the failing call. LiveKit and Agora require their own participant credentials for a specific room or channel. Direct Mode requires a Spatius Session Token minted for the client's region. Avatar and Video REST requests require a matching `X-App-ID` and `X-API-Key` pair on the backend.
+
+**Fix.** Issue a fresh token from the appropriate backend. Match room and participant details for RTC, or select the correct regional Console endpoint for Direct Mode. For an API `401` check the header pair. For `403` check the account's access to the specific API. [Client errors](/resources/client-error) · [Direct Mode authentication](/api-reference/auth) · [API errors](/api-reference/errors)
+
+### Avatar creation failed after I submitted an image
+
+**Likely cause.** The image download failed, the image did not meet the requirements, or preprocessing or generation failed.
+
+**Confirm.** Poll `GET /avatar-jobs/{jobId}`. A queued job is still pending. If the job is `failed`, read `error.code` and `error.retryable`. If the submission itself was rejected, read its HTTP status and API error code.
+
+**Fix.** For `source_download_failed` use a publicly reachable image URL. For `invalid_image` supply an opaque JPEG or PNG, at most 5 MiB and at least 340 px on its shorter side. For `image_quality_rejected` choose an image with one clearly visible face. Use the retry flag for a backend failure. On success, load the returned `avatarId`. [Job failure codes](/api-reference/errors#job-failure-codes) · [Avatar creation requirements](/api-reference/overview#source-image-requirements)
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Client error handling" icon="wrench" href="/resources/client-error" />
+  <Card title="Spatius API errors and limits" icon="circle-exclamation" href="/api-reference/errors" />
+</CardGroup>
