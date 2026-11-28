@@ -8,6 +8,8 @@ description: "Create a voice app with the Spatius starter, or run a ready-made s
 
 A local Web app where you can ask a question and see an Avatar answer in sync with its voice. **Plan for about 15 minutes** with accounts and tools ready. Dependency downloads and account setup can take longer.
 
+<span id="prerequisites" />
+
 ## Before you start
 
 Use Node.js 22.12 or newer and a Spatius Studio app with an App ID and API Key. Pick an Avatar from the [Avatar Library](https://app.spatius.ai/avatars/library).
@@ -15,6 +17,8 @@ Use Node.js 22.12 or newer and a Spatius Studio app with an App ID and API Key. 
 - **LiveKit (default)** needs Python 3.11–3.14, a LiveKit Cloud project, its URL, API key, and API secret. In your browser console check `typeof globalThis.RTCRtpScriptTransform !== 'undefined'`. Continue with a browser that returns `true`.
 - **Agora** needs an Agora project and its provider credentials. The Agora starter runs without Python. The separate scenario demo below uses a Python backend for either provider.
 - Keep the Spatius API Key, LiveKit signing credentials, and Agora App Certificate on the server. The browser uses the public app and Avatar IDs and short-lived RTC credentials. Allow microphone access when you start the conversation.
+
+<span id="run-it" />
 
 ## Steps
 
