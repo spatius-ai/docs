@@ -4,6 +4,10 @@ sidebarTitle: "Overview"
 description: "Turn an existing Avatar and an audio URL into a downloadable MP4."
 ---
 
+<Note>
+This page describes the existing private beta, except for the explicitly marked [planned product update](#planned-product-update-not-released). The update is not released and does not change current access or billing terms.
+</Note>
+
 Submit an Avatar ID and an audio URL, poll the job, and download the MP4 when it is ready. You can also supply a background image and control the output size, framing, color, and idle time.
 
 <Note>
@@ -154,6 +158,43 @@ Video access requires explicit account limits. Creation and read counters are in
 The Console API checks video access and request rates. It does not impose an active-video-job quota; the video service manages execution concurrency. Back off after `429` responses. The Video API does not reserve Avatar Creations; video generation consumes **250 credits per minute**. See [Video Generation Pricing](/pricing/video-generation) for credit estimates.
 
 This version supports URL inputs and polling. Public uploads, developer callbacks, cancellation, text-to-speech, and permanent output storage are not available.
+
+## Planned product update (not released)
+
+<Warning>
+The following describes the product launch plan, not currently available features or a final API contract. Existing private-beta requests and the endpoint reference above remain the compatibility baseline. Generation, billing, and account access still require integration validation before launch.
+</Warning>
+
+The planned Video Studio workflow lets content teams select an Avatar, supply a script or audio, set the background and framing, preview, and generate a sample. Developers can reuse the exported settings through the API, replacing the content for each video. Exported parameters must not contain an API key or a reused retry identifier. This is recorded video production, not live recording or streaming.
+
+| Planned addition | Intended behavior |
+| --- | --- |
+| Script input | `script.text`, `voiceId`, optional `language` and `speed`; use `script` or `audioUrl`, never both. Up to 30,000 characters and 30 minutes of synthesized audio. Final voice and speed support need provider validation. |
+| Audio | WAV, MP3, M4A, AAC, Opus; up to 30 minutes and 500 MB. Uploaded audio keeps its original voice. |
+| Background | PNG, JPEG, WebP up to 50 MB, or a background color. File contents will be inspected, including generic binary responses; a web page is not a media file. |
+| Studio upload | Obtain an authenticated upload URL, PUT the bytes, then use the asset URL in the settings. The signed PUT URL is not the input URL; upload success is not render success. This is not an App API-key upload endpoint. |
+| Studio output | 1920 × 1080, 1080 × 1920, or 1080 × 1080; existing API size fields remain. |
+| Free composition | `video.avatarPosition` gives the layer center as x/y fractions from 0 to 1. `avatarScale` is relative to the shorter output edge (local implementation: 0.2–3, default 1). Either overrides `fit`; omitted position defaults to the center. |
+| Idle time | `video.leadInSeconds` and `leadOutSeconds`: each 0–10 seconds, included in billed duration. |
+| Access and concurrency | Planned default access for all Studio accounts; Free 1, paid subscriptions 10, Enterprise configured per account. Video concurrency is separate from realtime. Excess submissions are rejected rather than queued for an account slot. Final error codes and retry guidance are pending. |
+| Watermarks | All Studio previews and Free generated videos carry a watermark; paid and Enterprise output does not. |
+| Retention | 30 days from successful generation, not submission. Project and usage history remain after output expiry; save the video in your own storage before it expires. |
+
+With free composition, the square layer side is `min(width, height) × avatarScale`; its top-left corner is `(x × width − side / 2, y × height − side / 2)`. Content outside the frame is cropped. Requests without either new composition field retain `fit` behavior.
+
+These are illustrative input fragments, not verified calls against a released environment. Add your own `avatarId` and accessible media or voice identifiers:
+
+```json
+{"audioUrl":"https://example.com/media/speech.wav","video":{"width":1920,"height":1080,"avatarPosition":{"x":0.73,"y":0.5},"avatarScale":0.9,"leadInSeconds":0,"leadOutSeconds":0}}
+```
+
+```json
+{"script":{"text":"Welcome to our product introduction.","voiceId":"<your-voice-id>","language":"en","speed":1.0},"video":{"width":1080,"height":1920}}
+```
+
+Keep the same `requestId` and body when retrying an uncertain submission. The planned guarantee is no duplicate charge for the same request. The integrated backend now implements task billing, refunds, and recovery. The published endpoint reference and deployment validation must be updated before these planned additions are described as available. An unknown fee must not appear as zero, and a refund in progress must not appear as completed. These examples still need test-environment validation.
+
+See [planned Video API pricing](/pricing/video-generation#planned-product-pricing-not-released). Do not apply the private-beta rate limits, retry behavior, or prices above to the planned release without the final interface update.
 
 ## Next steps
 
