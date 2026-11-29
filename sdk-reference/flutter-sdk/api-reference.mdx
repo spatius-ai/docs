@@ -1,7 +1,7 @@
 ---
 title: "AvatarKit Flutter SDK Reference"
-sidebarTitle: "Flutter"
 description: "AvatarKit Flutter SDK reference for Direct Mode, state callbacks, and demos."
+sidebarTitle: "Flutter SDK reference"
 ---
 
 ## Installation
@@ -40,7 +40,7 @@ await AvatarSDK.initialize(
 await AvatarSDK.setSessionToken(sessionToken);
 ```
 
-Use `DrivingServiceMode.direct` for [Direct Mode](/direct-mode/client).
+Use `DrivingServiceMode.direct` for [Direct Mode](/direct-mode/quickstart#choose-your-client).
 
 `initialize` fails fast when `appID` is missing, rather than returning silently. Find your App ID in [Spatius credentials](/credentials#spatius-studio).
 
@@ -81,7 +81,7 @@ Initialization also starts the native check automatically. Completion of Flutter
 | `logLevel` | SDK log verbosity. |
 | `renderQuality` | Rendering quality tier. Defaults to `RenderQuality.ultra`. |
 
-The audio format is not part of `Configuration`. Set it per view with `AvatarWidget(audioFormat:)`; see [AudioFormat](#audioformat).
+The audio format is not part of `Configuration`. Set it per view with `AvatarWidget(audioFormat:)`; see AudioFormat.
 
 ### RenderQuality
 

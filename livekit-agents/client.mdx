@@ -1,15 +1,17 @@
 ---
 title: "LiveKit Agents Integration Client"
-sidebarTitle: "Client"
 description: "Connect a Web client to a LiveKit Agents room and render the avatar."
 hideFooterPagination: true
+sidebarTitle: "Client"
 ---
 
 import WebWasm from '/snippets/web-wasm.mdx';
 
+Bind the local token backend to `127.0.0.1`. Require user authentication before making it reachable from another device.
+
 ## Before you start
 
-Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's [Agent Console](https://docs.livekit.io/agents/start/playground/). Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/quickstarts/first-conversation).
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console. Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/livekit-agents/quickstart).
 
 - In the browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true`.
 - Complete the [Agent setup](/livekit-agents/server).
@@ -78,13 +80,13 @@ export async function startAvatar(
 
 The adapter creates and owns the LiveKit `Room` in this path. If your app must supply an existing room, follow the advanced `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
 
-To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode. See [Conversation state](/sdk-reference/web-sdk/rtc-adapter#conversation-state).
+To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode. See Conversation state.
 
 ## Check it works
 
 1. **Room connected.** Confirm that the browser joined the room you signed and that the worker received a job for that room. If it has no job, [check dispatch](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
-2. **Voice replies.** Ask a question from the app and listen for one answer. If the room stays quiet, [check the microphone and audio output](/resources/troubleshooting#the-avatar-is-visible-but-i-hear-no-sound).
-3. **Avatar speaks in sync.** Watch the reply in the AvatarKit Web client. If the viewer is black, [check which client renders the Avatar](/resources/troubleshooting#i-see-a-black-screen-in-a-livekit-viewer). For an echo or drifting lips, [check the playback path](/resources/troubleshooting#i-hear-the-reply-but-the-lips-are-out-of-sync).
+2. **Voice replies.** Ask a question from the app and listen for one answer. If the room stays quiet, check the microphone and audio output.
+3. **Avatar speaks in sync.** Watch the reply in the AvatarKit Web client. If the viewer is black, check which client renders the Avatar. For an echo or drifting lips, check the playback path.
 
 ## Troubleshooting
 
@@ -99,10 +101,16 @@ To show when the Avatar is speaking, listen for `'conversation-state-changed'` o
 
 Deploy the [worker](https://docs.livekit.io/deploy/agents/) and an authenticated room-token service for your users. Sign tokens on the server and dispatch the named agent in the same project. From the deployed Web app, start a fresh room and repeat all three checks. Complete the [production checklist](/production/checklist).
 
+<Accordion title="Example source and references">
+
+[Agent Console](https://docs.livekit.io/agents/start/playground/)
+
+</Accordion>
+
 ## Next steps
 
 <CardGroup cols={3}>
   <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
   <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
-  <Card title="RTC Adapter reference" icon="book" href="/sdk-reference/web-sdk/rtc-adapter" />
+
 </CardGroup>

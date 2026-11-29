@@ -1,7 +1,7 @@
 ---
-title: "Avatar"
-sidebarTitle: "Choose a Public Avatar"
 description: "Avatar IDs, avatar assets, and how AvatarKit loads them."
+title: "Overview"
+sidebarTitle: "Overview"
 ---
 
 An **Avatar** is the 3D character rendered by AvatarKit on your user's device.
@@ -20,7 +20,7 @@ Official characters or Avatars made public by other people. You can browse them 
 
 ### Custom Avatars
 
-Avatars you create yourself on [Spatius Studio](https://app.spatius.ai). Follow [Create a Custom Avatar](/custom-avatar) to use your own image.
+Avatars you create yourself on Spatius Studio. Follow [Create a Custom Avatar](/custom-avatar) to use your own image.
 
 ## Related Concepts
 
@@ -28,7 +28,7 @@ Avatars you create yourself on [Spatius Studio](https://app.spatius.ai). Follow 
 
 The unique ID of an Avatar. The client passes it to AvatarKit when loading the corresponding avatar assets.
 
-Reference: [Web](/sdk-reference/web-sdk/reference#avatarmanager) | [iOS](/sdk-reference/ios-sdk/api-reference#avatarmanager) | [Android](/sdk-reference/android-sdk/api-reference#avatarmanager) | [Flutter](/sdk-reference/flutter-sdk/api-reference#load-an-avatar)
+On Web, pass the ID to `AvatarManager.shared.load(avatarId)`.
 
 ### `avatar assets`
 

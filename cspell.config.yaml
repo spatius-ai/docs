@@ -29,6 +29,7 @@ words:
   - appcert
   - appId
   - appid
+  - avatarerror
   - avatarkit
   - avatarsdk
   - avatarsdkgo
@@ -91,6 +92,7 @@ words:
   - pyproject
   - PSNR
   - PyPI
+
   - quickstart
   - quickstarts
   - rebranded

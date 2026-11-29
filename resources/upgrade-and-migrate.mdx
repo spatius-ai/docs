@@ -1,0 +1,32 @@
+---
+title: "Upgrade and migrate"
+description: "Update SDK calls and package names, and reconnect an existing RTC agent."
+---
+
+Keep the current lockfile before you upgrade.
+
+## Changes that affect existing apps
+
+- **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Use the platform signature for [Web](/sdk-reference/web-sdk/reference), iOS, Android, or Flutter.
+- **Device support.** Migrate from the deprecated `isDeviceSupported()` boolean to `checkDeviceSupport()` and handle its platform-specific result.
+- **LiveKit plugin maintenance.** New plugin versions live in the upstream LiveKit Agents repository. Use the release associated with the example you run. For an existing worker using the current CLI, use `lk agent dev` for local reload. [Upstream plugin](https://github.com/livekit/agents/tree/main/livekit-plugins/livekit-plugins-spatius) · Agent setup
+- **Video job retries.** Older jobs used fixed defaults for omitted output dimensions and fit. Replaying an old request can now return `409`. Check the existing job before choosing a new `requestId`, which would submit another render.
+
+## Names in older projects
+
+| If you see this in an old project | What to look up today |
+| --- | --- |
+| Web import from `@spatialwalk/avatarkit` | The current Web SDK imports from `@spatius/avatarkit`. |
+| Android dependency `ai.spatialwalk:avatarkit` | Use the standard `ai.spatius:avatarkit` artifact and check the [current installation instructions](/sdk-reference/android-sdk/api-reference#installation). |
+| Web SDK initialization through `AvatarKit` | The Web beta renamed the entry point to `AvatarSDK` in 1.0.0-beta.28. |
+| Waiting on the Web view's `ready` promise | Version 1.0.0-beta.45 replaced it with the `onFirstRendering` callback. Use it before connecting the view. |
+
+Use the names to identify the matching reference when upgrading. Then compare your initialization, token, and rendering code with the current route.
+
+## Session Token model selection
+
+The regional `POST /v1/console/session-tokens` endpoint accepts `modelVersion` as an optional string override. The public request example omits it. Follow that example unless you have a documented value for your integration. [Session Token API](/api-reference/session-tokens/create-session-token)
+
+## Use a different conversation route
+
+To use your existing agent in an RTC room, choose LiveKit or Agora and test a reply before connecting the Avatar.

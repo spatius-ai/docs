@@ -14,7 +14,7 @@ mint dev        # serves on http://localhost:3000, hot-reloads on file save
 mint update     # bump CLI when dev fails or shows "update available"
 ```
 
-A `dockerfile` exists for parity (`node:22-alpine` running `mint dev` on port 3000); host-level `mint` is the daily driver.
+Run Mintlify commands from the directory containing `docs.json`.
 
 ## Checks
 
@@ -33,15 +33,11 @@ pnpm check
 
 ## Navigation: `docs.json` is the single source of truth
 
-Use five top-level tabs in this order: **Start**, **Realtime**, **Video**, **Maintain**, and **Reference**. Register every public page in the navigation tree and list every page and generated OpenAPI operation in `llms.txt`. Preserve published paths when changing navigation.
+Use the three tabs in docs.json: Documentation, API Reference, Changelog. Documentation opens with Get started, then Build, Integrate, Generate videos and Resources. Lead with the LiveKit starter when no agent can answer. Route working LiveKit or Agora agents to their provider guides, and client-supplied audio to Direct. Keep request operations in the API tab and release history in Changelog. Preserve public paths and index every operation in llms.txt.
 
-- **Start** owns the home page, product explanation, pricing, shared credentials, Public and Custom Avatar preparation, AI setup, and FAQ. Route from home by what the reader already has.
-- **Realtime** uses `tab.menu` in this order: **Choose a path**, **Direct**, **LiveKit**, **Agora**. Give each menu item its own groups. Choose a path holds the support summary, production checklist, templates, examples, and shared experience guides. Link the experience guides from each route. Keep Direct audio guidance in Direct. Keep the no-agent Web starter under LiveKit and label the native Agora scenario demos under Agora. Use `hideFooterPagination: true` at route and standalone tutorial endings to keep automatic pagination within the chosen route.
-- **Video** owns preparation and the generation guide. Link to the three operation pages from the video sidebar. Generate each operation once under Reference.
-- **Maintain** owns symptom-based troubleshooting, client and HTTP error lookup, support, and dated versions and migrations. Keep release records newest first, cite public release sources, and distinguish example pins from publication dates.
-- **Reference** owns the SDK and integration support matrix, the four platform references, Web toolchain and RTC Adapter, HTTP API authentication, regions, Session Tokens, Avatar and Video operations, and glossary. Preserve each API's access requirements and credential contract.
+The Avatar ID identifies a reusable appearance. Use it with the client SDK or Video API. For an Avatar integration, the public paths are LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
 
-LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration are the public realtime paths. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
+The Avatar ID selects the appearance. The App ID identifies the application. Keep the API Key on the backend. Start at `getting-started` and use `integrations/overview` to choose a route. With no working voice agent, generate the app in `livekit-agents/quickstart`. For a verified voice agent, use `livekit-agents/overview` or `agora-convoai/overview`. For speech supplied by the client, use `direct-mode/quickstart`. Use `custom-avatar` for a source photo or `video/generate` for an MP4. Read `credentials` before connecting the selected route.
 
 **Withdrawn integration (do not reintroduce):** Backend Mode is withdrawn from all public documentation. Do not present, compare, recommend, or link it, including incidental mentions, mode tables, diagrams, demo links, and FAQ answers. Do not document client SDK APIs or driving-mode values that only serve it (the application feeding audio or motion data into AvatarKit itself), and do not reintroduce the Python, Go, or JavaScript Server SDK reference pages, the Server Error Handling page, or a Server SDK capability section. The removed URLs are kept only as `docs.json` redirects.
 
@@ -68,13 +64,13 @@ When you rename, move, or delete a page, also add entries to `docs.json > redire
 - `concepts/avatar-background.mdx` — how Studio backgrounds and app UI backgrounds compose
 - `concepts/audio.mdx` — accepted audio format, when to send, how to interrupt
 - `concepts/lifecycle.mdx` — Initialize → Load → Render → Connect, plus Cleanup
-- `concepts/state-events.mdx` — connection/conversation state, errors, reconnect
+- `client-sdk/events.mdx` — connection/conversation state, errors, reconnect
 
 Rules for editing concept pages:
 
 - **Do** include task-oriented narrative, mental model framing, shared-state warnings, links between concepts, and links out to `sdk-reference/` for exact signatures.
-- **Don't** put cross-platform code-tab walls (Web / iOS / Android / Flutter snippets), method signatures, return-type tables, or anything that would need to be rewritten when an SDK ships a new version. Those live in `sdk-reference/{web,ios,android,flutter}-sdk/api-reference.mdx` (and `web-sdk/reference.mdx`).
-- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under the corresponding **Realtime** menu item.
+- **Don't** put cross-platform code-tab walls (Web / iOS / Android / Flutter snippets), method signatures, return-type tables, or anything that would need to be rewritten when an SDK ships a new version. Use `sdk-reference/web-sdk/reference.mdx` for Web, or `sdk-reference/{ios,android,flutter}-sdk/api-reference.mdx` for native clients.
+- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under the corresponding **Integrate → Avatar** group.
 
 ## Brand and naming (strict)
 
@@ -87,11 +83,11 @@ Use these names verbatim everywhere — including running prose, headings, code 
 | **motion data** | The driving data stream produced by Motion Server, ~10–15 KB/s, consumed by the on-device avatar to speak. Lowercase except at sentence start. |
 | **Avatar** / **avatar assets** | The rendered 3D character and its resources (model, textures, metadata). "Avatar" refers to the entity; "avatar assets" refers to the downloadable bundle. |
 | **Public Avatar** | An official Avatar or one another user made public. Copy its Avatar ID from the Avatar Library and use it directly. |
-| **Custom Avatar** | An Avatar created by the user. Use this name for every user-created Avatar; never "Personal Avatar". Keep API field names and URL paths as published. |
+| **Custom Avatar** | An Avatar created by the user. Use this name for every user-created Avatar. Keep API field names and URL paths as published. |
 | **AvatarKit** | The client-side core SDK that handles rendering and playback. |
 | **`@spatius/avatarkit-rtc`** | The RTC adapter package. Always lowercase, hyphenated, fully scoped. |
-| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The Realtime menu label is "LiveKit"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
-| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The Realtime menu label is "Agora". |
+| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The Integrate group label is "LiveKit"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
+| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The Integrate group label is "Agora". |
 | **Direct Mode Integration** | The public name for the path that maps to `DrivingServiceMode.direct` in SDK code. |
 | **`ConnectionState`** / **`ConversationState`** | The two state enum types. Always in code style with this exact casing. |
 

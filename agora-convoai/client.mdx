@@ -9,7 +9,7 @@ import WebWasm from '/snippets/web-wasm.mdx';
 
 ## Before you start
 
-Confirm that your [voice agent answers in its channel](/agora-convoai/overview#before-you-start) before attaching the Avatar. Complete either the [Convo AI agent setup](/agora-convoai/convo-ai-agent) or the [TEN graph](/agora-convoai/ten-extension) on the server.
+Confirm that your [voice agent answers in its channel](/agora-convoai/overview#before-you-start) before attaching the Avatar. Complete either the [Convo AI agent setup](/agora-convoai/convo-ai-agent) or the TEN graph on the server.
 
 ### Get your credentials
 
@@ -25,7 +25,7 @@ Use a different Agora UID for the client, conversational agent, and avatar publi
 
 ## Connect the client
 
-Choose Web, iOS, or Android below. The [support matrix](/reference/sdk-capabilities#integration-support) lists the published provider coverage, including Flutter.
+Choose Web, iOS, or Android below. The support matrix lists the published provider coverage, including Flutter.
 
 <Tabs>
 <Tab title="Web">
@@ -383,8 +383,8 @@ player.subscribe { event ->
 ## Check it works
 
 1. **Channel joined.** Check that the client, conversational agent, and Avatar publisher are in the same channel with three distinct UIDs. If the client cannot join, [check the token](/resources/troubleshooting#my-token-is-rejected).
-2. **Reply audible.** Ask a question. If you hear no answer, [check microphone permission, playback ownership, and the TTS rate](/resources/troubleshooting#the-avatar-is-visible-but-i-hear-no-sound).
-3. **Mouth follows speech.** Watch the reply in the app's Avatar view. If the Avatar stays still or the voice echoes, [check audio and motion playback](/resources/troubleshooting#i-hear-the-reply-but-the-lips-are-out-of-sync).
+2. **Reply audible.** Ask a question. If you hear no answer, check microphone permission, playback ownership, and the TTS rate.
+3. **Mouth follows speech.** Watch the reply in the app's Avatar view. If the Avatar stays still or the voice echoes, check audio and motion playback.
 
 ## Troubleshooting
 

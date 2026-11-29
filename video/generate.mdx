@@ -1,20 +1,41 @@
 ---
-title: "Generate a Video"
-sidebarTitle: "Generate and download"
-description: "Turn an existing Avatar and an audio URL into a downloadable MP4."
+title: "Generate a video"
+description: "Check whether an MP4 fits your use case, prepare the input, submit the job, and download the finished video."
 ---
+
+## Is video generation right for you?
+
+Use the Video API when you need a file, such as a prerecorded welcome message. Your backend supplies the speech audio. Spatius renders it and returns a downloadable MP4. The viewer can play the finished file without AvatarKit. For a conversation that responds as the user speaks, [choose a realtime path](/integrations/overview).
+
+## Before you start
+
+- **Access.** The Video API is Experimental. It requires separate access from the Avatar API. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create).
+- **Credentials.** Your backend needs an App ID and matching API Key. Use them in the [request headers](/api-reference/overview#request-headers).
+- **Avatar.** Use a Public Avatar, an Avatar actively assigned to your account, or one explicitly allowed for your account. Spatius checks access at submission and again before rendering.
+- **Audio.** Prepare a public or signed WAV URL. The audio can be up to 20 minutes and 500 MiB. Keep the URL accessible throughout the preparation window of up to 30 minutes.
+- **Cost.** Budget 250 credits per minute of finished video.
+
+## Generate and retrieve the file
+
+Submit the request below, poll the returned job ID, and download the result. Play the saved MP4 to verify it.
+
+| Endpoint | What you get |
+| --- | --- |
+| Create a video | A job ID to keep for polling. |
+| Get a video job | Status and, on success, a time-limited download URL. |
+| List video jobs | Recent jobs with optional status filters. |
 
 Submit an Avatar ID and an audio URL, poll the job, and download the MP4 when it is ready. You can also supply a background image and control the output size, framing, color, and idle time.
 
 <Note>
-The Video API is in private beta and requires separate access from the Avatar API. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create). Use the same [App ID and API key](/api-reference/authentication) for both APIs once access is enabled.
+The Video API is Experimental and requires separate access from the Avatar API. Request access through Spatius Studio feedback. Use the same App ID and API key for both APIs once access is enabled.
 </Note>
 
 | Endpoint | Purpose |
 | --- | --- |
-| [`POST /v1/open/videos`](/api-reference/videos/create-a-video) | Accept a job and return `jobId`, `status`, and `createdAt`. |
-| [`GET /v1/open/video-jobs/{jobId}`](/api-reference/video-jobs/get-a-video-job) | Read progress, failure details, and a fresh download URL when ready. |
-| [`GET /v1/open/video-jobs`](/api-reference/video-jobs/list-video-jobs) | List your account's jobs, newest first, with optional status filters. |
+| `POST /v1/open/videos` | Accept a job and return `jobId`, `status`, and `createdAt`. |
+| `GET /v1/open/video-jobs/{jobId}` | Read progress, failure details, and a fresh download URL when ready. |
+| `GET /v1/open/video-jobs` | List your account's jobs, newest first, with optional status filters. |
 
 ## Create, poll, and download
 
@@ -58,7 +79,7 @@ while true; do
 done
 ```
 
-Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `video` settings when needed. The [Create a Video reference](/api-reference/videos/create-a-video) lists every field and response.
+Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `video` settings when needed. The Create a Video reference lists every field and response.
 
 ### Known issue with Python's standard HTTP client
 
@@ -84,7 +105,7 @@ def get_video_job(job_id):
         return json.load(response)
 ```
 
-For other `403` responses, check the account's [Video API access](/api-reference/authentication). Use the signed download URL separately, without the app's authentication headers.
+For other `403` responses, check the account's Video API access. Use the signed download URL separately, without the app's authentication headers.
 
 ## Access and safe retries
 
@@ -148,7 +169,7 @@ Opening and closing transitions are included even when additional idle time is z
 | `failed` | Terminal failure; inspect `job.error`. No new render starts automatically. |
 | `expired` | Output has expired, or a submission remained unresolved for seven days. |
 
-Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the [shared pagination rules](/api-reference/errors#pagination). List responses contain summaries without download links.
+Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the shared pagination rules. List responses contain summaries without download links.
 
 Output is currently retained for **seven days after render submission**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
 
@@ -177,13 +198,15 @@ Video access requires explicit account limits. Creation and read counters are in
 | Reads per minute | 1,200 |
 | Reads per second / burst | 20 / 40 |
 
-The Console API checks video access and request rates. It does not impose an active-video-job quota; the video service manages execution concurrency. Back off after `429` responses. The Video API does not reserve Avatar Creations; video generation consumes **250 credits per minute**. See [Video Generation Pricing](/pricing/video-generation) for credit estimates.
+The Console API checks video access and request rates. It does not impose an active-video-job quota; the video service manages execution concurrency. Back off after `429` responses. The Video API does not reserve Avatar Creations; video generation consumes **250 credits per finished minute**. See Video Generation Pricing for credit estimates.
 
 This version supports URL inputs and polling. Public uploads, developer callbacks, cancellation, text-to-speech, and permanent output storage are not available.
+
+A ten-minute video uses 2,500 credits.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Create a Video" icon="video" href="/api-reference/videos/create-a-video" />
-  <Card title="Get a Video Job" icon="list-check" href="/api-reference/video-jobs/get-a-video-job" />
+  <Card title="Create a Video" icon="video" href="/api-reference/videos/create-video" />
+  <Card title="Get a Video Job" icon="list-check" href="/api-reference/video-jobs/get-video-job" />
 </CardGroup>

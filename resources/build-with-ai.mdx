@@ -5,31 +5,38 @@ description: "Install the Spatius skills, connect your assistant to the docs, an
 
 ## What you'll build
 
-Give a coding assistant one concrete job: create a local Web app where you can ask a question and hear an Avatar answer. The prompt below selects the LiveKit starter and tells the assistant how to check its work.
+Give your assistant the LiveKit task below to build a working voice agent and add an Avatar. Use the Video API workflow when the result you need is a playable MP4.
 
 ## Before you start
 
-Use a coding assistant with terminal access and Node.js 22.12 or newer. For a real conversation you'll need Python 3.11–3.14, uv, and the [Spatius and LiveKit credentials](/credentials) for your app. Enter secrets in the generator's terminal setup. Keep API keys out of chat, browser code, and version control.
+For the LiveKit starter, use a coding assistant with terminal access and Node.js 22.12 or newer. For a real conversation you'll need Python 3.11–3.14, uv, and the [Spatius and LiveKit credentials](/credentials) for your app. Enter secrets in the generator's terminal setup. Keep API keys out of chat, browser code, and version control.
 
 ## Steps
 
 ### Give the assistant the docs and starter skills
 
-Run these commands in your project environment:
+For a local app, run these commands in your project environment:
 
 ```sh
 npx skills add https://docs.spatius.ai
 npx skills add spatius-ai/create-spatius-app --skill create-spatius-app
 ```
 
-The first skill covers integration and credentials. The second helps the assistant generate an app. Configure `https://docs.spatius.ai/mcp` as an HTTP MCP server in your assistant for documentation lookup. If your assistant can fetch URLs, give it the [AI index](https://docs.spatius.ai/llms.txt) and [Spatius skill](https://docs.spatius.ai/skill.md).
+The first skill covers integration and credentials. The second helps the assistant generate an app. Configure `https://docs.spatius.ai/mcp` as an HTTP MCP server in your assistant for documentation lookup. If your assistant can fetch URLs, give it the [AI index](https://docs.spatius.ai/llms.txt) for discovery. Read the [Spatius skill](https://docs.spatius.ai/skill.md) for route-specific checks.
 
 ### Paste this task into your coding assistant
 
+**My own LiveKit agent**
+
 ```text
 Build a local Web app where I can speak to a Spatius Avatar using LiveKit.
-Start with https://docs.spatius.ai/quickstarts/first-conversation.
+Start with https://docs.spatius.ai/livekit-agents/quickstart.
+If an existing worker cannot be heard answering a new question, use the starter.
+Generate the project with the pinned CLI. Do not copy the template directory.
+Bind the token service to 127.0.0.1 and require authentication before external use.
+Let the first install finish. On timeout, extend the time limit and retry in place.
 Use its pinned create-spatius-app release. Run npm install and the frozen uv install.
+Build the Web app with Vite or Next.js. Check the actual WASM URL if Vite has a custom root.
 Use the generated room-token endpoint and dispatch its named Python worker.
 Keep all signing keys on the server. Ask me to enter secrets in local setup.
 Check RTCRtpScriptTransform and the first-render callback. Verify that the
@@ -42,7 +49,7 @@ or my microphone. Keep the app local.
 
 ### Apply the rules for the task you chose
 
-- **Live conversation.** Motion Server produces motion data and AvatarKit renders locally. Your voice platform or app supplies the speech and conversation logic.
+- **Avatar integration.** Motion Server produces motion data and AvatarKit renders locally. Your voice platform or app supplies the speech and conversation logic.
 - **RTC.** Use a provider token for the room or channel. Wait for the first frame before creating the Web player. Use the AvatarKit page to inspect the Avatar.
 - **Direct Mode.** Have your backend issue a regional Spatius Session Token. Supply the Avatar's reply audio in the configured format.
 - **Asynchronous API.** With the relevant API access, submit a job from your backend, poll the `jobId`, and use the resulting `avatarId` or MP4 `videoUrl`. Read exact fields from the operation's `.md` page or its OpenAPI JSON. [Spatius API](/api-reference/overview)
@@ -50,7 +57,7 @@ or my microphone. Keep the app local.
 
 ## Check it works
 
-The assistant can find the correct guide and name which credential the browser receives. In the generated app, start a conversation and ask an original question. Check that the worker accepts the room and that the visible Avatar answers the question aloud in sync.
+For an Avatar integration, the assistant can find the correct guide and name which credential the browser receives. In the generated app, start a conversation and ask an original question. Check that the worker accepts the room and that the visible Avatar answers the question aloud in sync.
 
 ## Troubleshooting
 
@@ -60,9 +67,10 @@ The assistant can find the correct guide and name which credential the browser r
 | The assistant asks for a Gemini key | It chose the separate Gemini integration demo. | Point it back to the pinned LiveKit starter in the prompt. |
 | The assistant reports success after creating files | It stopped before a real session. | Ask it to identify the last observed checkpoint and use the app to verify the remaining ones. |
 
+
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Your first Web conversation" icon="microphone" href="/quickstarts/first-conversation" />
+  <Card title="Your first Web conversation" icon="microphone" href="/livekit-agents/quickstart" />
   <Card title="Troubleshoot by symptom" icon="wrench" href="/resources/troubleshooting" />
 </CardGroup>

@@ -1,29 +1,34 @@
 ---
-title: "Welcome to Spatius"
-sidebarTitle: "Welcome"
-description: "Try an Avatar, embed a template, build a voice app, or generate a video."
+description: "Start a voice agent, connect your own audio to an Avatar, create an Avatar from a photo, or render a video."
+title: "Introduction"
+sidebarTitle: "Introduction"
 ---
 
-<span id="core-components" />
-
-Spatius gives your voice a face. When your app has something to say, it sends the reply audio to Motion Server. AvatarKit draws the Avatar on the user's device and plays the reply with matching lip movements. Your voice platform or app listens to the user (ASR), decides what to say (LLM), creates the voice (TTS), and decides when each person can speak or interrupt.
-
-<span id="next-steps" />
+Spatius turns speech into synchronized Avatar movements. In a live app, your voice agent answers and AvatarKit renders the face on the user’s device. A recording can also become a downloadable MP4.
 
 ## What do you already have?
 
-<CardGroup cols={2}>
-  <Card title="I don't have a voice agent yet" icon="microphone" href="/quickstarts/first-conversation">Build a Web app with a LiveKit worker that can answer your first question.</Card>
-  <Card title="My LiveKit agent can answer a question" icon="tower-broadcast" href="/livekit-agents/overview">Keep your worker and give its replies a face in your Web app.</Card>
-  <Card title="My Agora agent can answer a question" icon="comments" href="/agora-convoai/overview">Render the conversation in your Agora channel on Web, iOS, or Android.</Card>
-  <Card title="I have speech audio to play" icon="waveform" href="/direct-mode/session-token">Use Direct Mode to play your audio with matching lip movements.</Card>
-  <Card title="I need a video file" icon="film" href="/video/overview">Send an audio URL and Avatar ID and download the finished MP4.</Card>
-  <Card title="I'm evaluating Spatius" icon="magnifying-glass" href="/concepts/how-it-works">See where speech comes from and where the Avatar is drawn.</Card>
-  <Card title="I want my coding assistant to build it" icon="code" href="/resources/build-with-ai">Give your assistant the task, route, and checks for a working integration.</Card>
+<CardGroup cols={3}>
+  <Card title="Build your first voice agent" icon="rocket" href="/livekit-agents/quickstart">No agent yet? Start with a LiveKit Cloud project, a Spatius app, an Avatar ID and a microphone. Generate the Web starter, then ask the Avatar a question.</Card>
+  <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">Bring a working voice agent or a speech clip and an Avatar ID. Choose LiveKit, Agora or Direct.</Card>
+  <Card title="Generate a video" icon="film" href="/video/generate">Use your speech recording and an Avatar to make a downloadable MP4.</Card>
 </CardGroup>
-
-[Preview a Public Avatar](https://app.spatius.ai/avatars/library) · [Compare realtime paths and platforms](/integrations/overview) · [Pricing and session limits](/pricing/realtime-avatar) · [Ready-made templates](/resources/templates)
 
 ## Before you start
 
-Use [Credentials](/credentials) to find the IDs and keys for your route and see which values your client can receive.
+If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
+
+[Preview a Public Avatar](https://app.spatius.ai/avatars/library) in Studio or create a Custom Avatar from your photo.
+
+## How it works
+
+Your app or voice agent supplies reply audio. Motion Server turns it into motion data. AvatarKit draws the face on the user’s device and plays the audio in sync. Follow the [audio-to-render flow](/concepts/how-it-works) for the components involved.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Use your own photo" href="/custom-avatar">Create a reusable appearance and get its Avatar ID.</Card>
+  <Card title="Build with AI" href="/resources/build-with-ai">Give your assistant the starter and its acceptance checks.</Card>
+  <Card title="Estimate usage" href="/pricing/overview">Budget connected minutes for conversations and finished minutes for video.</Card>
+  <Card title="Diagnose an existing integration" href="/resources/troubleshooting">Start with the last step that worked.</Card>
+</CardGroup>

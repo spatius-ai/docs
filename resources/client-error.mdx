@@ -1,6 +1,6 @@
 ---
-title: "Client Error Handling"
-sidebarTitle: "Client"
+title: "Client errors"
+sidebarTitle: "Client errors"
 description: "How to classify and recover from AvatarKit loading, connection, audio, playback, and runtime errors."
 ---
 
@@ -24,7 +24,7 @@ A view that reported its first frame but has drawn nothing visible one second la
 
 ## Recovery flow
 
-1. Log the error, integration, SDK version, region, and current lifecycle phase.
+1. Log the error, integration, SDK version, region, and current lifecycle stage.
 2. Retry only network and download failures that are likely to be transient.
 3. Refresh credentials for authentication failures instead of repeatedly reconnecting with the same token.
 4. Treat format, asset compatibility, and application configuration failures as developer errors.
@@ -32,8 +32,10 @@ A view that reported its first frame but has drawn nothing visible one second la
 
 ## Exact platform errors
 
-- [Web SDK error handling](/sdk-reference/web-sdk/reference#error-handling)
-- [iOS `AvatarError`](/sdk-reference/ios-sdk/api-reference#avatarerror)
-- [Android SDK reference](/sdk-reference/android-sdk/api-reference)
-- [Flutter SDK reference](/sdk-reference/flutter-sdk/api-reference)
-- [Web RTC Adapter](/sdk-reference/web-sdk/rtc-adapter)
+<CardGroup cols={2}>
+  <Card title="Web SDK error handling" href="/sdk-reference/web-sdk/reference#error-handling">Look up errors for this client.</Card>
+  <Card title="iOS AvatarError" href="/sdk-reference/ios-sdk/api-reference#avatarerror">Look up errors for this client.</Card>
+  <Card title="Android SDK reference" href="/sdk-reference/android-sdk/api-reference">Look up errors for this client.</Card>
+  <Card title="Flutter SDK reference" href="/sdk-reference/flutter-sdk/api-reference">Look up errors for this client.</Card>
+  <Card title="Web RTC Adapter" href="/sdk-reference/web-sdk/rtc-adapter">Look up errors for this client.</Card>
+</CardGroup>

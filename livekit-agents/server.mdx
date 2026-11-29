@@ -1,16 +1,16 @@
 ---
 title: "Set Up LiveKit Agents Integration"
-sidebarTitle: "Agent setup"
 description: "Add livekit-plugins-spatius to a LiveKit Agents worker."
+sidebarTitle: "Server"
 ---
 
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 
 ## Before you start
 
-This guide adds an Avatar to your existing worker. To create a new app with a token endpoint and matching dispatch already wired up, follow [Your first Web conversation](/quickstarts/first-conversation).
+This guide adds an Avatar to your existing worker. To create a new app with a token endpoint and matching dispatch already wired up, follow [Your first Web conversation](/livekit-agents/quickstart).
 
-Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's [Agent Console](https://docs.livekit.io/agents/start/playground/). Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/quickstarts/first-conversation).
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console. Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, build a worker with the starter.
 
 ### Get your credentials
 
@@ -19,6 +19,8 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) for the worker. 
 <LiveKitCredentials />
 
 ## Sign the room token and dispatch the agent
+
+Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
 
 On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. A worker configured with `agent_name` receives jobs **only through explicit dispatch**. The worker can be registered while the user's room stays empty.
 
@@ -39,7 +41,7 @@ export async function signRoomToken(room: string, identity: string, agentName: s
 }
 ```
 
-Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its [named worker](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/src/agent.py).
+Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its named worker.
 
 ## Install
 
@@ -49,7 +51,7 @@ pip install livekit-plugins-spatius
 
 ## Configure
 
-Keep the API Key in the worker. The current plugin selects a region automatically when `SPATIUS_REGION` is unset. Only set it when you need to pin `us-west`, `ap-northeast`, or `cn-beijing`. See [Regions](/api-reference/regions) for endpoint details.
+Keep the API Key in the worker. The current plugin selects a region automatically when `SPATIUS_REGION` is unset. Only set it when you need to pin `us-west`, `ap-northeast`, or `cn-beijing`. See [Regions](/api-reference/overview#available-regions) for endpoint details.
 
 ```bash title=".env"
 SPATIUS_API_KEY=your-api-key
@@ -73,7 +75,6 @@ Call this helper from your existing LiveKit Agents entrypoint with your configur
 from livekit.agents import Agent, AgentSession, JobContext
 from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins.spatius import AvatarSession
-
 
 async def start_avatar_session(
     ctx: JobContext, session: AgentSession, agent: Agent
@@ -121,6 +122,14 @@ The Python CLI's `dev` mode is deprecated and no longer provides in-process hot 
 
 - **`cannot access local participant before connecting`:** Connect with `await ctx.connect()` before starting the avatar. A registered worker can receive jobs before its job process joins the room. The plugin's final credential or network error message can wrap this connection-order error; check the underlying traceback first.
 - **`no warmed process available`:** The development worker may create its job process on demand. If the next logs show successful process initialization, this warning indicates a cold start, not an avatar failure.
+
+<Accordion title="Example source and references">
+
+[Agent Console](https://docs.livekit.io/agents/start/playground/)
+
+[named worker](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/src/agent.py)
+
+</Accordion>
 
 ## Next steps
 

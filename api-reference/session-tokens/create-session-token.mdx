@@ -1,0 +1,20 @@
+---
+title: "Create Session Token"
+sidebarTitle: "Create Session Token"
+description: "Console API endpoint for issuing Spatius Session Tokens."
+openapi: "/openapi/console-open-api.json POST /session-tokens"
+---
+
+The Spatius Console API runs at the host below. Call it from your backend when you need to mint short-lived Session Tokens for Direct Mode clients.
+
+| Region | Console API host |
+| --- | --- |
+| `us-west` (default) | `console.us-west.spatius.ai` |
+| `ap-northeast` | `console.ap-northeast.spatius.ai` |
+| `cn-beijing` | `console.cn-beijing.spatialwalk.top` |
+
+See [Regions](/api-reference/overview#available-regions) for the full endpoint reference and override options.
+
+<span id="obtain-a-session-token" />
+
+Call the endpoint `POST /v1/console/session-tokens` on your console host.

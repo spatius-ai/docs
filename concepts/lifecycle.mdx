@@ -1,8 +1,10 @@
 ---
-title: "Client Lifecycle"
-sidebarTitle: "Client Lifecycle"
-description: "The AvatarKit client lifecycle from initialization and asset loading through rendering, interaction, and cleanup."
+title: "Lifecycle and state"
+sidebarTitle: "Lifecycle and state"
+description: "Follow the client lifecycle and distinguish playback state from connection state."
 ---
+
+Wait for the first rendered frame before starting the player. Rendering, connecting, and speaking are separate events. Use the corresponding callback to decide when to advance.
 
 AvatarKit follows the same client lifecycle across integrations. What changes is **who owns the connection and audio path**, not how the Avatar is loaded and rendered.
 
@@ -46,7 +48,6 @@ On Web, rendering verification can select WebGL2 automatically when WebGPU is av
 
 Load the selected `avatar-id` before creating its view. AvatarKit downloads and caches the avatar assets; loading the same Avatar again can reuse that cache.
 
-See [Avatar](/concepts/avatar) for the asset mental model.
 
 ## Render
 
@@ -70,22 +71,52 @@ Connect only after `onFirstRendering` has fired and the Avatar is ready to rende
 - In Direct Mode, AvatarKit connects to Motion Server.
 - In the recommended integrations, the client joins the configured RTC room while the agent runtime owns the Motion Server session.
 
-Follow the setup and Client pages for your path from [Integrations](/integrations/overview). Do not reuse a Direct Mode connection sequence in another integration.
+Follow the setup and Client pages for your path from Integrations. Do not reuse a Direct Mode connection sequence in another integration.
 
 ## Interact
 
 During a response, AvatarKit keeps avatar speech audio and motion data synchronized. Your UI can observe conversation state and control playback, including pause, resume, and interruption.
 
-See [Audio](/concepts/audio) for input timing and [Client State & Events](/concepts/state-events) for observable state.
+See [Audio](/concepts/audio) for input timing and Client State & Events for observable state.
 
-To show speaking or listening cues, read [State and events](/concepts/state-events). To frame the Avatar in your UI, see [Avatar Background](/concepts/avatar-background). For render quality and resolution controls, use the [SDK capability matrix](/reference/sdk-capabilities).
+To show speech playback cues, read State and events. To frame the Avatar in your UI, see [Avatar Background](/concepts/avatar-background). For render quality and resolution controls, use the SDK capability matrix.
 
 ## Cleanup
 
 Release the Avatar view, controller, and any transport listeners when the screen or session ends. Cleanup behavior differs slightly by client platform; use the platform reference for the exact API:
 
-[Web](/sdk-reference/web-sdk/reference#avatarview) · [iOS](/sdk-reference/ios-sdk/api-reference#avatarview) · [Android](/sdk-reference/android-sdk/api-reference#avatarview) · [Flutter](/sdk-reference/flutter-sdk/api-reference#render-and-control-playback)
+[Web](/sdk-reference/web-sdk/reference#avatarview) · iOS · Android · Flutter
 
 <Warning>
 Do not leave an old view or transport subscription alive after switching Avatars. Stale callbacks can update a view that is no longer visible.
 </Warning>
+
+## State and events
+
+Treat Avatar playback and network connectivity as two separate dimensions. One can change without the other.
+
+## `ConversationState`
+
+`ConversationState` answers: **What is the Avatar doing now?**
+
+Use it to drive speaking indicators, pause controls, and idle UI. A conversation typically moves between idle, active playback, and paused behavior, but the exact enum cases and intermediate states vary by platform.
+
+Do not infer network health from conversation state. An Avatar can be idle while its data path remains connected.
+
+Platform definitions: Web · [iOS](/sdk-reference/ios-sdk/api-reference#conversationstate) · Android · Flutter
+
+In LiveKit Agents and Agora Convo AI client integrations, the RTC package drives the Avatar and AvatarKit's `ConversationState` callback does not fire. Read `RTCConversationState` from `AvatarPlayer` instead. It has two values, idle and speaking, and follows what is on screen. See Web and [iOS and Android](/agora-convoai/client#show-when-the-avatar-is-speaking).
+
+## `ConnectionState`
+
+`ConnectionState` answers: **Can AvatarKit reach Motion Server?**
+
+This AvatarKit state applies to **Direct Mode**, where the client owns that connection. It is useful for connection UI, retry decisions, and distinguishing startup from an established session.
+
+LiveKit Agents and Agora Convo AI own connectivity outside the core AvatarKit controller. Observe the RTC provider for those paths instead.
+
+Platform definitions: Web · iOS · [Android](/sdk-reference/android-sdk/api-reference#connectionstate) · Flutter
+
+## Errors and recovery
+
+Handle errors according to the lifecycle stage that produced them. See [Client Error Handling](/resources/client-error) for recovery guidance and the platform SDK references for exact error types.

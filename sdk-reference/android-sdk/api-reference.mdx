@@ -1,7 +1,7 @@
 ---
 title: "Android SDK Reference"
-sidebarTitle: "Android"
 description: "Browse the Android AvatarKit SDK API reference."
+sidebarTitle: "Android SDK reference"
 ---
 
 ## Installation
@@ -167,7 +167,7 @@ AvatarSDK.setAutoRenderQuality(true, AutoRenderQualityOptions(maxQuality = Rende
 - Call it after `initialize()`. A call made before `initialize()`, a `loadThreshold` outside 0.6–1.0, or a `minQuality` above `maxQuality` is ignored and an error is logged.
 - `setAutoRenderQuality(false)` and `setRenderQuality()` both turn automatic adjustment off and keep the current tier.
 
-See [AutoRenderQualityOptions](#autorenderqualityoptions) for the options.
+See AutoRenderQualityOptions for the options.
 </Accordion>
 
 <Accordion title="setRenderResolutionConfig(enabled, config)">
@@ -643,7 +643,7 @@ data class Configuration(
 - `logLevel`: The log level
 - `renderQuality`: Render quality tier
 
-The audio format is set per view; see [`AvatarView.init`](#avatarview) and [AudioFormat](#audioformat).
+The audio format is set per view; see `AvatarView.init` and AudioFormat.
 </Accordion>
 
 ### AudioFormat

@@ -1,8 +1,10 @@
 ---
-title: "How It Works"
-sidebarTitle: "How It Works"
 description: "Spatius architecture: Motion Server receives avatar speech audio, returns motion data, and AvatarKit renders locally."
+title: "Overview"
+sidebarTitle: "Overview"
 ---
+
+All three Avatar routes use AvatarKit to render on the client. LiveKit and Agora use an RTC room or channel. In Direct mode, the client sends the speech audio. See [Avatar SDKs](/client-sdk/overview) for client packages.
 
 Spatius does not stream finished Avatar video to the client. Instead, it **renders the Avatar locally on the client**. Motion Server returns motion data rather than video; delivery depends on the selected integration.
 
@@ -52,9 +54,9 @@ graph LR
 
 ### AvatarKit Client SDK
 
-The client SDK covers Web, iOS, Android, and Flutter. It renders the Avatar on the client and keeps avatar speech audio and motion data synchronized.
+The client SDK covers Web, [iOS](/sdk-reference/ios-sdk/api-reference), Android, and Flutter. It renders the Avatar on the client and keeps avatar speech audio and motion data synchronized.
 
-Reference: [Web](/sdk-reference/web-sdk/reference) | [iOS](/sdk-reference/ios-sdk/api-reference) | [Android](/sdk-reference/android-sdk/api-reference) | [Flutter](/sdk-reference/flutter-sdk/api-reference)
+Reference: [Web](/sdk-reference/web-sdk/reference) | iOS | Android | Flutter
 
 ### Motion Server
 
@@ -68,5 +70,5 @@ Reference: [Web](/sdk-reference/web-sdk/reference) | [iOS](/sdk-reference/ios-sd
 
 <CardGroup cols={2}>
   <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
-  <Card title="Run the Web quickstart" icon="bolt" href="/quickstarts/first-conversation" />
+  <Card title="Run the Web quickstart" icon="bolt" href="/livekit-agents/quickstart" />
 </CardGroup>

@@ -1,7 +1,9 @@
 ---
 title: "FAQ"
-description: "Common questions about Avatars, audio input, integrations, regions, and developer support."
+description: "Find answers about voice agents, rendering, client platforms and usage."
 ---
+
+If you use an Avatar ID, your own agent or app supplies the audio. Start with the question that matches your setup.
 
 ## Avatars and scenes
 
@@ -11,7 +13,7 @@ description: "Common questions about Avatars, audio input, integrations, regions
 
 <Accordion title="How do I create a Custom Avatar?">
 
-Upload your image in [Spatius Studio](https://app.spatius.ai), then replace the Avatar ID in your app once creation finishes. See [Create a Custom Avatar](/custom-avatar).
+Upload your image in Spatius Studio, then replace the Avatar ID in your app once creation finishes. See [Create a Custom Avatar](/custom-avatar).
 
 </Accordion>
 
@@ -24,6 +26,12 @@ A Custom Avatar may also have an optional 16:9 background available from Studio.
 </Accordion>
 
 </AccordionGroup>
+
+## Can the Avatar use my model or voice?
+
+If your own agent supplies speech, it controls recognition, the model and the voice. Connect through LiveKit or Agora or feed audio to Direct mode.
+
+For a Web client, the [Web SDK reference](/sdk-reference/web-sdk/reference) lists render quality and resolution controls. For a file, use the [video presentation settings](/video/generate#presentation-settings).
 
 ## Audio
 
@@ -39,7 +47,7 @@ No. Motion Server receives the audio the Avatar should speak and generates motio
 
 The canonical input is mono 16-bit PCM (`s16le`) at the sample rate configured for the session. Some SDK entry points also accept Opus, and RTC integrations receive audio through their provider path.
 
-The configured format must match the bytes you send. See [Audio](/concepts/audio) and the SDK Reference for platform-specific formats. If playback fails, [troubleshoot by symptom](/resources/troubleshooting).
+The configured format must match the bytes you send. See [Audio](/concepts/audio) and the SDK Reference for platform-specific formats. If playback fails, troubleshoot by symptom.
 
 </Accordion>
 
@@ -47,7 +55,7 @@ The configured format must match the bytes you send. See [Audio](/concepts/audio
 
 Send new TTS chunks as they are generated instead of pacing them at playback speed. Motion Server needs enough buffered audio to prepare the next motion window before the current one finishes.
 
-If only 1x paced audio is available, pre-buffer it at the start of each speech turn. See [Audio: Send timing](/concepts/audio#send-timing).
+If only 1x paced audio is available, pre-buffer it at the start of each speech turn. See Audio: Send timing.
 
 </Accordion>
 
@@ -59,17 +67,17 @@ If only 1x paced audio is available, pre-buffer it at the start of each speech t
 
 <Accordion title="Does Spatius provide a voice agent?">
 
-No. Spatius turns avatar speech audio into motion data and renders the Avatar. Your voice-agent platform or application owns microphone input, turn handling, ASR, LLM, and speech generation.
+For Avatar integration, Spatius turns your speech audio into motion data and renders the Avatar. Your voice-agent platform or application owns microphone input, turn handling, ASR, LLM, and speech generation.
 
-For a packaged agent path, use [LiveKit Agents Integration](/livekit-agents/overview) or [Agora Convo AI Integration](/agora-convoai/overview).
+For a packaged agent path, use LiveKit Agents Integration or Agora Convo AI Integration.
 
 </Accordion>
 
 <Accordion title="Which integration should I choose?">
 
-Use a recommended integration for LiveKit Agents or Agora Convo AI. Use Direct Mode when the client owns the audio source.
+With your own agent, choose LiveKit Agents or Agora Convo AI. Use Direct Mode when the client owns the audio source.
 
-See the concise comparison in [Integrations](/integrations/overview).
+If you do not have a voice agent yet, generate the [LiveKit starter](/livekit-agents/quickstart) and test a spoken reply.
 
 </Accordion>
 
@@ -77,7 +85,7 @@ See the concise comparison in [Integrations](/integrations/overview).
 
 AvatarKit supports Web, iOS, Android, and Flutter. The packaged RTC-provider coverage varies by integration and platform; the core iOS and Android SDKs are not limited to Agora.
 
-See [SDK Capability Matrix](/reference/sdk-capabilities) for the current package boundaries.
+Check the [platform support matrix](/reference/sdk-capabilities) for the adapter your client can use.
 
 </Accordion>
 
@@ -87,23 +95,23 @@ See [SDK Capability Matrix](/reference/sdk-capabilities) for the current package
 
 <AccordionGroup>
 
-<Accordion title="Which Spatius regions are available?">
+<Accordion title="Which regions serve Avatar integrations and APIs?">
 
 Spatius operates in `us-west`, `ap-northeast`, and `cn-beijing`.
 
-See [Regions & Endpoints](/api-reference/regions) for endpoint and client-selection details.
+See [Regions & Endpoints](/api-reference/overview#available-regions) for endpoint and client-selection details.
 
 </Accordion>
 
 <Accordion title="Where can I find pricing and plan limits?">
 
-The pricing docs are the source of truth for current rates, allowances, and plan limits: [Custom Avatar Creation](/pricing/custom-avatar-creation), [Realtime Avatar](/pricing/realtime-avatar), and [Video Generation](/pricing/video-generation).
+The pricing docs are the source of truth for current rates, allowances, and plan limits: [Custom Avatar Creation](/pricing/overview#custom-avatar-creation-pricing), Realtime Avatar, and Video Generation.
 
 </Accordion>
 
 <Accordion title="How do I get developer support?">
 
-For the details to include, see [Errors and support](/resources/errors-and-support). Join the [Spatius Discord](https://discord.com/invite/9HGhZfHZh9). Include the platform, integration, SDK version, region, error output, and a short screen recording when reporting a visual issue.
+For the details to include, see Errors and support. Join the [Spatius Discord](https://discord.com/invite/9HGhZfHZh9). Include the platform, integration, SDK version, region, error output, and a short screen recording when reporting a visual issue.
 
 </Accordion>
 
@@ -112,6 +120,6 @@ For the details to include, see [Errors and support](/resources/errors-and-suppo
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Run the Web quickstart" icon="bolt" href="/quickstarts/first-conversation" />
+  <Card title="Run the Web quickstart" icon="bolt" href="/livekit-agents/quickstart" />
   <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
 </CardGroup>

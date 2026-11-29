@@ -1,7 +1,7 @@
 ---
-title: "Audio"
-sidebarTitle: "Audio"
 description: "How avatar speech audio is formatted, sent, finalized, and interrupted for synchronized Avatar playback."
+title: "Audio format"
+sidebarTitle: "Audio format"
 ---
 
 import { AudioSendTimingDiagram } from '/snippets/spatius-diagrams.jsx'
@@ -38,7 +38,7 @@ The audio format belongs to each avatar view, not to SDK initialization, so two 
 
 Some SDK entry points also accept Opus. Format support and configuration differ by platform and integration, so use the exact SDK reference rather than mixing PCM and Opus within one session:
 
-[Web](/sdk-reference/web-sdk/reference#audioformat) · [iOS](/sdk-reference/ios-sdk/api-reference#audioformat) · [Android](/sdk-reference/android-sdk/api-reference#audioformat) · [Flutter](/sdk-reference/flutter-sdk/api-reference#audioformat)
+[Web](/sdk-reference/web-sdk/reference#audioformat) · iOS · Android · Flutter
 
 ## End input or interrupt
 
@@ -52,5 +52,5 @@ Do not use interruption as the normal end marker for every response.
 ## Next steps
 
 <CardGroup cols={1}>
-  <Card title="Connect the Direct Mode client" icon="plug" href="/direct-mode/client" />
+  <Card title="Connect the Direct Mode client" icon="plug" href="/direct-mode/quickstart#choose-your-client" />
 </CardGroup>

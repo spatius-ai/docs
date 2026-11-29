@@ -1,7 +1,7 @@
 ---
 title: "TEN Framework Extension"
-sidebarTitle: "TEN Extension"
 description: "Configure spatius_avatar_python in a TEN Framework graph."
+sidebarTitle: "TEN server"
 ---
 
 ## Before you start
@@ -10,7 +10,7 @@ Use this backend after your agent answers a question in its channel. [Check the 
 
 ### Get your credentials
 
-Prepare your [Spatius credentials](/credentials#spatius-studio) and the App ID and certificate from step 1 of [Agora credentials](/credentials#agora-console). Keep the Spatius API Key and Agora App Certificate in the TEN environment. The graph below configures speech itself and needs no published Pipeline ID.
+Prepare your [Spatius credentials](/credentials#spatius-studio) and the App ID and certificate from step 1 of Agora credentials. Keep the Spatius API Key and Agora App Certificate in the TEN environment. The graph below configures speech itself and needs no published Pipeline ID.
 
 ## Configure
 
@@ -32,9 +32,11 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) and the App ID a
 }
 ```
 
-Provide either `agora_token` or `agora_appcert`. Keep the App Certificate on the backend, give the avatar publisher its own UID, and match `sample_rate` to the TTS output. See [Regions](/api-reference/regions) for optional region values.
+Provide either `agora_token` or `agora_appcert`. Keep the App Certificate on the backend, give the avatar publisher its own UID, and match `sample_rate` to the TTS output. See [Regions](/api-reference/overview#available-regions) for optional region values.
 
 ## Wire the graph
+
+Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
 
 Place `spatius_avatar_python` after the component that produces final avatar speech audio.
 

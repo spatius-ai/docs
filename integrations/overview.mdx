@@ -1,30 +1,52 @@
 ---
-title: "Choose a realtime path"
-sidebarTitle: "Choose a path"
-description: "Choose an integration by the voice agent or speech audio you already have."
+description: "Choose a LiveKit starter, connect an existing RTC agent, or use Direct when your app has speech audio."
+title: "Choose how to integrate"
+sidebarTitle: "Choose how to integrate"
 ---
 
 import { IntegrationFlowExplorer } from "/snippets/integration-flow-explorer.jsx";
 
-## Do you already have a voice agent that can answer you?
+Choose the route that matches what you can test today. If you already run an agent, ask it a new question and listen for its own answer before adding the Avatar. If it cannot answer yet, start with the LiveKit starter.
 
-Ask it a question and listen for the answer. A room, API key, or registered worker alone cannot answer. If your app already has the speech audio to play, you can go straight to Direct Mode.
+<span id="do-you-already-have-a-voice-agent-that-can-answer-you" />
+<span id="bring-your-own-voice-agent" />
+
+## Choose a realtime route
+
+<CardGroup cols={2}>
+  <Card title="Build your first voice agent" href="/livekit-agents/quickstart">Start with a LiveKit Cloud project, a Spatius app, an Avatar ID and a microphone. Generate the Web starter, then ask the Avatar a question.</Card>
+  <Card title="Connect a LiveKit agent" href="/livekit-agents/overview">Test a spoken reply from your worker. Use its room, a backend that signs room tokens, and the Avatar ID.</Card>
+  <Card title="Connect an Agora agent" href="/agora-convoai/overview">Start with Conversational AI Engine or a TEN graph that answers in your channel. Prepare participant credentials and the Avatar ID.</Card>
+  <Card title="Play your own audio" href="/direct-mode/quickstart">Use Direct when your client supplies recorded speech or TTS audio. Prepare an Avatar ID and a backend that issues regional Session Tokens.</Card>
+</CardGroup>
 
 <span id="compare-integrations" />
 
-| What you have | Where to start | What to prepare | Client platforms |
-| --- | --- | --- | --- |
-| Speech audio your app can read | [Direct Mode Integration](/direct-mode/session-token) | A short PCM speech clip or TTS chunks and a backend that can issue Spatius Session Tokens | Web, iOS, Android, and Flutter on iOS or Android |
-| A working LiveKit voice agent | [LiveKit Agents Integration](/livekit-agents/overview) | A worker that answers in your LiveKit project and a backend that can sign room tokens | Packaged Web provider. Native iOS and Android require your own provider. Flutter RTC integration is undocumented. |
-| A working Agora voice agent | [Agora Convo AI Integration](/agora-convoai/overview) | A working Agora channel with Convo AI or a TEN graph, and a backend that issues participant tokens | Packaged Web, iOS, and Android providers. Flutter RTC integration is undocumented. |
-| No voice agent or speech source yet | [Build your first voice agent](/quickstarts/first-conversation) | A LiveKit Cloud project, a microphone, and the tools listed in the starter | Web |
+## Compare client requirements
 
-For an MP4, start with [video preparation](/video/overview). To embed a ready-made experience, browse the [templates](/resources/templates). For exact SDK capabilities, see the [support matrix](/reference/sdk-capabilities#integration-support).
+| Decision | LiveKit or Agora | Direct |
+| --- | --- | --- |
+| Who runs the model and voice? | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
+| What do I install? | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
+| Which ID do I use? | Avatar ID for the reusable appearance. | Avatar ID. |
+| Which clients? | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
+| Credits per connected minute | 10. | 10. |
+
+Find the IDs and signing keys in [Credentials](/credentials). Ten connected minutes use 100 credits. A ten-minute video file uses 2,500 credits. See [pricing](/pricing/overview) for creation costs and account limits.
+
+## Create an appearance or a file
+
+<CardGroup cols={2}>
+  <Card title="Create a Custom Avatar" href="/custom-avatar">Start with a source photo. Create the appearance in Studio or with the Beta Avatar API, then copy the finished Avatar ID.</Card>
+  <Card title="Generate a video" href="/video/generate">For a downloadable MP4, prepare an Avatar ID, an accessible WAV URL and Video API access. Submit the job from your backend.</Card>
+</CardGroup>
 
 ## Follow the audio
+
+Follow the audio from your agent or client to the rendered Avatar.
 
 <Frame>
   <IntegrationFlowExplorer />
 </Frame>
 
-Once your Avatar speaks, work through the [production checklist](/production/checklist). For UI behavior, see the [view lifecycle](/concepts/lifecycle), [state and events](/concepts/state-events), and [backgrounds](/concepts/avatar-background).
+Once your Avatar speaks, work through the [production checklist](/production/checklist). For UI behavior, see the view lifecycle, state and events, and backgrounds.

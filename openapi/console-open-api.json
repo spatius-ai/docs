@@ -1,0 +1,97 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Spatius Console API",
+    "version": "1.0.0",
+    "description": "Issue a Spatius Session Token on your backend for a Direct client in the same region. Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users."
+  },
+  "servers": [
+    {
+      "url": "https://console.us-west.spatius.ai/v1/console",
+      "description": "us-west (default)"
+    },
+    {
+      "url": "https://console.ap-northeast.spatius.ai/v1/console",
+      "description": "ap-northeast"
+    },
+    {
+      "url": "https://console.cn-beijing.spatialwalk.top/v1/console",
+      "description": "cn-beijing"
+    }
+  ],
+  "paths": {
+    "/session-tokens": {
+      "post": {
+        "summary": "Create Session Token",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expireAt"
+                ],
+                "properties": {
+                  "expireAt": {
+                    "type": "integer",
+                    "description": "Expiration timestamp in seconds. Range: `now < expireAt < now + 24 hours`."
+                  },
+                  "modelVersion": {
+                    "type": "string",
+                    "description": "Optional model version override. The one-hour cURL example omits it. See [model selection](/resources/upgrade-and-migrate#session-token-model-selection)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The response returns the token in `sessionToken`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessionToken": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sessionToken"
+                  ]
+                },
+                "example": {
+                  "sessionToken": "..."
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL · One-hour token",
+            "source": "EXPIRE_AT=$(($(date +%s) + 3600))\n\ncurl --location --request POST 'https://console.us-west.spatius.ai/v1/console/session-tokens' \\\n  --header 'X-API-Key: <your-api-key>' \\\n  --header 'Content-Type: application/json' \\\n  --data-raw \"{\\\"expireAt\\\": ${EXPIRE_AT}}\""
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Your API key."
+      }
+    }
+  }
+}

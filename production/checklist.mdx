@@ -1,20 +1,22 @@
 ---
-title: "Production checklist"
 description: "Check credentials, regions, plan limits, client recovery, and Web assets before releasing your Avatar app."
+title: "Go-live checklist"
+sidebarTitle: "Go-live checklist"
 ---
 
 ## Backend and credentials
 
 - **Keep signing keys on the server.** Check that the browser bundle, mobile app, and session response contain no Spatius API Key, LiveKit signing secret, or Agora App Certificate. A client can receive the App ID, Avatar ID, and the short-lived credential for its integration. [Credentials by integration](/credentials)
-- **Issue Direct Mode tokens for new connections.** On your backend, call `POST /v1/console/session-tokens` with `X-API-Key`. Set `expireAt` to a Unix timestamp in seconds strictly after now and less than 24 hours ahead. Give the client the returned `sessionToken` before it connects. Obtain a fresh token for the next connection. Expiry leaves an established connection open. [Session Token request](/api-reference/api-reference) · [Auth flow and expiration](/api-reference/auth#token-expiration)
-- **Check your runtime region.** AvatarKit and the LiveKit plugin support automatic selection. If you pin a region, use a supported value. For Direct Mode, issue tokens from the Console API in the client's region. Leave advanced endpoint overrides unset for a normal deployment. [Regions and endpoints](/api-reference/regions)
-- **Keep the scenario backend private.** Its configuration and session endpoints accept unauthenticated requests. Run that backend only on your machine or a trusted LAN. [Scenario demos](/resources/scenario-demos) · [Demo backend and endpoints](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
+- **Issue Direct Mode tokens for new connections.** On your backend, call `POST /v1/console/session-tokens` with `X-API-Key`. Set `expireAt` to a Unix timestamp in seconds strictly after now and less than 24 hours ahead. Give the client the returned `sessionToken` before it connects. Obtain a fresh token for the next connection. Expiry leaves an established connection open.
+- **Check your runtime region.** AvatarKit and the LiveKit plugin support automatic selection. If you pin a region, use a supported value. For Direct Mode, issue tokens from the Console API in the client's region. Leave advanced endpoint overrides unset for a normal deployment.
+- **Keep the scenario backend private.** Its configuration and session endpoints accept unauthenticated requests. Bind that backend to `127.0.0.1` during development. Require user authentication on both endpoints before accepting remote connections. Scenario demos · [Demo backend and endpoints](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
 
 ## Capacity and recovery
 
-- **Check both realtime session limits.** Compare the number of people you expect to be connected at once and the length of the longest call with your plan's concurrent sessions and maximum session length. [Limits by plan](/pricing/realtime-avatar#session-limits)
+- **Check both realtime session limits.** Compare the number of people you expect to be connected at once and the length of the longest call with your plan's concurrent sessions and maximum session length. [Limits by plan](/pricing/overview#session-limits)
 - **Handle client errors by cause.** For transient connection failures, retry with backoff and stop after a bounded number of attempts. For an expired Direct Mode token, get a fresh one. For an unsupported device, surface the failure to the user. [Client Error Handling](/resources/client-error)
-- **Verify WebAssembly on the deployed Web client.** Serve both AvatarKit WASM builds as separate assets. Open the app and inspect the requested `.wasm` file in the browser's Network panel. It must return HTTP `200` with `Content-Type: application/wasm`. [Toolchain setup and verification](/sdk-reference/web-sdk/toolchain)
-- **Budget for the expected call length.** Use your plan's included credits and [realtime usage rates](/pricing/realtime-avatar) to estimate usage alongside peak concurrent sessions.
-- **Lock and verify the SDK versions you ship.** Keep the lockfile for each component, check [versions and changes](/resources/versions), and repeat the connection, first-frame, and spoken-reply checks on your target devices.
-- **Test the fallback on a target device.** Use the [platform device check](/reference/sdk-capabilities#client-sdk-capabilities) before showing the Avatar. Provide an alternative UI when rendering is unavailable.
+- **Verify WebAssembly on the deployed Web client.** Serve both AvatarKit WASM builds as separate assets. Open the app and inspect the requested `.wasm` file in the browser's Network panel. It must return HTTP `200` with `Content-Type: application/wasm`.
+- **Budget for the expected call length.** Use your plan's included credits and realtime usage rates to estimate usage alongside peak concurrent sessions.
+- **Lock and verify the SDK versions you ship.** Keep the lockfile for each component, check versions and changes, and repeat the connection, first-frame, and spoken-reply checks on your target devices.
+- **Test the fallback on a target device.** Use the platform device check before showing the Avatar. Provide an alternative UI when rendering is unavailable.
+

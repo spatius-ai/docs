@@ -1,6 +1,6 @@
 ---
 title: "RTC Adapter"
-sidebarTitle: "RTC Adapter"
+sidebarTitle: "RTC adapter"
 description: "Reference for @spatius/avatarkit-rtc, the Web transport adapter for LiveKit and Agora RTC providers."
 ---
 
@@ -149,7 +149,7 @@ new AvatarPlayer(
 | Property | Type | Description |
 | --- | --- | --- |
 | `isConnected` | `boolean` | Whether the player is connected or attached. |
-| `conversationState` | `RTCConversationState` | Whether the Avatar is idle or speaking on screen. Starts as `idle`. See [Conversation state](#conversation-state). |
+| `conversationState` | `RTCConversationState` | Whether the Avatar is idle or speaking on screen. Starts as `idle`. See Conversation state. |
 | `sessionSummary` | SDK-owned object | Cumulative playback diagnostics for this player lifetime. |
 
 Treat the shape of `sessionSummary` as diagnostics data, not application state.
@@ -161,7 +161,7 @@ Treat the shape of `sessionSummary` as diagnostics data, not application state.
 | `prepareConnection(config)` | `Promise<void>` | Best-effort LiveKit connection pre-warm. Does not join the room. |
 | `connect(config)` | `Promise<void>` | Create and connect the provider-owned RTC client. |
 | `disconnect()` | `Promise<void>` | Disconnect the provider-owned client and release SDK-owned resources. |
-| `attach(client)` | `Promise<void>` | Attach to a host-owned RTC client. See [Host-owned RTC clients](#host-owned-rtc-clients). |
+| `attach(client)` | `Promise<void>` | Attach to a host-owned RTC client. See Host-owned RTC clients. |
 | `detach()` | `Promise<void>` | Remove adapter listeners without disconnecting the host-owned client. |
 | `startPublishing()` | `Promise<void>` | Request microphone access and publish it. |
 | `stopPublishing()` | `Promise<void>` | Unpublish and release the SDK-owned microphone track. |
