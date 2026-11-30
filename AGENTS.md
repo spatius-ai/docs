@@ -151,3 +151,7 @@ Before submitting an SDK documentation PR, classify the source releases by branc
 ## Public SDK API coverage check
 
 For each newly published public API, compare the release-tag source and changelog against the relevant navigable API reference page. Record the method name, signature, defaults, return type, errors and lifecycle semantics, including platform differences such as asynchronous Flutter calls. Verify the exact method name appears in the page and the page is listed in `docs.json`. Record the source release tag and page in the PR; passing site checks alone does not establish API coverage.
+
+## Reproducible documentation checks
+
+Run the grammar check through `pnpm run check:grammar`, which installs and invokes the project-local Vale binary explicitly. Keep the Vale version and rule-package URLs pinned; upgrade and validate them together. When local and CI results differ, compare the actual executable versions and downloaded rules before changing content or disabling checks. Verify the latest PR commit's CI result before reporting that PR checks passed.

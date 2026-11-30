@@ -9,7 +9,7 @@ importers:
   .:
     devDependencies:
       '@vvago/vale':
-        specifier: ^3.12.0
+        specifier: 3.12.0
         version: 3.12.0
       cspell:
         specifier: ^10.0.0
