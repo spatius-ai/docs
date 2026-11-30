@@ -143,7 +143,7 @@ Run this in `my-app`:
 npm run dev
 ```
 
-Vite listens on loopback (`localhost`, port `5173`) by default rather than `0.0.0.0`. To pin `127.0.0.1` and a custom `PORT` (for example in scripts or containers), add `server: { host: '127.0.0.1', port: Number(process.env.PORT) || 5173, strictPort: true }` in `vite.config.ts`, or run the web server separately with `npm run dev:web -- --host 127.0.0.1 --port "${PORT:-5173}"` alongside `npm run agent:dev` (do not pass flags to `npm run dev --`, because `scripts/dev.mjs` forwards arguments to `concurrently`).
+Vite listens on loopback (`localhost`, port `5173`) by default rather than `0.0.0.0`. To pin `127.0.0.1` and a custom `PORT` (for example in scripts or containers), add `server: { host: '127.0.0.1', port: Number(process.env.PORT) || 5173, strictPort: true }` in `vite.config.ts`, or run the web server separately with `npm run dev:web -- --host 127.0.0.1 --port "${PORT:-5173}"` alongside `npm run agent:dev` (do not pass flags to `npm run dev --`, because `scripts/dev.mjs` forwards arguments to `concurrently`). If you combine the web server and Python worker in a custom shell script, use `#!/usr/bin/env bash` (not `/bin/sh`, where `wait -n` fails on `dash`) and keep relative paths aligned with the script's working directory.
 
 Wait for the worker to register. The command then starts the API and frontend and prints a URL. Open that URL, select **Start conversation**, allow microphone access, and ask “What is two plus three?”
 

@@ -78,7 +78,7 @@ export async function POST() {
 }
 ```
 
-From your local Web app, call `fetch('/api/avatar-session', { method: 'POST' })`, check `response.ok`, and pass the parsed JSON to the client. In another backend, implement the same exchange in your authenticated session handler. Keep the API Key on your server and obtain a fresh token before each new connection. Next, prepare the audio stream and choose your client below.
+From your local Web app, call `fetch('/api/avatar-session', { method: 'POST' })`, check `response.ok`, and pass the parsed JSON to the client. In another backend, implement the same exchange in your authenticated session handler. Keep the API Key on your server. The returned one-hour token covers initial load and playback—reuse it on click and fetch a fresh token only when it expires or when opening a later session. Next, prepare the audio stream and choose your client below.
 
 </Step>
 <Step title="Connect the client and play a phrase" id="3-connect-the-client-and-play-a-phrase">
@@ -102,7 +102,7 @@ npm install @spatius/avatarkit@1.3.13
 
 <WebWasm />
 
-Give your page a visible container with an explicit width and height, and hide or remove any loading overlay once `onFirstRendering` fires (watch out for CSS `display: flex` overriding HTML `hidden` and covering the Avatar's mouth). Pass the container, a Play button, the backend response, and the PCM bytes of one phrase to this function.
+Give your page a visible container with an explicit width and height, keep the Play button disabled in HTML (`disabled`) until `onFirstRendering` fires so early clicks are never dropped, and hide or remove any loading overlay once `onFirstRendering` fires (watch out for CSS `display: flex` overriding HTML `hidden` and covering the Avatar's mouth). Pass the container, the Play button, the backend response, and the PCM bytes of one phrase to this function.
 
 Because Direct Mode bills **10 credits per connected minute** (including idle time, with no server-side silence timeout), close the controller once a single-phrase playback finishes. Wait for `onConversationState` to enter `playing` and return to `idle` before calling `view.controller.close()`—do not close immediately after `send()` returns, on a fixed timer, or on a separate `<audio>` element's `ended` event.
 
