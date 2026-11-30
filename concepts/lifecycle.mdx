@@ -4,37 +4,15 @@ sidebarTitle: "Lifecycle and state"
 description: "Follow the client lifecycle and distinguish playback state from connection state."
 ---
 
+import { LifecycleFlowDiagram } from '/snippets/spatius-diagrams.jsx'
+
 Wait for the first rendered frame before starting the player. Rendering, connecting, and speaking are separate events. Use the corresponding callback to decide when to advance.
 
 AvatarKit follows the same client lifecycle across integrations. What changes is **who owns the connection and audio path**, not how the Avatar is loaded and rendered.
 
-<div style={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 12 }}>
-
-```mermaid actions={false}
----
-config:
-  "look": "handDrawn"
-  "theme": "base"
-  "themeVariables":
-    "background": "#ffffff"
-    "textColor": "#111827"
-    "lineColor": "#64748b"
-    "primaryColor": "#e8f4fd"
-    "primaryTextColor": "#111827"
-    "primaryBorderColor": "#2196F3"
----
-graph LR
-    A["<b>Initialize</b><br/>configure AvatarKit"]
-    B["<b>Load</b><br/>download avatar assets"]
-    C["<b>Render</b><br/>mount the Avatar view"]
-    D["<b>Connect</b><br/>start or join the data path"]
-    E["<b>Interact</b><br/>play, pause, interrupt"]
-    F["<b>Cleanup</b><br/>release client resources"]
-
-    A --> B --> C --> D --> E --> F
-```
-
-</div>
+<Frame caption="AvatarKit six-step client lifecycle: wait for the first rendered frame before connecting or starting playback.">
+  <LifecycleFlowDiagram />
+</Frame>
 
 ## Initialize
 

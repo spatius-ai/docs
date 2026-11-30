@@ -5,6 +5,8 @@ description: "Download the optional 16:9 Avatar background from Spatius Studio a
 hideFooterPagination: true
 ---
 
+import { AvatarBackgroundLayersDiagram } from '/snippets/spatius-diagrams.jsx'
+
 An **Avatar Background** is an optional image generated with a Custom Avatar. It is a separate client-side asset, not part of the avatar assets or Motion Server flow.
 
 ## Mental model
@@ -47,12 +49,9 @@ The downloaded asset is that stage without the Avatar:
 
 Place a transparent Avatar view above the background inside the same stage:
 
-```text
-Display window (clips overflow)
-└── 16:9 stage
-    ├── Background image
-    └── Transparent Avatar view
-```
+<Frame caption="Stack the transparent Avatar view above the 16:9 background image inside one shared stage, and let the outer display window clip overflow.">
+  <AvatarBackgroundLayersDiagram />
+</Frame>
 
 Both layers must fill the stage and share the same coordinate system. This composition is entirely client-side and works with every integration.
 

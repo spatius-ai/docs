@@ -4,6 +4,8 @@ sidebarTitle: "Session tokens"
 description: "How Direct Mode clients obtain and use Spatius Session Tokens without exposing backend API Keys."
 ---
 
+import { SessionTokenFlowDiagram } from '/snippets/spatius-diagrams.jsx'
+
 <Note>
 **This flow only applies to Direct Mode** (`DrivingServiceMode.direct`), where the client opens a Motion Server WebSocket from `AvatarController.start()`. The recommended RTC integrations use `DrivingServiceMode.rtc`, which does not open that client-side Motion Server WebSocket or need a Spatius Session Token.
 </Note>
@@ -28,23 +30,9 @@ The flow involves two distinct Spatius services:
 5. The client sets the token on `AvatarSDK`, then starts its `AvatarController`. The exact setter differs by platform.
 6. The controller opens the **Motion Server** WebSocket authenticated with the Session Token.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant BizServer as Business Server
-    participant Console as Console API
-    participant Motion as Motion Server
-    participant Kit as AvatarKit
-
-    Client->>BizServer: Authentication request
-    BizServer->>Console: Generate Session Token (API Key + expireAt)
-    Console-->>BizServer: Return Session Token
-    BizServer-->>Client: Return Session Token
-    Client->>Kit: Set Session Token + start controller
-    Kit->>Motion: Open WebSocket (Session Token)
-    Motion-->>Kit: Connection response
-    Note over Motion,Kit: After token expiration, new connections are rejected<br>Existing connections are not affected
-```
+<Frame caption="Direct Mode Session Token flow: the API Key stays on your backend, and the client connects to Motion Server with a short-lived Session Token.">
+  <SessionTokenFlowDiagram />
+</Frame>
 
 ## Token expiration
 
@@ -55,4 +43,6 @@ If you attempt to establish a new connection after the token's configured expira
 - Avoid leaking your API Key; ensure it is only used on the server.
 - Keep Session Tokens short-lived and issue a fresh token for each new connection.
 
-> For the endpoint shape and request fields, see the [Session Token API](/api-reference/session-tokens/create-session-token).
+<Note>
+For the endpoint shape and request fields, see the [Session Token API](/api-reference/session-tokens/create-session-token).
+</Note>

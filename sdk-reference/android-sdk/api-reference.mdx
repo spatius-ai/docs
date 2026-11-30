@@ -18,7 +18,7 @@ dependencies {
 
 AvatarKit is proprietary software licensed by SPATIALWALK PTE. LTD. Use is subject to the [Spatius Terms of Service](https://www.spatius.ai/terms-of-service/). Third-party components retain their own license terms; see the notices included with the SDK.
 
-### AvatarSDK
+## AvatarSDK
 
 The core management class of the SDK, responsible for initialization and global configuration.
 
@@ -26,69 +26,70 @@ The core management class of the SDK, responsible for initialization and global 
 object AvatarSDK
 ```
 
-##### Properties
+### Properties
 
-<Accordion title="sessionToken">
+#### sessionToken
+
 The session token used to authenticate avatars with Motion Server.
 
 ```kotlin
 var sessionToken: String
 ```
-</Accordion>
 
-<Accordion title="userId">
+#### userId
+
 The user identifier.
 
 ```kotlin
 var userId: String
 ```
-</Accordion>
 
-<Accordion title="version">
+#### version
+
 Returns the version of AvatarKit.
 
 ```kotlin
 val version: String
 ```
-</Accordion>
 
-<Accordion title="renderResolutionEnabled">
+#### renderResolutionEnabled
+
 Whether the bounds set by `setRenderResolutionConfig()` are applied.
 
 ```kotlin
 var renderResolutionEnabled: Boolean
     private set
 ```
-</Accordion>
 
-<Accordion title="renderResolutionConfig">
+#### renderResolutionConfig
+
 The bounds last passed to `setRenderResolutionConfig()`.
 
 ```kotlin
 var renderResolutionConfig: RenderResolutionConfig
     private set
 ```
-</Accordion>
 
-<Accordion title="autoRenderQualityEnabled">
+#### autoRenderQualityEnabled
+
 Whether automatic render quality adjustment is on. See `setAutoRenderQuality()`.
 
 ```kotlin
 val autoRenderQualityEnabled: Boolean
 ```
-</Accordion>
 
-<Accordion title="onRenderQualityChanged">
+#### onRenderQualityChanged
+
 Called on the main thread each time automatic adjustment changes the reported render quality tier. A step within the same tier does not call it, and it is not called for `setRenderQuality()`.
 
 ```kotlin
 var onRenderQualityChanged: ((RenderQuality, RenderQualityChangeReason) -> Unit)?
 ```
-</Accordion>
 
-##### Methods
+### Methods
 
-<Accordion title="initialize(context, appId, configuration)">
+#### initialize(context, appId, configuration)
+
 Initialize AvatarKit.
 
 ```kotlin
@@ -103,9 +104,9 @@ fun initialize(
 - `context`: Application context
 - `appId`: Your application identifier
 - `configuration`: The configuration for AvatarKit
-</Accordion>
 
-<Accordion title="checkDeviceSupport()">
+#### checkDeviceSupport()
+
 Check rendering support and device performance before loading an avatar. Call while the app is in the foreground; SDK initialization is not required when the SDK's application-context provider is enabled.
 
 ```kotlin
@@ -121,9 +122,9 @@ suspend fun checkDeviceSupport(): DeviceSupport
 Concurrent checks share the same work, and valid cached results are reused. Insufficient performance does not block initialization; consider lowering render quality after initialization.
 
 `initialize()` also starts this check automatically and returns before it finishes. If rendering verification fails, initialization does not complete successfully and the SDK logs an error recommending this method. There is no separate initialization `onError` callback. Await `checkDeviceSupport()` when your application needs a support result for its UI.
-</Accordion>
 
-<Accordion title="isDeviceSupported()">
+#### isDeviceSupported()
+
 <Warning>
 Deprecated. Use `checkDeviceSupport()` to distinguish unsupported rendering from insufficient performance. This method remains available and returns `true` only for `DeviceSupport.SUPPORTED`.
 </Warning>
@@ -131,9 +132,9 @@ Deprecated. Use `checkDeviceSupport()` to distinguish unsupported rendering from
 ```kotlin
 suspend fun isDeviceSupported(): Boolean
 ```
-</Accordion>
 
-<Accordion title="setRenderQuality(quality)">
+#### setRenderQuality(quality)
+
 Update the global rendering quality tier. The change takes effect on the next rendered frame across all active `AvatarView` instances.
 
 ```kotlin
@@ -142,9 +143,9 @@ fun setRenderQuality(quality: RenderQuality)
 
 - Call it after `initialize()`. A call made before `initialize()` is ignored and an error is logged; pass the initial tier as `Configuration.renderQuality` instead.
 - Calling `setRenderQuality()` turns automatic adjustment (`setAutoRenderQuality()`) off.
-</Accordion>
 
-<Accordion title="setAutoRenderQuality(enabled, options)">
+#### setAutoRenderQuality(enabled, options)
+
 Let the SDK lower the render quality tier when the GPU cannot keep up. Off by default.
 
 ```kotlin
@@ -168,9 +169,9 @@ AvatarSDK.setAutoRenderQuality(true, AutoRenderQualityOptions(maxQuality = Rende
 - `setAutoRenderQuality(false)` and `setRenderQuality()` both turn automatic adjustment off and keep the current tier.
 
 See [`AutoRenderQualityOptions`](#autorenderqualityoptions) below for the options.
-</Accordion>
 
-<Accordion title="setRenderResolutionConfig(enabled, config)">
+#### setRenderResolutionConfig(enabled, config)
+
 Keep the render buffer height of every `AvatarView`, in physical pixels, within `[minHeight, maxHeight]`. Aspect ratio and the view's layout size are unchanged; the system compositor scales the buffer to fit. The quality tier's render scale still applies on top. Off by default.
 
 ```kotlin
@@ -192,9 +193,9 @@ AvatarSDK.setRenderResolutionConfig(
 - A bound left `null` is not applied.
 - A non-positive bound, or a `minHeight` above `maxHeight`, makes the call ignored: an error is logged and the current setting is kept.
 - Takes effect on every live `AvatarView` immediately. Read the current setting from `renderResolutionEnabled` and `renderResolutionConfig`.
-</Accordion>
 
-<Accordion title="setRenderResolutionCap(enabled, maxHeight) (deprecated)">
+#### setRenderResolutionCap(enabled, maxHeight) (deprecated)
+
 <Warning>
 **Deprecated.** Use `setRenderResolutionConfig(enabled, RenderResolutionConfig(maxHeight = maxHeight))` instead. `setRenderResolutionCap()` keeps working and will be removed in the next GA release.
 </Warning>
@@ -209,9 +210,9 @@ fun setRenderResolutionCap(enabled: Boolean, maxHeight: Int = 1440)
 // Replacement
 AvatarSDK.setRenderResolutionConfig(true, RenderResolutionConfig(maxHeight = 1080))
 ```
-</Accordion>
 
-<Accordion title="deviceScore()">
+#### deviceScore()
+
 Measures the device's computational performance for avatar rendering.
 
 ```kotlin
@@ -219,9 +220,8 @@ suspend fun deviceScore(): AvatarSDK.DeviceScore
 ```
 
 The result contains separate `cpuScore` and `gpuScore` values.
-</Accordion>
 
-### AvatarManager
+## AvatarManager
 
 Avatar resource manager, responsible for downloading, caching, and loading avatar data.
 
@@ -231,9 +231,10 @@ object AvatarManager
 
 The disk cache holds up to 128 MB. When a download or SDK start finds it larger, the least recently used avatars are removed until it fits.
 
-##### Methods
+### Methods
 
-<Accordion title="initialize(context)">
+#### initialize(context)
+
 Initialize AvatarManager. Must be called before use.
 
 ```kotlin
@@ -242,9 +243,9 @@ fun initialize(context: Context)
 
 **Parameters:**
 - `context`: Application context
-</Accordion>
 
-<Accordion title="load(id, useCompressedModel, onProgress)">
+#### load(id, useCompressedModel, onProgress)
+
 Loads an avatar by ID.
 
 ```kotlin
@@ -263,9 +264,9 @@ suspend fun load(
 **Returns:** The loaded `Avatar` instance.
 
 A cached avatar is used only when its metadata can be read and every cached file is present and matches the size recorded when it was downloaded; otherwise the avatar is downloaded again.
-</Accordion>
 
-<Accordion title="retrieve(id)">
+#### retrieve(id)
+
 Retrieves a cached avatar by ID without downloading it.
 
 ```kotlin
@@ -276,9 +277,9 @@ fun retrieve(id: String): Avatar?
 - `id`: The avatar identifier
 
 **Returns:** The cached `Avatar` if available, otherwise `null`. Also returns `null` when the cached metadata cannot be read, or a cached file is missing or does not match the size recorded when it was downloaded; call `load()` to download the avatar again.
-</Accordion>
 
-<Accordion title="clear(id)">
+#### clear(id)
+
 Clears cached data for a specific avatar.
 
 ```kotlin
@@ -287,17 +288,17 @@ suspend fun clear(id: String)
 
 **Parameters:**
 - `id`: The avatar identifier to clear
-</Accordion>
 
-<Accordion title="clearAll()">
+#### clearAll()
+
 Clears all cached avatar data.
 
 ```kotlin
 suspend fun clearAll()
 ```
-</Accordion>
 
-<Accordion title="getCacheSize(id)">
+#### getCacheSize(id)
+
 Gets the cache size for a specific avatar.
 
 ```kotlin
@@ -308,9 +309,9 @@ suspend fun getCacheSize(id: String): Long
 - `id`: The avatar identifier
 
 **Returns:** The cache size in bytes.
-</Accordion>
 
-<Accordion title="getAllCacheSize()">
+#### getAllCacheSize()
+
 Gets the total cache size for all avatars.
 
 ```kotlin
@@ -318,9 +319,8 @@ suspend fun getAllCacheSize(): Long
 ```
 
 **Returns:** The total cache size in bytes.
-</Accordion>
 
-### AvatarController
+## AvatarController
 
 Real-time communication controller that handles connections, audio, and motion data.
 
@@ -328,25 +328,26 @@ Real-time communication controller that handles connections, audio, and motion d
 class AvatarController
 ```
 
-##### Properties
+### Properties
 
-<Accordion title="onConnectionState">
+#### onConnectionState
+
 Callback for connection state changes.
 
 ```kotlin
 var onConnectionState: ((ConnectionState) -> Unit)?
 ```
-</Accordion>
 
-<Accordion title="onConversationState">
+#### onConversationState
+
 Callback for conversation state changes.
 
 ```kotlin
 var onConversationState: ((ConversationState) -> Unit)?
 ```
-</Accordion>
 
-<Accordion title="onError">
+#### onError
+
 Callback for error events.
 
 ```kotlin
@@ -373,69 +374,69 @@ var onError: ((AvatarError) -> Unit)?
 | `ServerError` | The driving service returned an error. |
 
 `AvatarError` is a sealed class, so an exhaustive `when` over it must cover every case, including `RenderBlankCanvas`.
-</Accordion>
 
-<Accordion title="audioFormat">
+#### audioFormat
+
 The audio format currently in effect for this view. Read-only; change it with `setAudioFormat()`. With Opus input, `sampleRate` reads 48000.
 
 ```kotlin
 var audioFormat: AudioFormat
     private set
 ```
-</Accordion>
 
-<Accordion title="volume">
+#### volume
+
 Sets or gets the playback volume (0.0 to 1.0).
 
 ```kotlin
 fun setVolume(volume: Float)
 fun getVolume(): Float
 ```
-</Accordion>
 
-##### Methods
+### Methods
 
-<Accordion title="start()">
+#### start()
+
 Starts the avatar driving service connection.
 
 ```kotlin
 fun start()
 ```
-</Accordion>
 
-<Accordion title="close()">
+#### close()
+
 Close connection.
 
 ```kotlin
 fun close()
 ```
-</Accordion>
 
-<Accordion title="pause()">
+#### pause()
+
 Pause Avatar playback.
 
 ```kotlin
 fun pause()
 ```
-</Accordion>
 
-<Accordion title="resume()">
+#### resume()
+
 Resume Avatar playback.
 
 ```kotlin
 fun resume()
 ```
-</Accordion>
 
-<Accordion title="interrupt()">
+#### interrupt()
+
 Stops playback and terminates the current conversation.
 
 ```kotlin
 fun interrupt()
 ```
-</Accordion>
 
-<Accordion title="send(audioData, end)">
+#### send(audioData, end)
+
 Sends audio to the avatar driving service.
 
 For audio source and timing guidance, see [Audio](/concepts/audio).
@@ -449,9 +450,9 @@ suspend fun send(audioData: ByteArray, end: Boolean = false): String
 - `end`: Whether this is the end of the audio stream
 
 **Returns:** A conversation ID string.
-</Accordion>
 
-<Accordion title="setAudioFormat(sampleRate, opusBitrate, inputAudioFormat, opusUplinkEnabled)">
+#### setAudioFormat(sampleRate, opusBitrate, inputAudioFormat, opusUplinkEnabled)
+
 Changes the audio format of this view without reinitializing the SDK. Only the parameters you pass change; `null` keeps the current value.
 
 ```kotlin
@@ -474,9 +475,8 @@ Any change interrupts the current playback and, in Direct Mode, disconnects. Cal
 - Switching `inputAudioFormat` to `AudioCodec.OPUS` sets the sample rate to 48000. Switching back to `AudioCodec.PCM` keeps the current rate unless you pass `sampleRate` in the same call.
 - With PCM input at a rate the Opus uplink does not support (anything other than 8000, 16000, 24000, or 48000), the SDK sends raw PCM. Changing back to a supported rate restores the Opus uplink you requested.
 - An unsupported `sampleRate`, or a `sampleRate` passed with Opus input, logs an error and leaves the format unchanged. It is not reported through `onError`.
-</Accordion>
 
-### AvatarView
+## AvatarView
 
 3D rendering view that automatically creates and manages AvatarController.
 
@@ -484,37 +484,38 @@ Any change interrupts the current playback and, in Direct Mode, disconnects. Cal
 class AvatarView : FrameLayout
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="constructor(context)">
+#### constructor(context)
+
 Creates a new avatar view.
 
 ```kotlin
 constructor(context: Context)
 ```
-</Accordion>
 
-##### Properties
+### Properties
 
-<Accordion title="controller">
+#### controller
+
 The controller for the avatar.
 
 ```kotlin
 val controller: AvatarController
 ```
-</Accordion>
 
-<Accordion title="avatarTransform">
+#### avatarTransform
+
 Transform for Avatar position and scale within the view.
 
 ```kotlin
 var avatarTransform: Transform
 ```
-</Accordion>
 
-##### Methods
+### Methods
 
-<Accordion title="init(avatar, scope, audioFormat)">
+#### init(avatar, scope, audioFormat)
+
 Initialize view with avatar.
 
 ```kotlin
@@ -529,41 +530,40 @@ fun init(
 - `avatar`: The avatar to display
 - `scope`: Coroutine scope, usually obtained via `activity.lifecycleScope`
 - `audioFormat`: The audio format for this view. Defaults to 16 kHz PCM. Each view has its own format, so two views can run different sample rates. Change it later with `controller.setAudioFormat()`.
-</Accordion>
 
-<Accordion title="pauseRendering()">
+#### pauseRendering()
+
 Pause rendering for this view.
 
 ```kotlin
 fun pauseRendering()
 ```
-</Accordion>
 
-<Accordion title="resumeRendering()">
+#### resumeRendering()
+
 Resume rendering for this view.
 
 ```kotlin
 fun resumeRendering()
 ```
-</Accordion>
 
-<Accordion title="getBoundingRect()">
+#### getBoundingRect()
+
 Returns the rendered Avatar bounds when available.
 
 ```kotlin
 fun getBoundingRect(): RectF?
 ```
-</Accordion>
 
-<Accordion title="dispose()">
+#### dispose()
+
 Clean up all resources. Should be called when no longer in use.
 
 ```kotlin
 fun dispose()
 ```
-</Accordion>
 
-#### Render over an Avatar Background
+### Render over an Avatar Background
 
 Download the optional 16:9 background from Spatius Studio and add it as a drawable resource. In Compose, place the background `Image` and `AvatarView` in the same `Box`. `AvatarView` renders on a transparent surface by default, so the background shows through.
 
@@ -602,7 +602,7 @@ For square or portrait display windows, center this 16:9 stage inside a clipped 
 
 ---
 
-### Avatar
+## Avatar
 
 Avatar data class containing core avatar information.
 
@@ -615,7 +615,7 @@ class Avatar
 | `id` | `String` | The avatar identifier. |
 | `isFromCache` | `Boolean` | Whether the avatar was loaded from cache. |
 
-### Configuration
+## Configuration
 
 SDK configuration class.
 
@@ -623,9 +623,10 @@ SDK configuration class.
 data class Configuration
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="Configuration(region, drivingServiceMode, logLevel, renderQuality)">
+#### Configuration(region, drivingServiceMode, logLevel, renderQuality)
+
 Creates a new configuration with the specified parameters.
 
 ```kotlin
@@ -644,9 +645,8 @@ data class Configuration(
 - `renderQuality`: Render quality tier
 
 The audio format is set per view; see `AvatarView.init` and AudioFormat.
-</Accordion>
 
-### AudioFormat
+## AudioFormat
 
 Audio format of an `AvatarView`. Pass it to `AvatarView.init(...)` and change it later with `controller.setAudioFormat()`.
 
@@ -654,9 +654,10 @@ Audio format of an `AvatarView`. Pass it to `AvatarView.init(...)` and change it
 class AudioFormat
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="AudioFormat(sampleRate:opusBitrate:inputAudioFormat:opusUplinkEnabled:)">
+#### AudioFormat(sampleRate:opusBitrate:inputAudioFormat:opusUplinkEnabled:)
+
 Creates a new audio format.
 
 ```kotlin
@@ -673,9 +674,8 @@ class AudioFormat(
 - `inputAudioFormat`: The codec of the audio you feed into the SDK via `send`. `AudioCodec.PCM` (default) for raw PCM16, `AudioCodec.OPUS` for Opus. Applies to all audio fed to the view until you change it with `controller.setAudioFormat()`; audio that does not match is reported as `AvatarError.InvalidAudioInput`.
 - `opusUplinkEnabled`: Whether the SDK compresses the direct mode uplink to Opus. On by default, which reduces the upload to roughly an eighth at the cost of encoding on the client. Set `false` to keep a raw PCM uplink. Not used with Opus input, which is already compressed. With PCM input, `sampleRate` must be 8000, 16000, 24000, or 48000; on any other rate the SDK logs a warning and sends raw PCM instead of failing to initialize.
 - `opusBitrate`: Target bitrate in bits/sec for the uplink the SDK encodes. Defaults to 48000. Higher means better quality and a larger upload.
-</Accordion>
 
-### DrivingServiceMode
+## DrivingServiceMode
 
 Driving service modes for AvatarKit.
 
@@ -688,7 +688,7 @@ enum class DrivingServiceMode
 | `DIRECT` | The SDK handles the Motion Server connection directly. |
 | `RTC` | The avatar is driven through the companion RTC SDK, `ai.spatius:avatarkit-rtc`. It does not connect to a channel by itself; see [Agora Convo AI Client](/agora-convoai/client). |
 
-### AudioCodec
+## AudioCodec
 
 Codec of the audio the host feeds into the SDK.
 
@@ -701,7 +701,7 @@ enum class AudioCodec
 | `PCM` | Raw PCM16, mono. The default. |
 | `OPUS` | Opus. Decoded to PCM locally; in Direct Mode, forwarded upstream unchanged. |
 
-### RenderQuality
+## RenderQuality
 
 Render quality tiers for AvatarKit.
 
@@ -715,7 +715,7 @@ enum class RenderQuality
 | `HIGH` | Balanced quality and rendering cost. |
 | `ULTRA` | Highest quality. Default. |
 
-### AutoRenderQualityOptions
+## AutoRenderQualityOptions
 
 Options for `AvatarSDK.setAutoRenderQuality()`.
 
@@ -735,7 +735,7 @@ data class AutoRenderQualityOptions(
 | `allowUpgrade` | `Boolean` | Raise the tier again, up to `maxQuality`, once the GPU load drops. |
 | `loadThreshold` | `Float` | How busy the GPU must be before the tier is lowered, as a fraction of the 33.3 ms frame budget. Range 0.6 to 1.0. |
 
-### RenderQualityChangeReason
+## RenderQualityChangeReason
 
 Why `AvatarSDK.onRenderQualityChanged` was called.
 
@@ -748,7 +748,7 @@ enum class RenderQualityChangeReason
 | `AUTO_DOWNGRADE` | Automatic adjustment lowered the tier. |
 | `AUTO_UPGRADE` | Automatic adjustment raised the tier. Only with `allowUpgrade`. |
 
-### RenderResolutionConfig
+## RenderResolutionConfig
 
 Height bounds for the render buffer of every `AvatarView`, in physical pixels, used by `AvatarSDK.setRenderResolutionConfig()`. Width follows the view's aspect ratio.
 
@@ -764,7 +764,7 @@ data class RenderResolutionConfig(
 | `minHeight` | `Int?` | Lower bound. A view shorter than this renders at `minHeight` and is scaled down. `null` applies no lower bound. |
 | `maxHeight` | `Int?` | Upper bound. A view taller than this renders at `maxHeight` and is scaled up. `null` applies no upper bound. |
 
-### FrameStarvationMode
+## FrameStarvationMode
 
 Controls playback behavior when motion data cannot keep up with the audio clock.
 
@@ -777,7 +777,7 @@ enum class FrameStarvationMode
 | `AUDIO_INDEPENDENT` | Audio keeps playing while motion data catches up. Default. |
 | `STRICT_SYNC` | Audio pauses when motion data runs out and resumes when new motion data arrives. |
 
-### LogLevel
+## LogLevel
 
 Log levels for AvatarKit.
 
@@ -792,7 +792,7 @@ enum class LogLevel
 | `ERROR` | Log error messages. |
 | `OFF` | Disable logging. |
 
-### ConnectionState
+## ConnectionState
 
 Connection state sealed class.
 
@@ -807,7 +807,7 @@ sealed class ConnectionState
 | `Disconnected` | The connection has been closed. |
 | `Failed(Exception)` | The connection failed with an exception. |
 
-### ConversationState
+## ConversationState
 
 Avatar conversation state enum.
 
@@ -821,7 +821,7 @@ enum class ConversationState
 | `Playing` | The avatar is playing audio/animation. |
 | `Paused` | Playback is paused. |
 
-### LoadProgress
+## LoadProgress
 
 Load progress sealed class.
 

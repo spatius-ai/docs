@@ -317,3 +317,202 @@ export const AudioSendTimingDiagram = () => {
     </div>
   )
 }
+export const OverallFlowDiagram = () => {
+  return (
+    <div className="spatius-diagram not-prose" aria-label="Spatius overall audio-to-render flow">
+      <svg viewBox="0 0 1200 330" role="img">
+        <defs>
+          <marker id="spatius-of-arrow" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-ink)" />
+          </marker>
+          <marker id="spatius-of-brand" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-brand)" />
+          </marker>
+        </defs>
+
+        <text x="150" y="38" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="18" fontWeight="600">Your voice pipeline</text>
+        <rect x="30" y="56" width="240" height="236" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+        <rect x="52" y="122" width="196" height="104" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="150" y="166" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Speech audio</text>
+        <text x="150" y="196" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Usually TTS output</text>
+
+        <text x="615" y="38" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="18" fontWeight="600">Managed by Spatius</text>
+        <rect className="spatius-diagram-zone" x="340" y="56" width="550" height="236" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+
+        <rect x="372" y="166" width="212" height="96" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="478" y="206" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Motion Server</text>
+        <text x="478" y="234" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Generates motion data</text>
+
+        <rect x="652" y="106" width="212" height="118" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+        <text x="758" y="152" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">AvatarKit SDK</text>
+        <text x="758" y="180" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Local playback &amp;</text>
+        <text x="758" y="202" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">synchronized rendering</text>
+
+        <text x="1065" y="38" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="18" fontWeight="600">Your client UI</text>
+        <rect x="955" y="56" width="220" height="236" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+        <rect x="975" y="116" width="180" height="106" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="1065" y="158" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Your app</text>
+        <text x="1065" y="186" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Observes state &amp;</text>
+        <text x="1065" y="206" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">handles recovery</text>
+
+        <path d="M 248 148 L 642 148" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <text x="455" y="135" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="15" fontWeight="600">audio</text>
+
+        <path d="M 248 192 L 306 192 L 306 214 L 362 214" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+
+        <path d="M 584 214 L 618 214 L 618 188 L 642 188" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-of-brand)" />
+        <text x="618" y="256" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="600">motion data</text>
+
+        <path d="M 864 166 L 965 166" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <text x="915" y="152" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="600">callbacks</text>
+      </svg>
+    </div>
+  )
+}
+
+export const LifecycleFlowDiagram = () => {
+  const steps = [
+    { n: '1', title: 'Initialize', sub: 'Configure AvatarKit once', x: 40, y: 32 },
+    { n: '2', title: 'Load', sub: 'Download & cache avatar', x: 430, y: 32 },
+    { n: '3', title: 'Render', sub: 'Mount view · wait first frame', x: 820, y: 32, accent: true },
+    { n: '4', title: 'Connect', sub: 'Start or join data path', x: 40, y: 204 },
+    { n: '5', title: 'Interact', sub: 'Play, pause, interrupt', x: 430, y: 204 },
+    { n: '6', title: 'Cleanup', sub: 'Close & dispose resources', x: 820, y: 204 },
+  ]
+  return (
+    <div className="spatius-diagram not-prose" aria-label="AvatarKit client lifecycle: Initialize, Load, Render, Connect, Interact, Cleanup">
+      <svg viewBox="0 0 1200 344" role="img">
+        <defs>
+          <marker id="spatius-lc-arrow" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-ink)" />
+          </marker>
+          <marker id="spatius-lc-brand" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-brand)" />
+          </marker>
+        </defs>
+
+        <line x1="380" y1="88" x2="420" y2="88" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" markerEnd="url(#spatius-lc-arrow)" />
+        <line x1="770" y1="88" x2="810" y2="88" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" markerEnd="url(#spatius-lc-arrow)" />
+        <path d="M 990 144 L 990 174 L 210 174 L 210 194" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.5" strokeDasharray="6 5" markerEnd="url(#spatius-lc-brand)" />
+        <line x1="380" y1="260" x2="420" y2="260" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" markerEnd="url(#spatius-lc-arrow)" />
+        <line x1="770" y1="260" x2="810" y2="260" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" markerEnd="url(#spatius-lc-arrow)" />
+
+        {steps.map((s) => (
+          <g key={s.n}>
+            <rect
+              x={s.x}
+              y={s.y}
+              width="340"
+              height="112"
+              rx="14"
+              fill={s.accent ? 'var(--spatius-diagram-managed)' : 'var(--spatius-diagram-box)'}
+              stroke={s.accent ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-stroke)'}
+              strokeWidth={s.accent ? '2.4' : '2'}
+            />
+            <circle cx={s.x + 34} cy={s.y + 42} r="16" fill="var(--spatius-diagram-brand)" />
+            <text x={s.x + 34} y={s.y + 48} textAnchor="middle" fill="#ffffff" fontSize="16" fontWeight="700">{s.n}</text>
+            <text x={s.x + 64} y={s.y + 49} textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="22" fontWeight="650">{s.title}</text>
+            <text x={s.x + 64} y={s.y + 82} textAnchor="start" fill={s.accent ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-muted)'} fontSize="15.5" fontWeight="500">{s.sub}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+export const SessionTokenFlowDiagram = () => {
+  const lanes = [
+    { x: 115, title: 'Client', sub: 'Your app', brand: false },
+    { x: 355, title: 'Your Backend', sub: 'Holds API Key', brand: false },
+    { x: 600, title: 'Console API', sub: 'Spatius', brand: true },
+    { x: 845, title: 'AvatarKit', sub: 'Client SDK', brand: true },
+    { x: 1085, title: 'Motion Server', sub: 'Spatius', brand: true },
+  ]
+  const msgs = [
+    { y: 146, x1: 115, x2: 355, label: '1. Authentication request', dash: false },
+    { y: 204, x1: 355, x2: 600, label: '2. POST /session-tokens (X-API-Key + expireAt)', dash: false },
+    { y: 262, x1: 600, x2: 355, label: '3. Session Token', dash: true },
+    { y: 318, x1: 355, x2: 115, label: '4. Return Session Token', dash: true },
+    { y: 376, x1: 115, x2: 845, label: '5. setSessionToken() + controller.start()', dash: false },
+    { y: 434, x1: 845, x2: 1085, label: '6. Open WebSocket (Session Token)', dash: false, brand: true },
+  ]
+  return (
+    <div className="spatius-diagram not-prose" aria-label="Direct Mode Session Token sequence diagram">
+      <svg viewBox="0 0 1200 548" role="img">
+        <defs>
+          <marker id="spatius-st-arrow" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-ink)" />
+          </marker>
+          <marker id="spatius-st-brand" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-brand)" />
+          </marker>
+        </defs>
+
+        {lanes.map((l) => (
+          <g key={l.title}>
+            <line x1={l.x} y1="92" x2={l.x} y2="466" stroke="var(--spatius-diagram-stroke)" strokeWidth="1.8" strokeDasharray="5 5" />
+            <rect
+              x={l.x - 95}
+              y="24"
+              width="190"
+              height="68"
+              rx="12"
+              fill={l.brand ? 'var(--spatius-diagram-managed)' : 'var(--spatius-diagram-box)'}
+              stroke={l.brand ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-stroke)'}
+              strokeWidth="2"
+            />
+            <text x={l.x} y="54" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="18" fontWeight="650">{l.title}</text>
+            <text x={l.x} y="76" textAnchor="middle" fill={l.brand ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-muted)'} fontSize="13.5" fontWeight="500">{l.sub}</text>
+          </g>
+        ))}
+
+        {msgs.map((m) => {
+          const mid = (m.x1 + m.x2) / 2
+          const endX = m.x2 > m.x1 ? m.x2 - 8 : m.x2 + 8
+          return (
+            <g key={m.label}>
+              <line
+                x1={m.x1}
+                y1={m.y}
+                x2={endX}
+                y2={m.y}
+                stroke={m.brand ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-ink)'}
+                strokeWidth="2.3"
+                strokeDasharray={m.dash ? '6 5' : undefined}
+                markerEnd={m.brand ? 'url(#spatius-st-brand)' : 'url(#spatius-st-arrow)'}
+              />
+              <text x={mid} y={m.y - 10} textAnchor="middle" fill={m.brand ? 'var(--spatius-diagram-brand)' : 'var(--spatius-diagram-ink)'} fontSize="14.5" fontWeight="600">{m.label}</text>
+            </g>
+          )
+        })}
+
+        <rect x="650" y="476" width="520" height="48" rx="10" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="1.6" />
+        <text x="910" y="505" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="14.5" fontWeight="550">Expiry rejects new connections; active sessions stay open</text>
+      </svg>
+    </div>
+  )
+}
+
+export const AvatarBackgroundLayersDiagram = () => {
+  return (
+    <div className="spatius-diagram not-prose" aria-label="Avatar background two-layer stage composition">
+      <svg viewBox="0 0 1200 320" role="img">
+        <rect x="44" y="28" width="1112" height="264" rx="18" fill="none" stroke="var(--spatius-diagram-stroke)" strokeWidth="2.2" strokeDasharray="8 6" />
+        <text x="72" y="62" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="17" fontWeight="600">Display window (clips overflow for square, portrait, or custom aspect ratios)</text>
+
+        <rect x="96" y="84" width="1008" height="182" rx="14" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+        <text x="124" y="118" textAnchor="start" fill="var(--spatius-diagram-brand)" fontSize="18" fontWeight="650">16:9 Stage (shared coordinate system — scale and pan both layers together)</text>
+
+        <rect x="132" y="138" width="440" height="104" rx="12" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+        <text x="352" y="182" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="650">Layer 1 · Background image</text>
+        <text x="352" y="212" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15.5" fontWeight="500">16:9 asset downloaded from Studio</text>
+
+        <text x="600" y="198" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="28" fontWeight="700">+</text>
+
+        <rect x="628" y="138" width="440" height="104" rx="12" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+        <text x="848" y="182" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="650">Layer 2 · Transparent Avatar view</text>
+        <text x="848" y="212" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15.5" fontWeight="500">AvatarKit view rendered directly above</text>
+      </svg>
+    </div>
+  )
+}

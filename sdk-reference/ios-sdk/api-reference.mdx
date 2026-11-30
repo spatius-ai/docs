@@ -39,7 +39,7 @@ Download the latest [AvatarKit.xcframework](https://github.com/spatius-ai/avatar
 
 AvatarKit is proprietary software licensed by SPATIALWALK PTE. LTD. Use is subject to the [Spatius Terms of Service](https://www.spatius.ai/terms-of-service/). Third-party components retain their own license terms; see the notices included with the SDK.
 
-### AvatarSDK
+## AvatarSDK
 
 Main initialization and configuration interface for AvatarKit.
 
@@ -47,83 +47,84 @@ Main initialization and configuration interface for AvatarKit.
 @MainActor enum AvatarSDK
 ```
 
-##### Type Properties
+### Type Properties
 
-<Accordion title="appID">
+#### appID
+
 The app identifier.
 
 ```swift
 static var appID: String { get }
 ```
-</Accordion>
 
-<Accordion title="configuration">
+#### configuration
+
 The app configuration.
 
 ```swift
 static var configuration: Configuration { get }
 ```
-</Accordion>
 
-<Accordion title="sessionToken">
+#### sessionToken
+
 The session token used to authenticate avatars with Motion Server.
 
 ```swift
 static var sessionToken: String
 ```
-</Accordion>
 
-<Accordion title="userID">
+#### userID
+
 The user identifier provided by the developer to identify the user in the AvatarKit Log Service.
 
 ```swift
 static var userID: String
 ```
-</Accordion>
 
-<Accordion title="version">
+#### version
+
 Returns the version of AvatarKit.
 
 ```swift
 static var version: String { get }
 ```
-</Accordion>
 
-<Accordion title="renderResolutionEnabled">
+#### renderResolutionEnabled
+
 Whether the bounds set by `setRenderResolutionConfig(enabled:config:)` are applied.
 
 ```swift
 static var renderResolutionEnabled: Bool { get }
 ```
-</Accordion>
 
-<Accordion title="renderResolutionConfig">
+#### renderResolutionConfig
+
 The bounds last passed to `setRenderResolutionConfig(enabled:config:)`.
 
 ```swift
 static var renderResolutionConfig: RenderResolutionConfig { get }
 ```
-</Accordion>
 
-<Accordion title="autoRenderQualityEnabled">
+#### autoRenderQualityEnabled
+
 Whether automatic render quality adjustment is on. See `setAutoRenderQuality(enabled:options:)`.
 
 ```swift
 static var autoRenderQualityEnabled: Bool { get }
 ```
-</Accordion>
 
-<Accordion title="onRenderQualityChanged">
+#### onRenderQualityChanged
+
 Called on the main thread each time automatic adjustment changes the reported render quality tier. A step within the same tier does not call it, and it is not called for `setRenderQuality(_:)`.
 
 ```swift
 static var onRenderQualityChanged: ((RenderQuality, RenderQualityChangeReason) -> Void)?
 ```
-</Accordion>
 
-##### Type Methods
+### Type Methods
 
-<Accordion title="initialize(appID:configuration:)">
+#### initialize(appID:configuration:)
+
 Initialize AvatarKit.
 
 ```swift
@@ -133,9 +134,9 @@ static func initialize(appID: String, configuration: Configuration)
 **Parameters:**
 - `appID`: The app identifier
 - `configuration`: The configuration for AvatarKit
-</Accordion>
 
-<Accordion title="setRenderQuality(_:)">
+#### setRenderQuality(_:)
+
 Update the global rendering quality tier. The change takes effect on the next rendered frame across all active `AvatarView` instances.
 
 ```swift
@@ -144,9 +145,9 @@ static func setRenderQuality(_ quality: RenderQuality)
 
 - Call it after `initialize(appID:configuration:)`. A call made before that is ignored and an error is logged; pass the initial tier as `Configuration.renderQuality` instead.
 - Calling `setRenderQuality(_:)` turns automatic adjustment (`setAutoRenderQuality(enabled:options:)`) off.
-</Accordion>
 
-<Accordion title="setAutoRenderQuality(enabled:options:)">
+#### setAutoRenderQuality(enabled:options:)
+
 Let the SDK lower the render quality tier when the GPU cannot keep up. Off by default.
 
 ```swift
@@ -170,9 +171,9 @@ AvatarSDK.setAutoRenderQuality(enabled: true, options: AutoRenderQualityOptions(
 - `setAutoRenderQuality(enabled: false)` and `setRenderQuality(_:)` both turn automatic adjustment off and keep the current tier.
 
 See [`AutoRenderQualityOptions`](#autorenderqualityoptions) below for the options.
-</Accordion>
 
-<Accordion title="setRenderResolutionConfig(enabled:config:)">
+#### setRenderResolutionConfig(enabled:config:)
+
 Keep the drawable height of every `AvatarView`, in physical pixels, within `[minHeight, maxHeight]`. Aspect ratio and the view's layout size are unchanged; Core Animation scales the drawable to fit. The quality tier's render scale still applies on top. Off by default.
 
 ```swift
@@ -194,9 +195,9 @@ AvatarSDK.setRenderResolutionConfig(
 - A bound left `nil` is not applied.
 - A non-positive bound, or a `minHeight` above `maxHeight`, makes the call ignored: an error is logged and the current setting is kept.
 - Takes effect on the next layout pass of every active view. Read the current setting from `renderResolutionEnabled` and `renderResolutionConfig`.
-</Accordion>
 
-<Accordion title="setRenderResolutionCap(enabled:maxHeight:) (deprecated)">
+#### setRenderResolutionCap(enabled:maxHeight:) (deprecated)
+
 <Warning>
 **Deprecated.** Use `setRenderResolutionConfig(enabled:config:)` with `RenderResolutionConfig(maxHeight:)` instead. `setRenderResolutionCap(enabled:maxHeight:)` and the `renderResolutionCapEnabled` and `renderResolutionMaxHeight` properties keep working and will be removed in the next GA release.
 </Warning>
@@ -211,9 +212,9 @@ static func setRenderResolutionCap(enabled: Bool, maxHeight: Int = 1440)
 // Replacement
 AvatarSDK.setRenderResolutionConfig(enabled: true, config: RenderResolutionConfig(maxHeight: 1080))
 ```
-</Accordion>
 
-<Accordion title="checkDeviceSupport()">
+#### checkDeviceSupport()
+
 Check rendering support before loading an avatar. Call this while the app is in the foreground; SDK initialization is not required.
 
 ```swift
@@ -223,9 +224,9 @@ static func checkDeviceSupport() async -> DeviceSupport
 The result is `.supported`, `.renderNotSupported`, or `.insufficientPerformance`. The last result means rendering is available but performance is below the recommended level; consider enabling automatic render quality. Rendering failures and detection timeouts return `.renderNotSupported`.
 
 `initialize` also starts this check automatically and returns before it finishes. If rendering verification fails, initialization does not complete successfully and the SDK logs an error recommending this method. There is no separate initialization `onError` callback. Await `checkDeviceSupport()` when your application needs a support result for its UI. Insufficient performance does not block initialization. Concurrent checks share the same work, and valid cached results are reused.
-</Accordion>
 
-<Accordion title="isDeviceSupported()">
+#### isDeviceSupported()
+
 <Warning>
 Deprecated. Use `checkDeviceSupport()` to distinguish unsupported rendering from insufficient performance. This method remains available and returns `true` only for `.supported`.
 </Warning>
@@ -233,17 +234,16 @@ Deprecated. Use `checkDeviceSupport()` to distinguish unsupported rendering from
 ```swift
 static func isDeviceSupported() async -> Bool
 ```
-</Accordion>
 
-<Accordion title="deviceScore()">
+#### deviceScore()
+
 Measures the device's computational performance for avatar rendering.
 
 ```swift
 static func deviceScore() async -> AvatarSDK.DeviceScore
 ```
-</Accordion>
 
-### AvatarManager
+## AvatarManager
 
 Manage avatar asset loading, caching, and retrieval.
 
@@ -251,19 +251,20 @@ Manage avatar asset loading, caching, and retrieval.
 final class AvatarManager
 ```
 
-##### Type Properties
+### Type Properties
 
-<Accordion title="shared">
+#### shared
+
 The shared avatar manager instance.
 
 ```swift
 static let shared: AvatarManager
 ```
-</Accordion>
 
-##### Instance Methods
+### Instance Methods
 
-<Accordion title="load(id:useCompressedModel:onProgress:)">
+#### load(id:useCompressedModel:onProgress:)
+
 Loads an avatar by ID.
 
 ```swift
@@ -282,9 +283,9 @@ func load(
 **Returns:** The loaded `Avatar` instance.
 
 A cached avatar is used only when every cached file is present and matches the size recorded when it was downloaded; otherwise the avatar is downloaded again.
-</Accordion>
 
-<Accordion title="cancelLoading(id:)">
+#### cancelLoading(id:)
+
 Cancels the loading of avatar by ID.
 
 ```swift
@@ -293,17 +294,17 @@ func cancelLoading(id: String) async
 
 **Parameters:**
 - `id`: The avatar identifier
-</Accordion>
 
-<Accordion title="cancelAllLoading()">
+#### cancelAllLoading()
+
 Cancels all loading of avatars.
 
 ```swift
 func cancelAllLoading() async
 ```
-</Accordion>
 
-<Accordion title="retrieve(id:)">
+#### retrieve(id:)
+
 Retrieves a cached avatar by ID.
 
 ```swift
@@ -314,9 +315,9 @@ func retrieve(id: String) -> Avatar?
 - `id`: The avatar identifier
 
 **Returns:** The cached `Avatar` if available, otherwise `nil`. Also returns `nil` when a cached file is missing or does not match the size recorded when it was downloaded; call `load(id:useCompressedModel:onProgress:)` to download the avatar again.
-</Accordion>
 
-<Accordion title="derive(assetPath:)">
+#### derive(assetPath:)
+
 Derives an avatar from a local asset path. Await completion before creating the avatar view. If the required shared template is not cached, the SDK downloads it automatically; network failures are thrown to the caller.
 
 ```swift
@@ -331,9 +332,9 @@ func derive(assetPath: String) async throws -> Avatar
 - `assetPath`: The path to the avatar asset
 
 **Returns:** The derived `Avatar` instance.
-</Accordion>
 
-<Accordion title="clear(id:)">
+#### clear(id:)
+
 Clears cached data for a specific avatar.
 
 ```swift
@@ -342,17 +343,17 @@ func clear(id: String) throws
 
 **Parameters:**
 - `id`: The avatar identifier to clear
-</Accordion>
 
-<Accordion title="clearAll()">
+#### clearAll()
+
 Clears all cached avatar data.
 
 ```swift
 func clearAll() throws
 ```
-</Accordion>
 
-<Accordion title="clearLRU(keepCount:)">
+#### clearLRU(keepCount:)
+
 Clears least recently used avatars, keeping the specified count.
 
 ```swift
@@ -361,9 +362,9 @@ func clearLRU(keepCount: Int) throws
 
 **Parameters:**
 - `keepCount`: Number of most recently used avatars to keep
-</Accordion>
 
-<Accordion title="getCacheSize(id:)">
+#### getCacheSize(id:)
+
 Gets the cache size for a specific avatar.
 
 ```swift
@@ -374,9 +375,9 @@ func getCacheSize(id: String) throws -> Int
 - `id`: The avatar identifier
 
 **Returns:** The cache size in bytes.
-</Accordion>
 
-<Accordion title="getAllCacheSize()">
+#### getAllCacheSize()
+
 Gets the total cache size for all avatars.
 
 ```swift
@@ -384,9 +385,8 @@ func getAllCacheSize() throws -> Int
 ```
 
 **Returns:** The total cache size in bytes.
-</Accordion>
 
-### AvatarController
+## AvatarController
 
 The main controller for managing avatar driving service connections and interactions.
 
@@ -394,73 +394,74 @@ The main controller for managing avatar driving service connections and interact
 @MainActor final class AvatarController
 ```
 
-##### Instance Properties
+### Instance Properties
 
-<Accordion title="onConnectionState">
+#### onConnectionState
+
 Callback for connection state changes.
 
 ```swift
 var onConnectionState: ((ConnectionState) -> Void)?
 ```
-</Accordion>
 
-<Accordion title="onConversationState">
+#### onConversationState
+
 Callback for conversation state changes.
 
 ```swift
 var onConversationState: ((ConversationState) -> Void)?
 ```
-</Accordion>
 
-<Accordion title="onError">
+#### onError
+
 Callback for error events.
 
 ```swift
 var onError: ((AvatarError) -> Void)?
 ```
-</Accordion>
 
-<Accordion title="start()">
+#### start()
+
 Starts the avatar driving service connection.
 
 ```swift
 func start()
 ```
-</Accordion>
 
-<Accordion title="close()">
+#### close()
+
 Closes the avatar driving service.
 
 ```swift
 func close()
 ```
-</Accordion>
 
-<Accordion title="pause()">
+#### pause()
+
 Pauses Avatar playback.
 
 ```swift
 func pause()
 ```
-</Accordion>
 
-<Accordion title="resume()">
+#### resume()
+
 Resumes Avatar playback.
 
 ```swift
 func resume()
 ```
-</Accordion>
 
-<Accordion title="interrupt()">
+#### interrupt()
+
 Stops playback and terminates the current conversation.
 
 ```swift
 func interrupt()
 ```
-</Accordion>
 
-<Accordion title="send(_:end:)">
+#### send(_:end:)
+
 Sends audio to the avatar driving service.
 
 For audio source and timing guidance, see [Audio](/concepts/audio).
@@ -474,17 +475,17 @@ func send(_ data: Data, end: Bool) -> String
 - `end`: Whether this is the end of the audio stream
 
 **Returns:** A conversation ID string.
-</Accordion>
 
-<Accordion title="audioFormat">
+#### audioFormat
+
 The audio format currently in effect for this view. Set by `AvatarView(avatar:audioFormat:)` and changed with `setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)`.
 
 ```swift
 var audioFormat: AudioFormat { get }
 ```
-</Accordion>
 
-<Accordion title="setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)">
+#### setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)
+
 Changes the audio format of this view without tearing down the SDK. Only the parameters you pass change; `nil` keeps the current value.
 
 ```swift
@@ -503,17 +504,17 @@ func setAudioFormat(
 - `opusUplinkEnabled`: Whether the Direct Mode uplink is Opus-compressed.
 
 Any change interrupts the current playback and, in Direct Mode, disconnects from Motion Server. Call `start()` to reconnect; audio sent after the call is interpreted in the new format. The audio engine reconnects automatically, so no audio-side work is needed. An unsupported sample rate, or a `sampleRate` passed with Opus input, logs an error and leaves the format unchanged. Passing values identical to the current format does nothing.
-</Accordion>
 
-<Accordion title="pointCount">
+#### pointCount
+
 The point count of the current avatar.
 
 ```swift
 var pointCount: Int { get }
 ```
-</Accordion>
 
-<Accordion title="setVolume(_:)">
+#### setVolume(_:)
+
 Sets the audio playback volume.
 
 ```swift
@@ -521,25 +522,24 @@ func setVolume(_ volume: Float)
 ```
 
 - `volume`: From `0.0` (mute) to `1.0` (maximum). Defaults to `1.0`.
-</Accordion>
 
-<Accordion title="getVolume()">
+#### getVolume()
+
 Returns the current audio playback volume, from `0.0` to `1.0`.
 
 ```swift
 func getVolume() -> Float
 ```
-</Accordion>
 
-<Accordion title="getAudioTime()">
+#### getAudioTime()
+
 Playback time of the current audio round, in seconds. Resets to `0` at the start of each round and returns `0` when nothing is playing.
 
 ```swift
 func getAudioTime() -> Double
 ```
-</Accordion>
 
-### AvatarView
+## AvatarView
 
 A UIView subclass for rendering avatars.
 
@@ -547,9 +547,10 @@ A UIView subclass for rendering avatars.
 @MainActor final class AvatarView: UIView
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="init(avatar:audioFormat:)">
+#### init(avatar:audioFormat:)
+
 Creates a new avatar view with the specified avatar.
 
 ```swift
@@ -559,69 +560,68 @@ init(avatar: Avatar, audioFormat: AudioFormat = AudioFormat())
 **Parameters:**
 - `avatar`: The avatar to display
 - `audioFormat`: The audio format for this view. Defaults to 16 kHz PCM. The format is per view, not global: two views in one process can use different sample rates. Change it later with `controller.setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)`.
-</Accordion>
 
-##### Instance Properties
+### Instance Properties
 
-<Accordion title="controller">
+#### controller
+
 The controller for the avatar.
 
 ```swift
 var controller: AvatarController { get }
 ```
-</Accordion>
 
-<Accordion title="onFirstRendering">
+#### onFirstRendering
+
 Callback when the Avatar is first rendered.
 
 ```swift
 var onFirstRendering: (() -> Void)?
 ```
-</Accordion>
 
-<Accordion title="avatarTransform">
+#### avatarTransform
+
 Transform for avatar content position and scale within the view.
 
 ```swift
 var avatarTransform: Transform
 ```
-</Accordion>
 
-##### Instance Methods
+### Instance Methods
 
-<Accordion title="pauseRendering()">
+#### pauseRendering()
+
 Pauses Avatar rendering.
 
 ```swift
 func pauseRendering()
 ```
-</Accordion>
 
-<Accordion title="resumeRendering()">
+#### resumeRendering()
+
 Resumes Avatar rendering.
 
 ```swift
 func resumeRendering()
 ```
-</Accordion>
 
-<Accordion title="isRenderingEnabled()">
+#### isRenderingEnabled()
+
 Returns whether rendering is enabled.
 
 ```swift
 func isRenderingEnabled() -> Bool
 ```
-</Accordion>
 
-<Accordion title="getBoundingRect()">
+#### getBoundingRect()
+
 Returns the rendered Avatar bounds when available.
 
 ```swift
 func getBoundingRect() -> CGRect?
 ```
-</Accordion>
 
-#### Render over an Avatar Background
+### Render over an Avatar Background
 
 Download the optional 16:9 background from Spatius Studio and add it to the Asset Catalog. Place the image and `AvatarView` in the same `ZStack`, with the image first. `AvatarView` is transparent by default, so the background shows through.
 
@@ -657,7 +657,7 @@ For square or portrait display windows, center this 16:9 stage inside a clipped 
 
 ---
 
-### Avatar
+## Avatar
 
 Represents an avatar instance.
 
@@ -670,7 +670,7 @@ struct Avatar
 | `id` | `String` | The avatar identifier. |
 | `isFromCache` | `Bool` | Whether the instance of avatar is from cache. |
 
-### Configuration
+## Configuration
 
 Configuration for AvatarKit.
 
@@ -678,9 +678,10 @@ Configuration for AvatarKit.
 struct Configuration
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="init(region:drivingServiceMode:logLevel:renderQuality:)">
+#### init(region:drivingServiceMode:logLevel:renderQuality:)
+
 Creates a new configuration with the specified parameters.
 
 ```swift
@@ -697,7 +698,6 @@ init(
 - `drivingServiceMode`: The driving service mode
 - `logLevel`: The log level
 - `renderQuality`: Render quality tier
-</Accordion>
 
 | Instance Property | Type | Description |
 |----------|------|-------------|
@@ -706,7 +706,7 @@ init(
 | `logLevel` | `LogLevel` | Log level for AvatarKit. |
 | `renderQuality` | `RenderQuality` | Render quality tier for AvatarKit. |
 
-### AudioFormat
+## AudioFormat
 
 Audio format configuration for an `AvatarView`. Pass it to `AvatarView(avatar:audioFormat:)`; change it later with `controller.setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)`.
 
@@ -714,9 +714,10 @@ Audio format configuration for an `AvatarView`. Pass it to `AvatarView(avatar:au
 struct AudioFormat
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="init(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)">
+#### init(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)
+
 Creates a new audio format.
 
 ```swift
@@ -733,7 +734,6 @@ init(
 - `inputAudioFormat`: The codec of the audio you feed into the SDK via `send`. `.pcm` (default) for raw PCM16, `.opus` for Opus. Applies until changed with `controller.setAudioFormat(sampleRate:inputAudioFormat:opusBitrate:opusUplinkEnabled:)`; audio that does not match is reported as `AvatarError.invalidAudioInput`.
 - `opusBitrate`: Target bitrate in bits/sec for the uplink the SDK encodes. Defaults to 48000. Higher means better quality and a larger upload.
 - `opusUplinkEnabled`: Whether the SDK compresses the direct mode uplink to Opus. On by default, which reduces the upload to roughly an eighth at the cost of encoding on the client. Set `false` to keep a raw PCM uplink. Not used with Opus input, which is already compressed. With PCM input, `sampleRate` must be 8000, 16000, 24000, or 48000; on any other rate the SDK logs a warning and sends raw PCM instead of failing.
-</Accordion>
 
 | Instance Property | Type | Description |
 |----------|------|-------------|
@@ -743,7 +743,7 @@ init(
 | `opusBitrate` | `Int` | Target bitrate for the SDK-encoded uplink. |
 | `opusUplinkEnabled` | `Bool` | Whether the direct-mode uplink is Opus-compressed. |
 
-### DrivingServiceMode
+## DrivingServiceMode
 
 Driving service modes for AvatarKit.
 
@@ -756,7 +756,7 @@ enum DrivingServiceMode
 | `direct` | The SDK handles the Motion Server connection directly. |
 | `rtc` | The avatar is driven through the companion RTC SDK, `AvatarKitRTC`. It does not connect to a channel by itself; see [Agora Convo AI Client](/agora-convoai/client). |
 
-### AudioCodec
+## AudioCodec
 
 Codec of the audio the host feeds into the SDK.
 
@@ -769,7 +769,7 @@ enum AudioCodec
 | `pcm` | Raw PCM16, mono. The default. |
 | `opus` | Opus. Decoded to PCM locally; in Direct Mode, forwarded upstream unchanged. |
 
-### RenderQuality
+## RenderQuality
 
 Render quality tiers for AvatarKit.
 
@@ -783,7 +783,7 @@ enum RenderQuality
 | `high` | Balanced quality and rendering cost. |
 | `ultra` | Highest quality. Default. |
 
-### AutoRenderQualityOptions
+## AutoRenderQualityOptions
 
 Options for `AvatarSDK.setAutoRenderQuality(enabled:options:)`.
 
@@ -807,7 +807,7 @@ init(
 | `allowUpgrade` | `Bool` | Raise the tier again, up to `maxQuality`, once the GPU load drops. Defaults to `false`. |
 | `loadThreshold` | `Float` | How busy the GPU must be before the tier is lowered, as a fraction of the 40 ms frame budget. Range 0.6 to 1.0. Defaults to `0.8`. |
 
-### RenderQualityChangeReason
+## RenderQualityChangeReason
 
 Why `AvatarSDK.onRenderQualityChanged` was called.
 
@@ -820,7 +820,7 @@ enum RenderQualityChangeReason
 | `autoDowngrade` | Automatic adjustment lowered the tier. |
 | `autoUpgrade` | Automatic adjustment raised the tier. Only with `allowUpgrade`. |
 
-### RenderResolutionConfig
+## RenderResolutionConfig
 
 Height bounds for the drawable of every `AvatarView`, in physical pixels, used by `AvatarSDK.setRenderResolutionConfig(enabled:config:)`. Width follows the view's aspect ratio.
 
@@ -837,7 +837,7 @@ init(minHeight: Int? = nil, maxHeight: Int? = nil)
 | `minHeight` | `Int?` | Lower bound. A view shorter than this renders at `minHeight` and is scaled down. `nil` applies no lower bound. |
 | `maxHeight` | `Int?` | Upper bound. A view taller than this renders at `maxHeight` and is scaled up. `nil` applies no upper bound. |
 
-### FrameStarvationMode
+## FrameStarvationMode
 
 Controls playback behavior when motion data cannot keep up with the audio clock.
 
@@ -850,7 +850,7 @@ enum FrameStarvationMode
 | `audioIndependent` | Audio keeps playing while motion data catches up. Default. |
 | `strictSync` | Audio pauses when motion data runs out and resumes when new motion data arrives. |
 
-### LogLevel
+## LogLevel
 
 Log levels for AvatarKit.
 
@@ -865,7 +865,7 @@ enum LogLevel
 | `error` | Log errors only. |
 | `off` | Disable logging. |
 
-### ConnectionState
+## ConnectionState
 
 Connection states for AvatarKit.
 
@@ -880,7 +880,7 @@ enum ConnectionState
 | `disconnected` | The connection has been closed. |
 | `failed(Error)` | The connection failed with an error. |
 
-### ConversationState
+## ConversationState
 
 Conversation states for AvatarKit.
 
@@ -894,7 +894,7 @@ enum ConversationState
 | `playing` | The avatar is playing audio/animation. |
 | `paused` | The conversation is paused. |
 
-### Transform
+## Transform
 
 Transform for avatar content rendering.
 
@@ -902,9 +902,10 @@ Transform for avatar content rendering.
 struct Transform
 ```
 
-##### Initializers
+### Initializers
 
-<Accordion title="init(x:y:scale:)">
+#### init(x:y:scale:)
+
 Creates a new transform with the specified translation and scale.
 
 ```swift
@@ -915,7 +916,6 @@ init(x: Float, y: Float, scale: Float)
 - `x`: The x-axis translation
 - `y`: The y-axis translation
 - `scale`: The scale factor
-</Accordion>
 
 | Type Property | Type | Description |
 |----------|------|-------------|
@@ -927,7 +927,7 @@ init(x: Float, y: Float, scale: Float)
 | `y` | `Float` | The y-axis translation. |
 | `scale` | `Float` | The scale factor. |
 
-### AvatarError
+## AvatarError
 
 Avatar errors for AvatarKit.
 
