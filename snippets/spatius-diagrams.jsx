@@ -337,13 +337,13 @@ export const OverallFlowDiagram = () => {
         <text x="150" y="196" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Usually TTS output</text>
 
         <text x="615" y="38" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="18" fontWeight="600">Managed by Spatius</text>
-        <rect className="spatius-diagram-zone" x="340" y="56" width="550" height="236" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+        <rect className="spatius-diagram-zone" x="340" y="56" width="538" height="236" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
 
         <rect x="372" y="166" width="212" height="96" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
         <text x="478" y="206" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Motion Server</text>
         <text x="478" y="234" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Generates motion data</text>
 
-        <rect x="652" y="106" width="212" height="118" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+        <rect x="646" y="106" width="212" height="118" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
         <text x="758" y="152" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">AvatarKit SDK</text>
         <text x="758" y="180" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Local playback &amp;</text>
         <text x="758" y="202" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">synchronized rendering</text>
@@ -363,8 +363,8 @@ export const OverallFlowDiagram = () => {
         <path d="M 584 214 L 618 214 L 618 188 L 642 188" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-of-brand)" />
         <text x="618" y="256" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="600">motion data</text>
 
-        <path d="M 864 166 L 965 166" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
-        <text x="915" y="152" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="600">callbacks</text>
+        <path d="M 858 166 L 965 166" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <text x="918" y="152" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="600">callbacks</text>
       </svg>
     </div>
   )
