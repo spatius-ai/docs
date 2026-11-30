@@ -4,6 +4,10 @@ sidebarTitle: "Video Generation"
 description: "Estimate video generation usage at 250 credits per minute."
 ---
 
+<Note>
+This page describes existing private-beta pricing, except for the explicitly marked [planned product pricing](#planned-product-pricing-not-released). The update is not released; existing customers should confirm their current terms with support.
+</Note>
+
 Video generation consumes **250 credits per minute**. It uses an existing Avatar and audio to produce a downloadable video.
 
 ## Credit estimates
@@ -27,6 +31,20 @@ Generating a video does not reserve an Avatar Creation. If you need a new custom
 The Video API is in private beta and requires separate access from the Avatar API. A credit balance alone does not enable video generation. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create).
 
 Video API request limits are separate from credit consumption. See [Generate a Video](/api-reference/video-generation) for access requirements, request limits, and the create-and-download workflow.
+
+## Planned product pricing (not released)
+
+The planned rate is **5 credits per second**, or **300 credits per minute**, for Studio and API generation. Round the full output duration, including opening and closing idle time, up to a whole second: 62.4 seconds means `63 × 5 = 315 credits`. The realtime driving rate of 10 credits per minute applies only to realtime driving.
+
+| Planned plan rules | Video concurrency | Output watermark | Credits |
+| --- | --- | --- | --- |
+| Free | 1 | Yes | Deducted |
+| Paid subscriptions | 10 | No | Deducted |
+| Enterprise | Configured per account | No | Recorded for monthly settlement; no balance deduction |
+
+Normal accounts with fewer than 5 credits are intended to be rejected before job creation. Once audio duration is known, the full charge is applied before rendering; insufficient balance means failure without a charge. Terminal generation failure returns the full charge. Preview, uploads, copying, and editing have no separate charge; script synthesis is included. Deleting a completed project or reaching output expiry does not refund a successful video.
+
+These are launch targets, not current billing terms. Task billing, refunds, and recovery are implemented in the integrated backend; production rollout and validation remain required. Same-request retries must not duplicate charges; unknown charges and pending refunds must not be presented as settled. See the [planned product update](/api-reference/video-generation#planned-product-update-not-released).
 
 ## Next steps
 
