@@ -141,3 +141,9 @@ Pages that include a follow-up CTA use the heading `## Next steps`. Don't introd
 When documenting SDK behavior, the authoritative source is the published SDK source — not memory, not the existing docs. Verify method names and semantics against the SDK before asserting them in a concept page.
 
 Do not hardcode concrete SDK or package versions in user-facing documentation. Prefer unversioned package-manager commands, latest-release links, or a `<latest-version>` placeholder when manifest syntax requires a version. Link to published package metadata for compatibility ranges. API/protocol versions, toolchain requirements, and lockfile versions are not subject to this rule.
+
+## SDK release documentation scope
+
+Public SDK pages cover mainline GA releases only. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no beta suffix or is publicly downloadable.
+
+Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then check the changed versions, links and requirements against published mainline source. Search the diff for `compat`, `kt16`, `ios13`, `xcode15` and `特供` and review matches in context. Keep ordinary mainline toolchain requirements supported by mainline evidence. Record the mainline release and PR, or mark the documentation step not applicable for a special build.
