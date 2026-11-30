@@ -10,11 +10,9 @@ description: "How Direct Mode clients obtain and use Spatius Session Tokens with
 
 ## Before you start
 
-Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
-
 ### Get your credentials
 
-Prepare the app values from [Spatius credentials](/credentials#spatius-studio). Implement a token endpoint on your own backend and keep `SPATIUS_API_KEY` there.
+Prepare the app values from [Spatius credentials](/credentials#spatius-studio). Implement a token endpoint on your own backend (bound to `127.0.0.1` locally and authenticated in production) and keep `SPATIUS_API_KEY` there.
 
 The flow involves two distinct Spatius services:
 

@@ -7,11 +7,9 @@ sidebarTitle: "Client"
 
 import WebWasm from '/snippets/web-wasm.mdx';
 
-Bind the local token backend to `127.0.0.1`. Require user authentication before making it reachable from another device.
-
 ## Before you start
 
-Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console. Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/livekit-agents/quickstart).
+A Web client alone cannot answer questions—it requires a running LiveKit voice agent worker in the same project. Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console, select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/livekit-agents/quickstart).
 
 - In the browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true`.
 - Complete the [Agent setup](/livekit-agents/server).
@@ -20,7 +18,7 @@ Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playgr
 
 See [LiveKit credentials](/credentials#livekit-cloud) for the server settings.
 
-- Create a backend endpoint that returns a short-lived LiveKit token, server URL, and room name for the client.
+- Create a backend endpoint (bound to `127.0.0.1` locally and authenticated in production) that returns a short-lived LiveKit token, server URL, and room name for the client.
 - Use the same Spatius App ID and Avatar ID as the worker. Keep the Spatius API Key on the worker.
 
 This packaged LiveKit client path is currently available on Web. The native RTC SDKs expose an `RTCProvider` extension point, but do not bundle a native `LiveKitProvider`.
@@ -76,11 +74,13 @@ export async function startAvatar(
 }
 ```
 
+`AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })` requires the second configuration object—omitting it throws a runtime error while reading `region`. Always `await player.connect(session)` before calling `player.startPublishing()` (or `player.publishAudio(track)` for a custom track); calling either before connecting throws `Not connected`.
+
 `startPublishing()` requests microphone permission, so call `startAvatar()` from a user action. Run the returned `dispose()` function when the experience ends.
 
 The adapter creates and owns the LiveKit `Room` in this path. If your app must supply an existing room, follow the advanced `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
 
-To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode. See Conversation state.
+To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode.
 
 ## Check it works
 
@@ -92,6 +92,8 @@ To show when the Avatar is speaking, listen for `'conversation-state-changed'` o
 
 | Symptom | Check and repair |
 | --- | --- |
+| Error reading `'region'` on initialize | Pass the second config object `{ drivingServiceMode: DrivingServiceMode.rtc }` to `AvatarSDK.initialize(appId, config)`. |
+| `Not connected` when publishing audio | `await player.connect(session)` before calling `startPublishing()` or `publishAudio(track)`. |
 | Room has no worker | Compare the room and registered agent name with the dispatch. Use explicit dispatch for a named worker. |
 | Avatar never appears | Check the WASM response and wait for the first frame before creating the player. |
 | I hear two voices | Check the worker's room output. Let the Avatar provide playback and keep direct agent audio disabled. |
@@ -101,16 +103,9 @@ To show when the Avatar is speaking, listen for `'conversation-state-changed'` o
 
 Deploy the [worker](https://docs.livekit.io/deploy/agents/) and an authenticated room-token service for your users. Sign tokens on the server and dispatch the named agent in the same project. From the deployed Web app, start a fresh room and repeat all three checks. Complete the [production checklist](/production/checklist).
 
-<Accordion title="Example source and references">
-
-[Agent Console](https://docs.livekit.io/agents/start/playground/)
-
-</Accordion>
-
 ## Next steps
 
-<CardGroup cols={3}>
+<CardGroup cols={2}>
   <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
   <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
-
 </CardGroup>

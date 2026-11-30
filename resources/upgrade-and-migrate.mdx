@@ -8,8 +8,11 @@ Keep the current lockfile before you upgrade.
 ## Changes that affect existing apps
 
 - **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Use the platform signature for [Web](/sdk-reference/web-sdk/reference), iOS, Android, or Flutter.
+
 - **Device support.** Migrate from the deprecated `isDeviceSupported()` boolean to `checkDeviceSupport()` and handle its platform-specific result.
-- **LiveKit plugin maintenance.** New plugin versions live in the upstream LiveKit Agents repository. Use the release associated with the example you run. For an existing worker using the current CLI, use `lk agent dev` for local reload. [Upstream plugin](https://github.com/livekit/agents/tree/main/livekit-plugins/livekit-plugins-spatius) · Agent setup
+
+- **LiveKit plugin maintenance.** New plugin versions live in the [upstream LiveKit Agents repository](https://github.com/livekit/agents/tree/main/livekit-plugins/livekit-plugins-spatius). Use the release associated with the example you run. For local reload use `lk agent dev`, or run `uv run python agent.py start` without the LiveKit CLI (see [LiveKit server setup](/livekit-agents/server)).
+
 - **Video job retries.** Older jobs used fixed defaults for omitted output dimensions and fit. Replaying an old request can now return `409`. Check the existing job before choosing a new `requestId`, which would submit another render.
 
 ## Names in older projects

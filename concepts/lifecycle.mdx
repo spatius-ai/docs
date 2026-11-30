@@ -83,9 +83,14 @@ To show speech playback cues, read State and events. To frame the Avatar in your
 
 ## Cleanup
 
-Release the Avatar view, controller, and any transport listeners when the screen or session ends. Cleanup behavior differs slightly by client platform; use the platform reference for the exact API:
+Release the Avatar view, controller, and any transport listeners when the screen or session ends. In Direct Mode, close the controller as soon as playback finishes for single-phrase pages because realtime usage bills on connected duration (including idle time). Platform cleanup methods live in each SDK reference:
 
-[Web](/sdk-reference/web-sdk/reference#avatarview) · iOS · Android · Flutter
+<CardGroup cols={2}>
+  <Card title="Web SDK reference" icon="globe" href="/sdk-reference/web-sdk/reference#avatarview" />
+  <Card title="iOS SDK reference" icon="apple" href="/sdk-reference/ios-sdk/api-reference" />
+  <Card title="Android SDK reference" icon="android" href="/sdk-reference/android-sdk/api-reference" />
+  <Card title="Flutter SDK reference" icon="mobile" href="/sdk-reference/flutter-sdk/api-reference" />
+</CardGroup>
 
 <Warning>
 Do not leave an old view or transport subscription alive after switching Avatars. Stale callbacks can update a view that is no longer visible.
@@ -99,13 +104,11 @@ Treat Avatar playback and network connectivity as two separate dimensions. One c
 
 `ConversationState` answers: **What is the Avatar doing now?**
 
-Use it to drive speaking indicators, pause controls, and idle UI. A conversation typically moves between idle, active playback, and paused behavior, but the exact enum cases and intermediate states vary by platform.
+Use it to drive speaking indicators, pause controls, and idle UI. A conversation typically moves between idle, active playback, and paused behavior, but the exact enum cases and intermediate states vary by platform (see [Events](/client-sdk/events) for the cross-platform mapping).
 
 Do not infer network health from conversation state. An Avatar can be idle while its data path remains connected.
 
-Platform definitions: Web · [iOS](/sdk-reference/ios-sdk/api-reference#conversationstate) · Android · Flutter
-
-In LiveKit Agents and Agora Convo AI client integrations, the RTC package drives the Avatar and AvatarKit's `ConversationState` callback does not fire. Read `RTCConversationState` from `AvatarPlayer` instead. It has two values, idle and speaking, and follows what is on screen. See Web and [iOS and Android](/agora-convoai/client#show-when-the-avatar-is-speaking).
+In LiveKit Agents and Agora Convo AI client integrations, the RTC package drives the Avatar and AvatarKit's `ConversationState` callback does not fire. Read `RTCConversationState` from `AvatarPlayer` instead. It has two values, idle and speaking, and follows what is on screen (see [Web RTC Adapter](/sdk-reference/web-sdk/rtc-adapter#conversation-state) and [iOS and Android](/agora-convoai/client#show-when-the-avatar-is-speaking)).
 
 ## `ConnectionState`
 
@@ -113,9 +116,7 @@ In LiveKit Agents and Agora Convo AI client integrations, the RTC package drives
 
 This AvatarKit state applies to **Direct Mode**, where the client owns that connection. It is useful for connection UI, retry decisions, and distinguishing startup from an established session.
 
-LiveKit Agents and Agora Convo AI own connectivity outside the core AvatarKit controller. Observe the RTC provider for those paths instead.
-
-Platform definitions: Web · iOS · [Android](/sdk-reference/android-sdk/api-reference#connectionstate) · Flutter
+LiveKit Agents and Agora Convo AI own connectivity outside the core AvatarKit controller. Observe the RTC provider for those paths instead. Exact enum definitions are listed in the SDK reference cards above.
 
 ## Errors and recovery
 

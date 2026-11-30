@@ -3,8 +3,6 @@ title: "Example projects"
 description: "Run a scenario on Web, iOS, or Android, or find the integration project that matches your voice agent."
 ---
 
-Bind the local token backend to `127.0.0.1`. Require user authentication before making it reachable from another device.
-
 Starting from scratch? Use the Web starter for one local development command, or pick a [deployable template](/resources/templates) for a specific use case. The projects below demonstrate separate integration and scenario setups.
 
 <span id="scenario-quickstarts" />
@@ -21,11 +19,11 @@ Choose one of four scenes in the scenario demo and talk to its Avatar. All three
 | --- | --- | --- |
 | Web | LiveKit Agents Integration or Agora Convo AI Integration | Follow the Web steps below. |
 | iOS | Agora Convo AI Integration | [Run the iOS demo](/agora-convoai/mobile-demos#ios-demo) |
-| [Android](https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/android) | Agora Convo AI Integration | Run the Android demo |
+| Android | Agora Convo AI Integration | Follow the Android section on the Mobile demos page. |
 
 <span id="start-a-new-app" />
 
-To build your own Web app from an empty directory, follow Your first Web conversation.
+To build your own Web app from an empty directory, follow the [LiveKit quickstart](/livekit-agents/quickstart).
 
 <span id="prerequisites" />
 
@@ -111,24 +109,16 @@ The scenario backend accepts unauthenticated session requests. For local testing
   Runnable servers and clients for every integration path.
 </Card>
 
-| Need | Integration demo |
-| --- | --- |
-| **Direct Mode Web** | [React, Vue, vanilla, and Next.js clients](https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/web/reference) |
-| **Direct Mode native** | iOS · Android · Flutter |
-| **LiveKit Agents** | [Agent quickstart](https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agent-quickstart) · Full Web reference implementation · RTC clients and server |
-| **Agora Convo AI** | RTC clients for Web, iOS, and Android |
-
-<Accordion title="Example source and references">
-
 <CardGroup cols={2}>
-  <Card title="iOS" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/ios">Follow the native Direct client implementation.</Card>
-  <Card title="Flutter" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/flutter">Find the Direct example for a Flutter app.</Card>
-  <Card title="Full Web reference implementation" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agents-reference-demo">Inspect the Web client alongside its LiveKit worker.</Card>
-  <Card title="RTC clients and server" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/livekit-demo">Trace a LiveKit room from the backend to the client.</Card>
-  <Card title="RTC clients for Web, iOS, and Android" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/agora-demo">Compare the three clients for the Agora integration.</Card>
+  <Card title="Direct Mode Web" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/web/reference">React, Vue, vanilla, and Next.js Web clients.</Card>
+  <Card title="Direct Mode iOS" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/ios">Native iOS Direct Mode client example.</Card>
+  <Card title="Direct Mode Android" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/android">Native Android Direct Mode client example.</Card>
+  <Card title="Direct Mode Flutter" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/flutter">Flutter Direct Mode client example.</Card>
+  <Card title="LiveKit Agent quickstart" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agent-quickstart">Separate Gemini worker and LiveKit client demo.</Card>
+  <Card title="LiveKit Web reference" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agents-reference-demo">Full Web client alongside its LiveKit worker.</Card>
+  <Card title="LiveKit RTC clients and server" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/livekit-demo">End-to-end LiveKit room backend and Web client.</Card>
+  <Card title="Agora Convo AI clients" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/agora-demo">Web, iOS, and Android RTC clients for Agora.</Card>
 </CardGroup>
-
-</Accordion>
 
 ## Next steps
 

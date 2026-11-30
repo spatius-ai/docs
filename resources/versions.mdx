@@ -63,12 +63,14 @@ These are the standard published releases as of **November 28, 2026**. Select th
 
 ## Reproduce an example
 
+**No cross-version compatibility matrix is published.** The tables below record only the exact dependency combinations pinned in each example source. Do not assume arbitrary version combinations across client SDKs, RTC adapters, and Python workers are mutually compatible.
+
 **Web**
 
 | Example | Web dependencies | Worker dependencies and runtime |
 | --- | --- | --- |
 | First Web conversation | Starter 0.1.6 locks AvatarKit 1.3.9, RTC Adapter 1.1.5, LiveKit client 2.22.2, and LiveKit server SDK 2.19.1. | Python 3.11–3.14. The uv lock resolves both LiveKit Agents and its Spatius plugin to 1.8.1. The starter launches the worker and API with the Web app. [Starter and locks](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.6/templates/cloudflare-livekit) |
-| Web scenario demo | AvatarKit 1.3.8, RTC Adapter 1.1.5, LiveKit client 2.21.0, and Agora Web SDK 4.24.7 in the [Web lockfile](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/web/pnpm-lock.yaml). | The backend starts its own LiveKit worker. Its Python requirements set lower bounds, so this example does not pin an exact worker combination. Requirements |
+| Web scenario demo | AvatarKit 1.3.8, RTC Adapter 1.1.5, LiveKit client 2.21.0, and Agora Web SDK 4.24.7 in the [Web lockfile](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/web/pnpm-lock.yaml). | The backend starts its own LiveKit worker (`backend/requirements.txt` sets lower bounds rather than pinning an exact worker combination). |
 
 **LiveKit**
 
@@ -76,19 +78,13 @@ These are the standard published releases as of **November 28, 2026**. Select th
 | --- | --- | --- |
 | [Separate Gemini integration demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/platform-integrations/livekit-agents-demo/livekit-agent-quickstart) | Its frontend declares ranges for AvatarKit (`^1.3.8`), RTC Adapter (`^1.1.5`), and LiveKit client (`^2.22.0`). | The Python manifest pins `livekit-agents`, `livekit-plugins-google` and `livekit-plugins-spatius` to **1.5.17** together. This demo uses a Google key and separate token server, worker, and frontend processes. |
 
-The table records versions from the example sources. For an upgrade, keep the previous lockfile and repeat the room, worker, first-frame, and spoken-reply checks on your target device.
+For an upgrade, keep the previous lockfile and repeat the room, worker, first-frame, and spoken-reply checks on your target device.
 
 <span id="changes-that-affect-existing-apps" />
 <span id="names-in-older-projects" />
 <span id="session-token-model-selection" />
 
 For changes to existing apps, see [Upgrade and migrate](/resources/upgrade-and-migrate).
-
-<Accordion title="Example source and references">
-
-[Requirements](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/backend/requirements.txt)
-
-</Accordion>
 
 ## Next steps
 

@@ -18,9 +18,7 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) for the server-s
 
 ## Prepare RTC tokens
 
-Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
-
-Generate Agora RTC tokens on your backend with the App Certificate. Use a distinct UID and token for each participant:
+Generate Agora RTC tokens on your backend with the App Certificate. Bind local token endpoints to `127.0.0.1` and require user authentication before exposing them externally. Use a distinct UID and token for each participant:
 
 | Token | Where it is used |
 | --- | --- |

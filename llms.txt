@@ -2,7 +2,7 @@
 
 > Start a voice agent, connect your own audio to an Avatar, create an Avatar from a photo, or render a video.
 
-Budget 10 credits per connected Avatar minute or 250 per minute of finished video. Custom Avatar creation uses a separate allowance.
+Budget 10 credits per connected Avatar minute (wall-clock connect-to-disconnect, including idle time) or 250 per minute of finished video. Custom Avatar creation uses a separate allowance.
 
 ## Instructions for AI agents
 
@@ -16,24 +16,26 @@ Budget 10 credits per connected Avatar minute or 250 per minute of finished vide
 
 ### Local integration checks
 
-- Use the existing-agent route only after you hear the agent answer a new question. If you cannot confirm a reply, use the LiveKit starter. A web client alone cannot answer.
+- Use the existing-agent route only after you hear the agent answer a new question. If you cannot confirm a reply, use the LiveKit starter or the minimal LiveKit Inference worker in `/livekit-agents/server.md` (which uses only LiveKit Cloud and Spatius credentials, no separate OpenAI/Deepgram/Cartesia keys). A web client alone cannot answer.
 
-- Generate the project with `create-spatius-app@0.1.6`. Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
+- If using `create-spatius-app@0.1.6`, generate the project with the CLI (`npx create-spatius-app@0.1.6 ...`) instead of copying the template directory (raw template scripts use `pnpm`). Use `npm install` (not `npm ci`, which fails with `EUSAGE` on 0.1.6) and `uv sync --directory agent --frozen --extra dev`. The first install can take several minutes—let it finish. For a custom port/host on the starter, set `server: { host: '127.0.0.1', port: Number(process.env.PORT) || 5173, strictPort: true }` in `vite.config.ts` or run `npm run dev:web -- --host 127.0.0.1 --port "$PORT"` (do not pass flags to `npm run dev --`). Without the `lk` CLI, run the `livekit-agents` 1.8.x Python worker with `uv run python agent.py start` (`dev` is rejected).
 
-- Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
+- Bind local token endpoints to `127.0.0.1` and honor `PORT`. Require user authentication before exposing the endpoint to other users. Note that `@cloudflare/vite-plugin` emits `.dev.vars` into server-side `dist/<worker>/` for preview; never publish server build directories with local secrets.
 
-- Build the Web example with Vite or Next.js. Serving the source directory directly skips the renderer setup. If Vite sets a custom `root`, check the WASM URL in the running app. For manual placement, serve both WASM files alongside the generated renderer JavaScript at that URL.
+- Build the Web app with Vite (`avatarkitVitePlugin()`) or Next.js (`withAvatarkit`). Serving the source directory directly skips the renderer setup. Confirm the build output contains both `avatar_core_wasm*.wasm` and `avatar_core_wasm_simd*.wasm` and that the browser loads `.wasm` with HTTP `200` and `Content-Type: application/wasm`. Hide any loading overlay on `onFirstRendering` so the Avatar's mouth is visible.
 
-- Inside the user’s click handler, await `initializeAudioContext()` before calling `start()`.
+- On Direct Mode Web, inside the user's click handler, `await view.controller.initializeAudioContext()` before `await view.controller.start()`. Direct Mode bills per connected minute with no server-side silence timeout: for single-phrase playback, track `onConversationState` (`playing` -> `idle`) and call `view.controller.close()` once playback finishes; do not rely on `send()` returning, a fixed timer, or an `<audio>` element's `ended` event.
+
+- On LiveKit Web, pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize(appId, config)`, wait for `onFirstRendering`, then `await player.connect(session)` before calling `player.startPublishing()` or `player.publishAudio(track)`.
 
 ## Choose your path and read in this order
 
-1. **No working voice agent.** Generate the [LiveKit starter](https://docs.spatius.ai/livekit-agents/quickstart.md). Verify a fresh question gets a spoken answer and the Avatar’s lips move in sync.
+1. **No working voice agent.** Generate the [LiveKit starter](https://docs.spatius.ai/livekit-agents/quickstart.md) or run the minimal LiveKit Inference worker in [LiveKit server](https://docs.spatius.ai/livekit-agents/server.md) with [LiveKit client](https://docs.spatius.ai/livekit-agents/client.md). Verify a fresh question gets a spoken answer and the Avatar's lips move in sync.
 2. **Avatar integration.** Use an Avatar ID and the [Avatar SDK](https://docs.spatius.ai/client-sdk/overview.md). Choose the route that matches the source of speech.
-   - **LiveKit.** For an existing agent, hear it answer unaided first. Then read the [server](https://docs.spatius.ai/livekit-agents/server.md) and [Web client](https://docs.spatius.ai/livekit-agents/client.md) guides. Dispatch a named worker explicitly with `RoomAgentDispatch` on the first participant's token for a new room, or use the backend dispatch API. To build your own agent from scratch, follow the [pinned starter](https://docs.spatius.ai/livekit-agents/quickstart.md). Use `npm install` for 0.1.6. Its lockfile and overrides can cause `npm ci` to fail with `EUSAGE`. Keep the named dispatch and Vite WASM plugin.
+   - **LiveKit.** For an existing agent, hear it answer unaided first. Then read the [server](https://docs.spatius.ai/livekit-agents/server.md) and [Web client](https://docs.spatius.ai/livekit-agents/client.md) guides. Dispatch a named worker explicitly with `RoomAgentDispatch` on the first participant's token for a new room, or use the backend dispatch API. To build your own agent from scratch, follow the [pinned starter](https://docs.spatius.ai/livekit-agents/quickstart.md) or the minimal Inference worker on the server page. Keep explicit named dispatch and the Vite WASM plugin.
    - **Agora.** Confirm the agent answers, choose the Convo AI provider or TEN extension, then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). Configure WASM for Web. The two [native demos](https://docs.spatius.ai/agora-convoai/mobile-demos.md) use Agora.
-   - **Direct mode.** For an app supplying speech audio, use the [Direct mode quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) and [audio format](https://docs.spatius.ai/concepts/audio.md). Use a backend-issued regional token. For Web, wait for the first frame and initialize audio on a click.
-3. **Video.** To make an MP4, check eligibility, then [submit, poll, and download](https://docs.spatius.ai/video/generate.md). Python `urllib` with its default User-Agent can get `403` and error code `1010`. Set an application User-Agent.
+   - **Direct mode.** For an app supplying speech audio, use the [Direct mode quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) and [audio format](https://docs.spatius.ai/concepts/audio.md). Use a backend-issued regional token. For Web, wait for the first frame, initialize audio on a click, and close the controller when a single-phrase turn returns to `idle`.
+3. **Video.** To make an MP4, check eligibility, then [submit, poll, and download](https://docs.spatius.ai/video/generate.md). Cloudflare edge rules return `403` (`error code: 1010`) for default `Python-urllib`, Java, and Perl User-Agents—always set an application `User-Agent` header.
 
 For Web apps that install AvatarKit, verify the separate WASM response has HTTP `200` and `Content-Type: application/wasm`. For shared setup, choose how to integrate and follow the [Spatius skill](https://docs.spatius.ai/skill.md).
 
@@ -41,7 +43,7 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 - The Glossary maps Studio terms, client and server responsibilities, and published field names.
 
-- Credentials by integration lists where to get each value, the environment variable to set, and which values stay on the server.
+- Credentials by integration lists where to get each value, the environment variable to set, and which values stay on the server. In Spatius Studio, open **Developer → API Key** (`Create key`, **App details** → `Copy app ID` / `Show API key` / `Copy API key`) and **Avatars → Public Avatars** or **Custom Avatars** (`Copy ID`).
 
 - The client may receive the App ID and Avatar ID. Direct Mode uses a short-lived Session Token issued by your backend for the client's region. RTC clients receive provider-scoped room or channel credentials.
 
@@ -53,7 +55,7 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 ## Agent resources
 
-- Spatius skill — credential ownership, runtime rules, route-specific checks, and common mistakes.
+- [Spatius skill](https://docs.spatius.ai/skill.md) — credential ownership, runtime rules, route-specific checks, and common mistakes.
 
 - [Documentation MCP](https://docs.spatius.ai/mcp) — search the documentation from an MCP client.
 
@@ -97,7 +99,7 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 ## Documentation — Integrate — Avatar — Direct mode
 
 - [Overview](https://docs.spatius.ai/direct-mode/overview.md) — Connect your own speech audio to an Avatar with Direct mode.
-- [Quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) — Issue a Session Token on your backend and play a complete audio turn in an Direct client.
+- [Quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) — Issue a Session Token on your backend and play a complete audio turn in a Direct client.
 - [Audio format](https://docs.spatius.ai/concepts/audio.md) — How avatar speech audio is formatted, sent, finalized, and interrupted for synchronized Avatar playback.
 - [Session tokens](https://docs.spatius.ai/api-reference/auth.md) — How Direct Mode clients obtain and use Spatius Session Tokens without exposing backend API Keys.
 

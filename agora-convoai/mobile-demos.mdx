@@ -5,8 +5,6 @@ hideFooterPagination: true
 sidebarTitle: "Mobile demos"
 ---
 
-Bind the local token backend to `127.0.0.1`. Require user authentication before making it reachable from another device. A physical phone needs the authenticated backend address. Its loopback address points to the phone itself.
-
 ## What you'll build
 
 <Card
@@ -46,6 +44,10 @@ For the Web walkthrough, see [Example projects](/resources/examples).
 ### Get your credentials
 
 Prepare your [Spatius credentials](/credentials#spatius-studio) and Agora credentials, including the published Pipeline ID. Put the Spatius API Key and Agora App Certificate in the scenario backend’s `.env` file. The mobile app receives its participant token from that backend.
+
+<Warning>
+Bind an unauthenticated local token backend to `127.0.0.1` during local testing, and add user authentication before exposing it to a physical phone (a phone's loopback address points to the phone itself).
+</Warning>
 
 ## Steps
 

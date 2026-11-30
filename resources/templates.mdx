@@ -4,15 +4,13 @@ description: "Embed a ready-made talking Avatar on a website or generate a proje
 sidebarTitle: "Templates"
 ---
 
-Bind the local token backend to `127.0.0.1`. Require user authentication before making it reachable from another device.
-
 ## What you'll build
 
 For a website, choose a template that already does the job you want. For a custom voice app, use `create-spatius-app` to generate the Web client, API, and provider setup.
 
 ## Before you start
 
-**All nine templates** need the App ID and server-side API Key listed in [Spatius credentials](/credentials#spatius-studio), plus a browser with WebGPU or WebGL2. To run locally, use Node.js 20.3 or newer. To use a deploy button, use a Cloudflare account and set the credentials on the server. The templates can use starter minutes for speech and replies, or your own server-side `OPENAI_API_KEY`. For voice input, allow microphone access.
+**All nine templates** require your Spatius App ID and server-side API Key ([Spatius credentials](/credentials#spatius-studio)) plus a WebGPU or WebGL2 browser—**whether you run locally or deploy to Cloudflare**. For local development, install Node.js 20.3 or newer and put your Spatius credentials in the local server environment. For one-click deployment, use a Cloudflare account and store those same credentials as Worker secrets. The templates can use starter minutes for speech and replies, or your own server-side `OPENAI_API_KEY`. For voice input, allow microphone access.
 
 **The generator** needs Node.js 22.12 or newer and a Spatius Studio account. Prepare LiveKit credentials and Python 3.11–3.14, or prepare Agora credentials. It creates the project locally and includes a deployment guide. [Generator README](https://github.com/spatius-ai/create-spatius-app)
 

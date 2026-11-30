@@ -56,7 +56,12 @@ Display window (clips overflow)
 
 Both layers must fill the stage and share the same coordinate system. This composition is entirely client-side and works with every integration.
 
-Implementation guides: [Web](/sdk-reference/web-sdk/reference#render-over-an-avatar-background) · iOS · Android · Flutter
+<CardGroup cols={2}>
+  <Card title="Web background guide" icon="globe" href="/sdk-reference/web-sdk/reference#render-over-an-avatar-background" />
+  <Card title="iOS background guide" icon="apple" href="/sdk-reference/ios-sdk/api-reference#render-over-an-avatar-background" />
+  <Card title="Android background guide" icon="android" href="/sdk-reference/android-sdk/api-reference#render-over-an-avatar-background" />
+  <Card title="Flutter background guide" icon="mobile" href="/sdk-reference/flutter-sdk/api-reference#render-over-an-avatar-background" />
+</CardGroup>
 
 ## Crop for other aspect ratios
 
@@ -68,7 +73,7 @@ The Avatar and background must be transformed together. Independent scaling or p
 
 ## Practical rules
 
-- Store the image as a normal Web, [iOS](/sdk-reference/ios-sdk/api-reference#render-over-an-avatar-background), Android, or Flutter application asset, or serve it from your CDN.
+- Store the image as a normal Web, iOS, Android, or Flutter application asset, or serve it from your CDN.
 - Preload it while the Avatar loads so both layers can appear together.
 - Switch the Avatar and its mapped background in the same visual update.
 - If the image is unavailable, fall back to an application-provided scene without blocking AvatarKit.

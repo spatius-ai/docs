@@ -20,9 +20,11 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) for the worker. 
 
 ## Sign the room token and dispatch the agent
 
-Bind the local token service to `127.0.0.1`. Require user authentication before exposing the endpoint to other users.
-
 On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. A worker configured with `agent_name` receives jobs **only through explicit dispatch**. The worker can be registered while the user's room stays empty.
+
+<Warning>
+Bind your local token service to `127.0.0.1` and require user authentication before exposing it to remote clients.
+</Warning>
 
 For a new room, set the dispatch on its first participant's token before signing. In your Node backend directory, install the starter's signing library with `npm install livekit-server-sdk@2.19.1`. This example assumes a fixed Avatar ID configured on the worker. Supply the unique room name, participant identity, and registered agent name from your server:
 
@@ -106,30 +108,74 @@ avatar = AvatarSession(avatar_id=validated_avatar_id)
 
 Your business layer can supply the ID in LiveKit dispatch metadata (`ctx.job.metadata`). Parse and validate your application's metadata contract before creating the avatar session. In that flow, omit `SPATIUS_AVATAR_ID` from the worker environment; `SPATIUS_APP_ID` and `SPATIUS_API_KEY` remain worker configuration. The plugin does not require a particular metadata schema.
 
+### Minimal worker with LiveKit Inference
+
+If you do not have an existing voice worker and want to run with **only LiveKit Cloud and Spatius credentials** (no separate OpenAI, Deepgram, or Cartesia API keys), use `livekit.agents.inference` for STT, LLM, and TTS:
+
+```python title="agent.py"
+from dotenv import load_dotenv
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli, inference
+from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins import spatius
+
+load_dotenv(".env.local")
+server = AgentServer(setup_fnc=spatius.prewarm)
+
+@server.rtc_session(agent_name="spatius-agent")
+async def entrypoint(ctx: JobContext) -> None:
+    session = AgentSession(
+        stt=inference.STT(model="deepgram/nova-3", language="multi"),
+        llm=inference.LLM(model="google/gemma-4-31b-it"),
+        tts=inference.TTS(model="cartesia/sonic-3.6", language="en"),
+    )
+    await ctx.connect()
+    avatar = spatius.AvatarSession()
+    await avatar.start(session, room=ctx.room)
+    await session.start(
+        agent=Agent(instructions="You are a concise, helpful voice assistant."),
+        room=ctx.room,
+        room_options=RoomOptions(audio_output=False),
+    )
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+Using standalone provider plugins (such as `openai.STT` or `openai.LLM`) instead of `inference.*` requires setting that provider's API key (for example `OPENAI_API_KEY`); without it, the job crashes on startup with `Missing credentials` even after worker registration succeeds.
+
 ## Run locally
 
-With dependencies installed and your environment configured, run the current [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) from the Python agent project directory:
+With dependencies installed and your environment configured, start the worker from the Python agent project directory:
+
+- **With the [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) (recommended for hot reload):**
 
 ```bash
 lk agent dev
 ```
 
-The CLI detects `agent.py` or `src/agent.py` and reloads the worker when files change. For another entrypoint, pass its path, for example `lk agent dev worker.py`. See [Agent commands](https://docs.livekit.io/reference/developer-tools/livekit-cli/agent/#dev).
+The CLI detects `agent.py` or `src/agent.py` and reloads on file changes (pass a custom path such as `lk agent dev worker.py` if needed).
 
-The Python CLI's `dev` mode is deprecated and no longer provides in-process hot reload. Use `lk agent dev` instead of `python agent.py dev`.
+- **Without the LiveKit CLI (direct Python execution in `livekit-agents` 1.8.x):**
+
+```bash
+uv run python agent.py start
+```
+
+Do not run `python agent.py dev` with `livekit-agents` 1.8.x—the Python CLI only accepts `start`, `console`, and `download-files`, and rejects `dev`.
+
+### Verify worker logs
+
+Confirm all four checkpoints in order before moving on:
+1. Worker logs `registered worker` with your configured `agent_name`.
+2. When a browser joins a dispatched room, the worker logs `received job` for that room name.
+3. The avatar session initializes and starts without credential errors.
+4. Speaking into the browser produces an audible, synchronized answer in your AvatarKit Web client.
 
 ## Troubleshooting
 
 - **`cannot access local participant before connecting`:** Connect with `await ctx.connect()` before starting the avatar. A registered worker can receive jobs before its job process joins the room. The plugin's final credential or network error message can wrap this connection-order error; check the underlying traceback first.
+- **`Missing credentials` after `received job`:** The worker instantiated a standalone provider plugin (such as `openai.STT`) without its provider key. Either set that provider's API key or switch to `livekit.agents.inference` as shown above.
 - **`no warmed process available`:** The development worker may create its job process on demand. If the next logs show successful process initialization, this warning indicates a cold start, not an avatar failure.
-
-<Accordion title="Example source and references">
-
-[Agent Console](https://docs.livekit.io/agents/start/playground/)
-
-[named worker](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/src/agent.py)
-
-</Accordion>
 
 ## Next steps
 
