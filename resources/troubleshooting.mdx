@@ -61,7 +61,7 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 **Confirm.** Identify the failing call. LiveKit and Agora require their own participant credentials for a specific room or channel. Direct Mode requires a Spatius Session Token minted for the client's region. Avatar and Video REST requests require a matching `X-App-ID` and `X-API-Key` pair on the backend.
 
-**Fix.** Issue a fresh token from the appropriate backend. Match room and participant details for RTC, or select the correct regional Console endpoint for [Direct Mode authentication](/api-reference/auth). For an API `401` check the header pair; for `403` check the account's access to the specific API or whether a default HTTP client User-Agent (such as `Python-urllib`) triggered Cloudflare `1010`.
+**Fix.** Issue a fresh token from the appropriate backend. Match room and participant details for RTC, or select the correct regional Console endpoint for [Direct Mode authentication](/api-reference/auth). For an API `401` check the `X-App-ID` / `X-API-Key` header pair; for `403` verify your credentials, Avatar access, and Beta API permission where required.
 
 ### Avatar creation failed after I submitted an image
 

@@ -44,15 +44,15 @@ Each of these nine templates supports one-click deployment to Cloudflare.
 
 ### Generate a project for custom development
 
-Generate the project with `create-spatius-app@0.1.6`. Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
+Generate the project with `create-spatius-app@0.1.7` (requires Node.js 22.12+ and npm 11+, or `pnpm` / `bun`). Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
 
 ```sh
-npx create-spatius-app@0.1.6 my-app
+npx create-spatius-app@0.1.7 my-app
 cd my-app
 npm run dev
 ```
 
-Select **npm** for these commands. Choose the provider you already have, install the dependencies, and configure credentials when prompted. The terminal prints the local URL. For LiveKit the same command starts the Python worker. The generated `DEPLOYMENT.md` covers hosting when you are ready. [Generator release](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.6)
+Select **npm** (11+) or **pnpm** for these commands. Choose the provider you already have, install the dependencies, and configure credentials when prompted. The terminal prints the local URL. For LiveKit the same command starts the Python worker. The generated `DEPLOYMENT.md` covers hosting when you are ready. [Generator release](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.7)
 
 ## Check it works
 

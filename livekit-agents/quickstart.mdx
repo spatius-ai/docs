@@ -10,11 +10,11 @@ import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 
 ## What you'll build
 
-A React page with a microphone and a talking Avatar. You'll run a local API that signs a participant into a LiveKit room and assigns a Python voice agent to that room. One development command starts all three components. This walkthrough uses the **LiveKit starter in `create-spatius-app@0.1.6`** throughout. Allow about 15 minutes once your tools and accounts are ready.
+A React page with a microphone and a talking Avatar. You'll run a local API that signs a participant into a LiveKit room and assigns a Python voice agent to that room. One development command starts all three components. This walkthrough uses the **LiveKit starter in `create-spatius-app@0.1.7`** throughout. Allow about 15 minutes once your tools and accounts are ready.
 
 ## Before you start
 
-- Install Node.js 22.12 or later with npm, Python 3.11–3.14, and uv.
+- Install **Node.js 22.12+** with **npm 11+** (or **pnpm** / **bun**), **Python 3.11–3.14**, and **uv**.
 - Use a microphone and a browser that supports AvatarKit rendering and WebAssembly. Open the browser console and run:
 
 ```js
@@ -23,7 +23,7 @@ typeof globalThis.RTCRtpScriptTransform !== 'undefined'
 
 Continue when the result is `true`. The LiveKit RTC Adapter needs this capability to extract motion data, even on a browser that can already join a voice call.
 
-The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livekit-client` **2.22.2**, and `livekit-server-sdk` **2.19.1** ([Web lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/package-lock.json)). The [Python lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/uv.lock) resolves both `livekit-agents` and `livekit-plugins-spatius` to **1.8.1**. Keep the starter's SDK pins and Python lockfile for this walkthrough.
+The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livekit-client` **2.22.2**, and `livekit-server-sdk` **2.19.1** ([Web lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/package-lock.json)). The [Python lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/agent/uv.lock) resolves both `livekit-agents` and `livekit-plugins-spatius` to **1.8.1**. Keep the starter's SDK pins and Python lockfile for this walkthrough.
 
 If you prefer a minimal Node + Python setup without Cloudflare Workers, follow the runnable Inference worker in [Server](/livekit-agents/server#minimal-worker-with-livekit-inference) and the single-function Web client in [Client](/livekit-agents/client).
 
@@ -31,7 +31,7 @@ If you prefer a minimal Node + Python setup without Cloudflare Workers, follow t
 
 <SpatiusCredentials />
 
-Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the starter's interactive setup. The starter's [worker entrypoint](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/agent/src/agent.py) uses `livekit.agents.inference` (`inference.STT`, `inference.LLM`, `inference.TTS`), which authenticates with your LiveKit Cloud credentials alone—no OpenAI, Deepgram, or Cartesia API keys are needed.
+Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the starter's interactive setup. The starter's [worker entrypoint](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/agent/src/agent.py) uses `livekit.agents.inference` (`inference.STT`, `inference.LLM`, `inference.TTS`), which authenticates with your LiveKit Cloud credentials alone—no OpenAI, Deepgram, or Cartesia API keys are needed.
 
 <LiveKitCredentials />
 
@@ -42,17 +42,16 @@ Keep the Spatius API Key on the worker. For LiveKit, step 2 below runs the start
 
 Run these commands from the directory where you keep your projects:
 
-Generate the project with `create-spatius-app@0.1.6`. Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
+Generate the project with `create-spatius-app@0.1.7` (with `--package-manager npm`, `npm 11+` is required; otherwise pass `--package-manager pnpm` or `bun`). Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
 
 ```sh
-npx create-spatius-app@0.1.6 my-app --stack cloudflare-livekit --package-manager npm --python-package-manager uv --no-install --no-setup --no-interactive
+npx create-spatius-app@0.1.7 my-app --stack cloudflare-livekit --package-manager npm --python-package-manager uv --no-install --no-setup --no-interactive
 cd my-app
-# Starter 0.1.6: npm ci fails with EUSAGE.
 npm install
 uv sync --directory agent --frozen --extra dev
 ```
 
-**Temporary install note for starter 0.1.6.** Use `npm install` in the generated project. Its lockfile and overrides are out of sync, so a clean install with `npm ci` can fail. Keep the frozen uv install for the Python worker.
+Keep `npm install` (rather than `npm ci`) for the Web dependencies and keep the frozen `uv sync` for the Python worker.
 
 </Step>
 <Step title="Configure the two server processes" id="2-configure-the-two-server-processes">
@@ -60,7 +59,7 @@ uv sync --directory agent --frozen --extra dev
 From `my-app`, run the setup and choose the Avatar and voice:
 
 ```sh
-npx create-spatius-app@0.1.6 setup . --interactive
+npx create-spatius-app@0.1.7 setup . --interactive
 ```
 
 If you prefer manual setup, copy `.dev.vars.example` to `.dev.vars` and `agent/.env.example` to `agent/.env.local`. Use the following values. Both files are server-side and ignored by Git.
@@ -81,7 +80,7 @@ The worker registers with `agent_name="spatius-agent"`, which disables automatic
 
 The generator includes the signing and dispatch code. When you click **Start conversation**, this is the contract you can inspect:
 
-1. The page calls `POST /api/session` on **your app's local API**. In [`worker/session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/worker/session.ts), the API creates a unique room and participant identity and signs a ten-minute LiveKit token. The token grants that participant permission to join that room, publish, and subscribe.
+1. The page calls `POST /api/session` on **your app's local API**. In [`worker/session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/worker/session.ts), the API creates a unique room and participant identity and signs a ten-minute LiveKit token. The token grants that participant permission to join that room, publish, and subscribe.
 2. The API sets `roomConfig.agents` on the token. Its `RoomAgentDispatch` targets `spatius-agent` and carries the chosen Avatar ID and voice in metadata. When the participant joins the new room, LiveKit dispatches a job to the registered worker.
 3. The API returns HTTP `201` with `server_url`, `participant_token`, `room_name`, `spatius_app_id`, and `spatius_avatar_id`. The page uses the first two values to connect. Keep the token private. A Spatius Session Token is for Direct Mode.
 4. In `agent/src/agent.py`, the worker reads the dispatch metadata, calls `await ctx.connect()`, starts `AvatarSession` with the selected Avatar, then starts the voice `AgentSession`. The plugin delivers the voice and motion data together. Let the generated code own that playback path.
@@ -91,48 +90,13 @@ Keep the local token API bound to loopback during development and add user authe
 </Warning>
 
 </Step>
-<Step title="Wait for the first frame before attaching the player" id="4-wait-for-the-first-frame-before-attaching-the-player">
+<Step title="Verify WebAssembly and first-frame setup" id="4-wait-for-the-first-frame-before-attaching-the-player">
 
 Build the Web example with Vite or Next.js. Serving the source directory directly skips the renderer setup. If Vite sets a custom `root`, check the WASM URL in the running app. For manual placement, serve both WASM files alongside the generated renderer JavaScript at that URL.
 
-Keep the generated `avatarkitVitePlugin()` in `vite.config.ts`. It serves AvatarKit's WASM as a separate file. When the page opens in step 5, filter the browser's Network panel for `.wasm` and confirm HTTP `200` and `Content-Type: application/wasm` (see [Web toolchain setup](/sdk-reference/web-sdk/toolchain)). In [`web/avatar-session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/web/avatar-session.ts), replace the two adjacent lines that create `view` and `player` with this block. The starter already supplies the imports, `signal`, and cleanup:
+Keep the generated `avatarkitVitePlugin()` in `vite.config.ts`. It serves AvatarKit's WASM as a separate file. When the page opens in step 5, filter the browser's Network panel for `.wasm` and confirm HTTP `200` and `Content-Type: application/wasm` (see [Web toolchain setup](/sdk-reference/web-sdk/toolchain)).
 
-```typescript
-const avatarView = new AvatarView(avatar, container);
-view = avatarView;
-await new Promise<void>((resolve, reject) => {
-  signal.throwIfAborted();
-  const cancel = () => reject(signal.reason);
-  signal.addEventListener('abort', cancel, { once: true });
-  avatarView.onFirstRendering = () => {
-    signal.removeEventListener('abort', cancel);
-    resolve();
-  };
-});
-signal.throwIfAborted();
-player = new AvatarPlayer(new LiveKitProvider(), avatarView);
-```
-
-Keep the following `await player.attach(room)`. The template owns a single LiveKit room and attaches the player before joining. Its UI handles the microphone and audio playback.
-
-<Accordion title="If you run the generated client unit tests">
-
-The test double in `tests/web/avatar-session.test.ts` creates a view without a renderer. Give it the same asynchronous first-frame signal. Replace its `AvatarView` mock with:
-
-```typescript
-AvatarView: class {
-  onFirstRendering?: () => void;
-
-  constructor() {
-    sdk.view();
-    queueMicrotask(() => this.onFirstRendering?.());
-  }
-
-  dispose = sdk.dispose;
-},
-```
-
-</Accordion>
+In `create-spatius-app@0.1.7`, [`web/avatar-session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/web/avatar-session.ts) already waits for `AvatarView.onFirstRendering` (with abort cleanup and timeout) before constructing `new AvatarPlayer(new LiveKitProvider(), view)` and running `await player.attach(room)`. Keep that order if you customize the client—the template owns a single LiveKit room, attaches the player before joining, and manages microphone and audio playback.
 
 </Step>
 <Step title="Start the conversation" id="5-start-the-conversation">
@@ -143,7 +107,7 @@ Run this in `my-app`:
 npm run dev
 ```
 
-Vite listens on loopback (`localhost`, port `5173`) by default rather than `0.0.0.0`. To pin `127.0.0.1` and a custom `PORT` (for example in scripts or containers), add `server: { host: '127.0.0.1', port: Number(process.env.PORT) || 5173, strictPort: true }` in `vite.config.ts`, or run the web server separately with `npm run dev:web -- --host 127.0.0.1 --port "${PORT:-5173}"` alongside `npm run agent:dev` (do not pass flags to `npm run dev --`, because `scripts/dev.mjs` forwards arguments to `concurrently`). If you combine the web server and Python worker in a custom shell script, use `#!/usr/bin/env bash` (not `/bin/sh`, where `wait -n` fails on `dash`) and keep relative paths aligned with the script's working directory.
+Vite listens on loopback (`localhost`, port `5173`) by default rather than `0.0.0.0`. To pin `127.0.0.1` and a custom port (for example in scripts or containers), pass Vite flags directly via `npm run dev -- --host 127.0.0.1 --port "${PORT:-5173}"` (starter `0.1.7` forwards extra arguments to the web server after waiting for the Python worker to register). If you combine the web server and Python worker in your own shell script, use `#!/usr/bin/env bash` (not `/bin/sh`, where `wait -n` fails on `dash`) and keep relative paths aligned with the script's working directory.
 
 Wait for the worker to register. The command then starts the API and frontend and prints a URL. Open that URL, select **Start conversation**, allow microphone access, and ask “What is two plus three?”
 

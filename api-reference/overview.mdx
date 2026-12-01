@@ -37,7 +37,7 @@ Send these headers from your backend with every Avatar API or Video API request.
 | `X-App-ID` | Your Spatius App ID |
 | `X-API-Key` | The API key bound to that App ID |
 
-Use the key bound to that App ID. The application owner’s account must be active. Apps owned by one account share its jobs and limits. Set an explicit application `User-Agent` header on server requests—default `Python-urllib`, Java, and Perl User-Agents can receive Cloudflare HTTP `403` (`error code: 1010`).
+Use the key bound to that App ID. The application owner’s account must be active. Apps owned by one account share its jobs and limits.
 
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.

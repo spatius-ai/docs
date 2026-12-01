@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius Video API",
     "version": "1.0.0",
-    "description": "Generate an MP4 from an existing Avatar and an audio URL. Your account needs separate Video API access. Set the [authentication headers](/api-reference/overview#request-headers) before submitting.\n\nPoll the job until it succeeds, then download the file. Follow the [video generation guide](/video/generate#create-poll-and-download) for the complete sequence."
+    "description": "Generate an MP4 from an existing Avatar and an audio URL. Open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark). Set the [authentication headers](/api-reference/overview#request-headers) before submitting.\n\nPoll the job until it succeeds, then download the file. Follow the [video generation guide](/video/generate#create-poll-and-download) for the complete sequence."
   },
   "servers": [
     {
@@ -397,7 +397,7 @@
           },
           "audioUrl": {
             "type": "string",
-            "description": "Audio source in WAV format only, at most 500 MiB and no longer than 20 minutes. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. The source must return a supported Content-Type; application/octet-stream is not supported. See [Media requirements](/video/generate#media-requirements).",
+            "description": "Audio source in WAV format only, at most 500 MiB and no longer than 30 minutes. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. The source must return a supported Content-Type; application/octet-stream is not supported. See [Media requirements](/video/generate#media-requirements).",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -556,7 +556,7 @@
           },
           "expiresAt": {
             "type": "string",
-            "description": "Output retention deadline, when known. Currently seven days after render submission, rather than completion. Job history remains available after expiry.",
+            "description": "Output retention deadline, when known. Finished MP4 files are retained for 30 days. Job history remains available after expiry.",
             "format": "date-time"
           }
         }

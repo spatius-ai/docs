@@ -85,31 +85,7 @@ done
 
 Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `video` settings when needed. The Create a Video reference lists every field and response.
 
-### Known issue with default HTTP client User-Agent headers
-
-Cloudflare edge rules on `console.spatius.ai` return HTTP `403` with `error code: 1010` for certain default HTTP client User-Agent strings—including Python's `urllib.request` (`Python-urllib/x.y`), Java's default `HttpURLConnection`, and Perl's default client (libraries such as `curl`, Python `requests`, `axios`, and Node `fetch` pass through). Set an explicit application `User-Agent` header on server API requests. Keep the required App ID and API Key headers on your backend.
-
-For example, to read the job you just created:
-
-```python
-import json
-import os
-from urllib.request import Request, urlopen
-
-def get_video_job(job_id):
-    request = Request(
-        f"https://console.spatius.ai/v1/open/video-jobs/{job_id}",
-        headers={
-            "X-App-ID": os.environ["SPATIUS_APP_ID"],
-            "X-API-Key": os.environ["SPATIUS_API_KEY"],
-            "User-Agent": "my-video-app/1.0",
-        },
-    )
-    with urlopen(request, timeout=30) as response:
-        return json.load(response)
-```
-
-For other `403` responses, verify your `X-App-ID` / `X-API-Key` headers, Avatar access, and account status. Use the signed download URL separately, without the app's authentication headers.
+When downloading the finished MP4 from `videoUrl`, request the signed download URL directly without `X-App-ID` or `X-API-Key` headers. For `403` responses on API calls, verify your `X-App-ID` / `X-API-Key` headers, Avatar access, and account status.
 
 ## Access and safe retries
 

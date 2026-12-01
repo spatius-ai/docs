@@ -43,7 +43,7 @@ export async function signRoomToken(room: string, identity: string, agentName: s
 }
 ```
 
-Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.6/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its named worker.
+Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its named worker.
 
 ## Install
 
