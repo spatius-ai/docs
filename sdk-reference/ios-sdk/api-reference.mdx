@@ -420,6 +420,21 @@ Callback for error events.
 var onError: ((AvatarError) -> Void)?
 ```
 
+#### getConnectionId()
+
+Returns the server-confirmed connection ID for this controller in Direct Mode. Use it to correlate a connection with diagnostic logs. This ID identifies the connection, not an individual conversation round.
+
+```swift
+func getConnectionId() -> String?
+```
+
+Before server confirmation, after a failed or closed connection, and in Backend Mode, the result is `nil`. A successful reconnection receives a new ID.
+The ID is available inside the connected-state callback.
+
+```swift
+let connectionId = controller.getConnectionId()
+```
+
 #### start()
 
 Starts the avatar driving service connection.

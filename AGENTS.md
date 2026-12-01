@@ -144,3 +144,17 @@ Pages that include a follow-up CTA use the heading `## Next steps`. Don't introd
 When documenting SDK behavior, the authoritative source is the published SDK source — not memory, not the existing docs. Verify method names and semantics against the SDK before asserting them in a concept page.
 
 Date release snapshots, link to published packages, and distinguish current releases from the versions locked by a specific example. Use exact versions in reproducible task pages. For unpinned dependencies, state the range and avoid claiming a tested combination. Keep moving version tables in the versions guide.
+
+## SDK release documentation scope
+
+Public SDK pages cover mainline GA releases only. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no beta suffix or is publicly downloadable.
+
+Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then check the changed versions, links and requirements against published mainline source. Search the diff for `compat`, `kt16`, `ios13`, `xcode15` and `特供` and review matches in context. Keep ordinary mainline toolchain requirements supported by mainline evidence. Record the mainline release and PR, or mark the documentation step not applicable for a special build.
+
+## Public SDK API coverage check
+
+For each newly published public API, compare the release-tag source and changelog against the relevant navigable API reference page. Record the method name, signature, defaults, return type, errors and lifecycle semantics, including platform differences such as asynchronous Flutter calls. Verify the exact method name appears in the page and the page is listed in `docs.json`. Record the source release tag and page in the PR; passing site checks alone does not establish API coverage.
+
+## Reproducible documentation checks
+
+Run the grammar check through `pnpm run check:grammar`, which installs and invokes the project-local Vale binary explicitly. Keep the Vale version and rule-package URLs pinned; upgrade and validate them together. When local and CI results differ, compare the actual executable versions and downloaded rules before changing content or disabling checks. Verify the latest PR commit's CI result before reporting that PR checks passed.

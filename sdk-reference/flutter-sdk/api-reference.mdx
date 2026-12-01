@@ -242,6 +242,21 @@ void onAvatarViewCreated(AvatarController controller) {
 
 `AvatarError` is an enum, so a `switch` over it without a `default` case must list every value. `AvatarError.renderBlankCanvas` is reported through `onError` when the view reported its first frame, but one second later nothing visible had been drawn. It is reported at most once per view; an Avatar moved entirely out of the view or scaled to nothing by its transform is reported the same way.
 
+### getConnectionId()
+
+Returns the server-confirmed connection ID for this controller in Direct Mode. Use it to correlate a connection with diagnostic logs. This ID identifies the connection, not an individual conversation round.
+
+```dart
+Future<String?> getConnectionId()
+```
+
+Before server confirmation, after a failed or closed connection, and in Backend Mode, the result is `null`. A successful reconnection receives a new ID.
+Call it after observing the connected state. The call is asynchronous and reads the native connection state when it is handled, so it can return `null` if the connection closes before the read completes.
+
+```dart
+final String? connectionId = await controller.getConnectionId();
+```
+
 ### Render over an Avatar Background
 
 Download the optional 16:9 background from Spatius Studio, add it to your Flutter assets, and declare it in `pubspec.yaml`.
