@@ -516,3 +516,52 @@ export const AvatarBackgroundLayersDiagram = () => {
     </div>
   )
 }
+export const PersonaArchitectureDiagram = () => {
+  return (
+    <div className="spatius-diagram not-prose" aria-label="Persona architecture: Avatar, Intelligence, and Background published to hosted web channels or reused via Avatar ID">
+      <svg viewBox="0 0 1200 350" role="img">
+        <defs>
+          <marker id="spatius-pa-arrow" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-ink)" />
+          </marker>
+          <marker id="spatius-pa-brand" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-brand)" />
+          </marker>
+        </defs>
+
+        <text x="270" y="36" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="18" fontWeight="650">Persona in Studio (psn_...)</text>
+        <rect className="spatius-diagram-zone" x="36" y="54" width="468" height="262" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+
+        <rect x="64" y="78" width="412" height="64" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="88" y="106" textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="18" fontWeight="650">1. Avatar</text>
+        <text x="88" y="128" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="500">Reusable face, framing &amp; expression (Avatar ID · UUID)</text>
+
+        <rect x="64" y="156" width="412" height="64" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+        <text x="88" y="184" textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="18" fontWeight="650">2. Intelligence (optional)</text>
+        <text x="88" y="206" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="500">Instructions, voice/cloning, 40k-char context &amp; chat history</text>
+
+        <rect x="64" y="234" width="412" height="64" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="88" y="262" textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="18" fontWeight="650">3. Background</text>
+        <text x="88" y="284" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="500">Scene behind the Avatar (stored per Persona)</text>
+
+        <text x="900" y="36" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="18" fontWeight="650">Publish &amp; integrate</text>
+
+        <rect x="636" y="58" width="528" height="114" rx="14" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+        <text x="664" y="92" textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="19" fontWeight="650">Hosted web channels (Persona ID · no SDK)</text>
+        <text x="664" y="122" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Share link (/p/...) &amp; QR code — zero code</text>
+        <text x="664" y="148" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Website iframe (/embed/...) — Allowed websites &amp; mic allow</text>
+
+        <rect x="636" y="198" width="528" height="114" rx="14" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+        <text x="664" y="232" textAnchor="start" fill="var(--spatius-diagram-ink)" fontSize="19" fontWeight="650">Reuse the same face with your own agent</text>
+        <text x="664" y="262" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Pass its Avatar ID (UUID) to LiveKit, Agora, Direct, or Video API</text>
+        <text x="664" y="288" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Original Avatar ID stays compatible across apps</text>
+
+        <path d="M 504 140 L 626 115" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-pa-brand)" />
+        <text x="568" y="112" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="650">Publish</text>
+
+        <path d="M 476 110 L 560 110 L 560 255 L 626 255" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.2" strokeDasharray="6 5" markerEnd="url(#spatius-pa-arrow)" />
+        <text x="560" y="284" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="600">Avatar ID</text>
+      </svg>
+    </div>
+  )
+}

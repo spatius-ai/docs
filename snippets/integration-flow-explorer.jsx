@@ -1,5 +1,6 @@
 export const IntegrationFlowExplorer = () => {
 const INTEGRATIONS = [
+  { id: 'persona', label: 'Hosted Persona', recommended: true },
   { id: 'livekit', label: 'LiveKit Agents', recommended: true },
   { id: 'agora', label: 'Agora ConvoAI', recommended: true },
   { id: 'direct', label: 'Direct Mode' },
@@ -129,7 +130,62 @@ const rtcFlow = (integration) => {
   }
 }
 
+const personaFlow = () => {
+  const serverCenterX = 296
+  const motionServerRight = serverCenterX + 118
+  const clientCenterX = 995
+  const roomX = 603
+  const roomWidth = 74
+  const roomCenterY = 352
+  const clientCenterY = 252
+  const backendAudioX = verticalDataLane(serverCenterX, 'audio')
+  const clientMotionX = appVerticalDataLane(clientCenterX, 'motion')
+  const roomAudioY = horizontalDataLane(roomCenterY, 'audio')
+  const roomMotionY = horizontalDataLane(roomCenterY, 'motion')
+  const clientAudioY = horizontalDataLane(clientCenterY, 'audio')
+  const clientMotionY = horizontalDataLane(clientCenterY, 'motion')
+
+  return {
+    key: 'realtime-persona',
+    title: 'Hosted Persona · Share link or iframe',
+    showLatency: true,
+    description: 'Spatius runs speech recognition, reply generation, and voice synthesis, then streams synchronized audio and motion data to the hosted visitor page or iframe—no backend server or client SDK required.',
+    height: 560,
+    nodes: [
+      owner('backend', serverCenterX - 160, 70, 320, 360, 'Managed by Spatius'),
+      box('voice-agents', serverCenterX - 120, 145, 240, 84, 'Persona AI (ASR·LLM·TTS)', 'service'),
+      box('motion-server', serverCenterX - 118, 310, 236, 84, 'Motion Server', 'service'),
+      box('room', roomX, 170, roomWidth, 250, 'Spatius RTC', 'room'),
+      owner('client', 840, 110, 310, 370, 'Visitor browser (no SDK)'),
+      box('rtc-sdk', 890, 210, 210, 84, 'Share link / iframe', 'sdk'),
+      box('sdk', 890, 350, 210, 84, 'Built-in Renderer', 'sdk'),
+    ],
+    wires: [
+      wire('audio', [[backendAudioX, 229], [backendAudioX, 310]], {
+        stage: 1, stageAt: [backendAudioX, 280], target: 'motion-server',
+      }),
+      wire('pub-audio', [[motionServerRight, roomAudioY], [roomX, roomAudioY]], {
+        target: 'room',
+      }),
+      wire('motion', [[motionServerRight, roomMotionY], [roomX, roomMotionY]], {
+        stage: 2, target: 'room', dataType: 'motion',
+      }),
+      wire('wire-audio', [[roomX + roomWidth, clientAudioY], [890, clientAudioY]], {
+        crossing: true, target: 'rtc-sdk',
+      }),
+      wire('wire-motion', [[roomX + roomWidth, clientMotionY], [890, clientMotionY]], {
+        crossing: true, stage: 3, target: 'rtc-sdk', dataType: 'motion',
+      }),
+      wire('sdk-motion', [[clientMotionX, 294], [clientMotionX, 350]], {
+        target: 'sdk', dataType: 'motion',
+      }),
+    ],
+    journey: [['audio'], ['pub-audio', 'motion'], ['wire-audio', 'wire-motion'], ['sdk-motion']],
+  }
+}
+
 const getFlow = (source, integration) => {
+  if (integration === 'persona') return personaFlow()
   if (integration === 'livekit' || integration === 'agora') return rtcFlow(integration)
   return directFlow(source)
 }
@@ -376,12 +432,12 @@ const renderDiagram = (flow, packet) => {
 
   const selectSource = (nextSource) => {
     setSource(nextSource)
-    if (nextSource === 'preset' && (integration === 'livekit' || integration === 'agora')) setIntegration('direct')
+    if (nextSource === 'preset' && (integration === 'persona' || integration === 'livekit' || integration === 'agora')) setIntegration('direct')
   }
 
   const selectIntegration = (nextIntegration) => {
     setIntegration(nextIntegration)
-    if (nextIntegration === 'livekit' || nextIntegration === 'agora') setSource('realtime')
+    if (nextIntegration === 'persona' || nextIntegration === 'livekit' || nextIntegration === 'agora') setSource('realtime')
   }
 
   useEffect(() => {
@@ -446,7 +502,7 @@ const renderDiagram = (flow, packet) => {
 
         <div className="spatius-flow-segmented spatius-flow-mode-options" role="group" aria-label="Mode">
           {INTEGRATIONS.map(option => {
-            const unavailableForPreset = source === 'preset' && (option.id === 'livekit' || option.id === 'agora')
+            const unavailableForPreset = source === 'preset' && (option.id === 'persona' || option.id === 'livekit' || option.id === 'agora')
             return (
               <button
                 key={option.id}
