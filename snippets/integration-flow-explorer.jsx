@@ -420,7 +420,7 @@ const renderDiagram = (flow, packet) => {
 }
 
   const [source, setSource] = useState('realtime')
-  const [integration, setIntegration] = useState('direct')
+  const [integration, setIntegration] = useState('persona')
   const [packet, setPacket] = useState({ step: 0, elapsed: 0 })
   const flow = getFlow(source, integration)
   const stageCount = Math.max(...flow.wires.map(item => item.stage ?? 0))

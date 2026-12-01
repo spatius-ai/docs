@@ -556,11 +556,11 @@ export const PersonaArchitectureDiagram = () => {
         <text x="664" y="262" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Pass its Avatar ID (UUID) to LiveKit, Agora, Direct, or Video API</text>
         <text x="664" y="288" textAnchor="start" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">• Original Avatar ID stays compatible across apps</text>
 
-        <path d="M 504 140 L 626 115" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-pa-brand)" />
-        <text x="568" y="112" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="650">Publish</text>
+        <path d="M 504 115 L 626 115" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-pa-brand)" />
+        <text x="566" y="102" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="650">Publish</text>
 
-        <path d="M 476 110 L 560 110 L 560 255 L 626 255" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.2" strokeDasharray="6 5" markerEnd="url(#spatius-pa-arrow)" />
-        <text x="560" y="284" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="600">Avatar ID</text>
+        <path d="M 504 255 L 626 255" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.2" strokeDasharray="6 5" markerEnd="url(#spatius-pa-arrow)" />
+        <text x="566" y="242" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="600">Avatar ID</text>
       </svg>
     </div>
   )
