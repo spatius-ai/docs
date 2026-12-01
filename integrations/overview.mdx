@@ -1,45 +1,49 @@
 ---
-description: "Choose a LiveKit starter, connect an existing RTC agent, or use Direct when your app has speech audio."
+description: "Choose a hosted conversation or bring your own speech with LiveKit, Agora or Direct."
 title: "Choose how to integrate"
 sidebarTitle: "Choose how to integrate"
 ---
 
 import { IntegrationFlowExplorer } from "/snippets/integration-flow-explorer.jsx";
 
-Choose the route that matches what you can test today. If you already run an agent, ask it a new question and listen for its own answer before adding the Avatar. If it cannot answer yet, start with the LiveKit starter.
+Start with who will run the conversation. A hosted Persona is the recommended route for most developers.
 
-<span id="do-you-already-have-a-voice-agent-that-can-answer-you" />
-<span id="bring-your-own-voice-agent" />
+## Persona or Avatar?
 
-## Choose a realtime route
+**Use a Persona** if you want Spatius to run the conversation. Start with a Studio account and a Public or Custom Avatar. [Build and test the Persona](/persona/quickstart), publish it, then use a share link or web embed.
 
-<CardGroup cols={2}>
-  <Card title="Build your first voice agent" icon="rocket" href="/livekit-agents/quickstart">Start with a LiveKit Cloud project, a Spatius app, an Avatar ID and a microphone. Generate the Web starter, then ask the Avatar a question.</Card>
-  <Card title="Connect a LiveKit agent" icon="plug" href="/livekit-agents/overview">Test a spoken reply from your worker. Use its room, a backend that signs room tokens, and the Avatar ID.</Card>
-  <Card title="Connect an Agora agent" icon="radio" href="/agora-convoai/overview">Start with Conversational AI Engine or a TEN graph that answers in your channel. Prepare participant credentials and the Avatar ID.</Card>
-  <Card title="Play your own audio" icon="waveform" href="/direct-mode/quickstart">Use Direct when your client supplies recorded speech or TTS audio. Prepare an Avatar ID and a backend that issues regional Session Tokens.</Card>
-</CardGroup>
+**Use an Avatar** if your agent or application supplies speech. Prepare its Avatar ID and the [credentials for your route](/credentials). Use the RTC integration for the provider you already run, or Direct mode for speech audio in your client.
 
 <span id="compare-integrations" />
 
-## Compare client requirements
+| Decision | Persona | LiveKit or Agora | Direct |
+| --- | --- | --- | --- |
+| Who runs the model and voice? | Spatius manages speech recognition, the model, voice, and turns. | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
+| What do I install? | No client SDK for a hosted share link or iframe. | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
+| Which ID do I use? | Persona ID for the published configuration. | Avatar ID for the reusable appearance. | Avatar ID. |
+| Which clients? | Web browser | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
+| Credits per connected minute | 40, including Avatar driving. | 10. | 10. |
 
-| Decision | LiveKit or Agora | Direct |
-| --- | --- | --- |
-| Who runs the model and voice? | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
-| What do I install? | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
-| Which ID do I use? | Avatar ID for the reusable appearance. | Avatar ID. |
-| Which clients? | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
-| Credits per connected minute | 10. | 10. |
+If you need a file, take the [video route](/video/generate) with an Avatar ID and an accessible WAV URL. Your backend submits and polls a job. The result is a downloadable MP4, so the viewer does not install an Avatar SDK.
 
-Find the IDs and signing keys in [Credentials](/credentials). Ten connected minutes use 100 credits. A ten-minute video file uses 2,500 credits. See [pricing](/pricing/overview) for creation costs and account limits.
+A ten-minute managed call uses 400 credits including Avatar driving. Ten minutes of Avatar integration uses 100 credits. A ten-minute video uses 3,000 credits (300 credits/min). See [pricing and limits](/pricing/overview).
 
-## Create an appearance or a file
+Check the [platform support matrix](/reference/sdk-capabilities#integration-support) before choosing a native client.
 
-<CardGroup cols={2}>
-  <Card title="Create a Custom Avatar" icon="camera" href="/custom-avatar">Start with a source photo. Create the appearance in Studio or with the Beta Avatar API, then copy the finished Avatar ID.</Card>
-  <Card title="Generate a video" icon="film" href="/video/generate">For a downloadable MP4, prepare an Avatar ID, an accessible WAV URL and Video API access. Submit the job from your backend.</Card>
+<span id="do-you-already-have-a-voice-agent-that-can-answer-you" />
+
+## Bring your own voice agent
+
+Ask your agent a question and listen for the answer before attaching the Avatar. A registered worker or an empty RTC room alone cannot answer.
+
+<CardGroup cols={3}>
+  <Card title="Connect an existing LiveKit agent" icon="plug" href="/livekit-agents/overview">Keep the worker that answers your question. Your backend signs room tokens.</Card>
+  <Card title="Connect an existing Agora agent" icon="radio" href="/agora-convoai/overview">Keep the channel running Conversational AI Engine or a TEN graph. Your backend issues participant tokens.</Card>
+  <Card title="Play audio you already have" icon="waveform" href="/direct-mode/quickstart">Send a short PCM clip or streamed TTS chunks to an Avatar. Your backend issues Session Tokens.</Card>
 </CardGroup>
+
+If you cannot verify an agent’s reply, use the [LiveKit quickstart](/livekit-agents/quickstart) to generate a working starter. Prepare a LiveKit Cloud project and microphone.
+
 
 ## Follow the audio
 

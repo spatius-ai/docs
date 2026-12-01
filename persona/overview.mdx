@@ -1,0 +1,28 @@
+---
+description: "What a hosted Persona includes, how it differs from an Avatar, and which web channels it supports."
+title: "What is a Persona"
+sidebarTitle: "What is a Persona"
+---
+
+A Persona combines an **Avatar**, optional **Intelligence** (conversation settings), and a **Background** into a hosted, publishable experience. Enable Intelligence when you want Spatius to run the conversation end to end—speech recognition, reply generation, voice synthesis, and synchronized rendering.
+
+In Studio, open **[Personas](https://app.spatius.ai/personas)** and click **`+ New persona`** to create a draft (Intelligence starts off by default). You can also test an official template in **Explore** (Intelligence enabled) and click **Add to My personas** to create an editable copy.
+
+## Phase 1 capabilities and boundaries
+
+- **Interactive web calls.** Visitors can talk by voice or type messages, and can interrupt the Persona mid-reply by speaking or clicking the interrupt control.
+- **Single-session context.** Context is maintained within one call (earlier turns are trimmed in long sessions) and cleared on disconnect; cross-session memory is not stored.
+- **Hosted web channels.** Publish in Studio to enable a share link (`/p/{share_token}`) or an iframe embed (`/embed/{persona_id}`). Neither channel requires AvatarKit or a backend token service. Floating widgets, a dedicated Persona SDK, Persona Open API, and Webhooks are not included in this release.
+
+<CardGroup cols={2}>
+  <Card title="Share a call link" icon="link" href="/persona/share-link">Give visitors a hosted URL or QR code they can open directly.</Card>
+  <Card title="Embed on your website" icon="code" href="/persona/web-embed">Copy the Studio iframe snippet and run visitor calls on your permitted domains.</Card>
+</CardGroup>
+
+## Which ID do I use?
+
+- **Persona ID (`psn_` + 21 characters, 25 total)** identifies a published Persona configuration for hosted channels.
+- **Avatar ID (UUID)** identifies the reusable visual appearance. Multiple Personas can share the same Avatar with different instructions and backgrounds; expression and framing settings stay on the Avatar while the background belongs to the Persona.
+- Existing Custom Avatars appear in Studio as published Avatar-only Personas, and their original Avatar IDs continue to work unchanged with your own voice agent or SDK integration.
+
+Follow the [quickstart](/persona/quickstart) to publish and hear your first visitor-facing reply.

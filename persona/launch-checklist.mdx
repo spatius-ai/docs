@@ -1,0 +1,26 @@
+---
+description: "Verify Persona status, channels, billing limits, and domain restrictions before sharing with visitors."
+title: "Publish"
+sidebarTitle: "Publish"
+---
+
+Make a test call in **Build** before you publish—check the selected Avatar, opening line, voice, reference text, and background by both speaking and typing. Then check the status in **My personas**:
+
+| Status | Next action |
+| --- | --- |
+| **Draft** | Publish the first version from **Background**, the final step in Build. |
+| **Live** | Open **Integrate** and enable **Share link** or **Embed**. |
+| **Unpublished changes** | Click **Publish** from any Build step header to update the visitor-facing version. |
+
+## Pre-launch checks
+
+- **Budget and alerts:** hosted Persona calls bill **40 credits per connected minute** (`Avatar 10 + Intelligence 30`). Self-serve plans alert at 80% usage and pause at 100% without automatic overage top-ups.
+- **Session caps and idle timeout:** confirm your plan's single-session cap (Free 10 min, Starter 30 min, Builder+ 60 min) and concurrency limit. On full billing launch, inactive calls end automatically after 2 minutes without voice or text input.
+- **Domain restrictions and branding:** for production embeds, add your exact production origins under **Allowed websites** rather than leaving open embedding enabled. Remove Spatius branding if you are on Builder or above.
+- **Transcript retention:** confirm your plan's retention window in [Conversation history](/persona/conversation-history) (7 to 365 days; audio is not permanently archived).
+- **End-to-end visitor test:** test each enabled channel in a separate browser session without signing in to Studio. A preview call checks configuration; a visitor call checks the live channel, permissions, and domain rules.
+
+<CardGroup cols={2}>
+  <Card title="Test the share link" icon="link" href="/persona/share-link">Open the published `/p/...` URL in a separate browser session.</Card>
+  <Card title="Test the embed" icon="code" href="/persona/web-embed">Run a visitor call on the actual website listed under Allowed websites.</Card>
+</CardGroup>

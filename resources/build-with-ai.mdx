@@ -5,7 +5,7 @@ description: "Install the Spatius skills, connect your assistant to the docs, an
 
 ## What you'll build
 
-Give your assistant the LiveKit task below to build a working voice agent and add an Avatar. Use the Video API workflow when the result you need is a playable MP4.
+For a hosted conversation, give your assistant the [Persona quickstart](/persona/quickstart). Ask it to guide you from Studio through a visitor call. For a website, use the code Studio supplies in **Integrate → Embed**. Use the LiveKit task below when you want to operate your own agent. For video, ask for a playable MP4.
 
 ## Before you start
 
@@ -25,6 +25,14 @@ npx skills add spatius-ai/create-spatius-app --skill create-spatius-app
 The first skill covers integration and credentials. The second helps the assistant generate an app. Configure `https://docs.spatius.ai/mcp` as an HTTP MCP server in your assistant for documentation lookup. If your assistant can fetch URLs, give it the [AI index](https://docs.spatius.ai/llms.txt) for discovery. Read the [Spatius skill](https://docs.spatius.ai/skill.md) for route-specific checks.
 
 ### Paste this task into your coding assistant
+
+**Hosted Persona**
+
+```text
+Guide me through the Studio quickstart at https://docs.spatius.ai/persona/quickstart.
+Help me publish a Persona and check its share link as a visitor. For my website,
+use the iframe code Studio supplies and test the actual permitted host.
+```
 
 **My own LiveKit agent**
 
@@ -52,7 +60,7 @@ first frame, and one spoken reply with synchronized lip movement.
 
 ## Check it works
 
-For an Avatar integration, the assistant can find the correct guide and name which credential the browser receives. In the generated app, start a conversation and ask an original question. Check that the worker accepts the room and that the visible Avatar answers the question aloud in sync.
+For a hosted Persona, check the published link or website as a visitor. For an Avatar integration, the assistant can find the correct guide and name which credential the browser receives. In the generated app, start a conversation and ask an original question. Check that the worker accepts the room and that the visible Avatar answers the question aloud in sync.
 
 ## Troubleshooting
 

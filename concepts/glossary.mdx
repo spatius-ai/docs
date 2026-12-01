@@ -11,7 +11,9 @@ description: "Match Spatius terms to the Studio, server, or client that uses the
 | Public Avatar | An official Avatar or an Avatar another user has made public. | Choose it in the Studio library and load it on the client. | `SPATIUS_AVATAR_ID` selects the character. |
 | Custom Avatar | Any Avatar you create yourself. | Create it in Studio or through the Avatar API, then use its ID in your app. | A successful [creation job](/api-reference/avatar-jobs/get-avatar-job) returns `job.avatarId`. |
 | avatar assets | The downloadable resources AvatarKit needs to render an Avatar. | The client SDK loads the bundle before rendering. | On Web, `AvatarManager.shared.load(avatarId)` loads the assets. |
-| Avatar ID | Identifies a reusable appearance. | Pass it to the client to load the Avatar or to the Video API to render it. | `SPATIUS_AVATAR_ID`, Video API request field `avatarId`. |
+| Avatar ID | Identifies a reusable appearance. Several Personas can share one Avatar ID. | Pass it to the client to load the Avatar or to the Video API to render it. | `SPATIUS_AVATAR_ID`, Video API request field `avatarId`. |
+| Persona | A publishable configuration with an Avatar, background, and optional managed conversation. | Configure it in Studio and publish it to visitors. | Published Persona configuration. |
+| Persona ID | Identifies the published Persona configuration. | Find it in Studio under Integrate after publishing. | 25-character ID (`psn_` + 21 characters). |
 | App ID | The client-safe identifier for a Spatius app. | Use it on the client to initialize AvatarKit and on the backend to identify the app. | `SPATIUS_APP_ID`, Web SDK `appId`, Avatar and Video header `X-App-ID`. |
 
 ## Credentials and regions
@@ -39,4 +41,4 @@ description: "Match Spatius terms to the Studio, server, or client that uses the
 | Term | Meaning | Where you use it | Field or setting |
 | --- | --- | --- | --- |
 | [Avatar Creations](/pricing/overview#custom-avatar-creation-pricing) | The units spent on creating Custom Avatars. | Check the Studio balance before submitting a creation job from your backend. | When the balance is too low, the API returns `insufficient_avatar_units`. |
-| Credits | Units used for realtime Avatar sessions and video generation, each at its own per-minute rate. | Studio account billing for realtime sessions and video jobs. | — |
+| Credits | Units used for managed calls, realtime Avatar sessions and video generation, each at its own per-minute rate. | Studio account billing for realtime sessions and video jobs. | — |

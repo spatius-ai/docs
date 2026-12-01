@@ -1,6 +1,6 @@
 ---
 name: Spatius
-description: "Choose a LiveKit starter, connect an existing RTC agent, or use Direct when your app has speech audio."
+description: Build with a managed Persona, connect a voice agent over RTC, supply speech with Direct mode, or use the Spatius API to create an Avatar or render an MP4.
 metadata:
   mintlify-proj: spatius
   version: "1.7"
@@ -8,9 +8,9 @@ metadata:
 
 # Build with Spatius
 
-Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and audio URL and generates an MP4 asynchronously.
+For most projects, use a managed Persona. Spatius runs the conversation and voice. Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and audio URL and generates an MP4 asynchronously.
 
-Budget 10 credits per connected Avatar minute (wall-clock connect-to-disconnect, including idle time) or 250 per minute of finished video. Custom Avatar creation uses a separate allowance.
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID identifies the published configuration behind the share link or iframe. The Avatar ID identifies the appearance used by an Avatar integration or video job. Budget 40 credits per connected minute for a managed Persona (including Avatar driving), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec).
 
 ## Choose one path and check the result
 
@@ -18,8 +18,9 @@ Start with [Choose how to integrate](https://docs.spatius.ai/integrations/overvi
 
 | Task | Start here | Success looks like | Common error and correction |
 | --- | --- | --- | --- |
-| LiveKit: no voice agent yet | Follow the [pinned Web starter](https://docs.spatius.ai/livekit-agents/quickstart). Keep its token service, named worker, and Vite WASM plugin together. | A browser question gets a spoken, synchronized answer in a fresh room. | For 0.1.6 use `npm install`; `npm ci` can fail with `EUSAGE`. Keep the explicit named dispatch. Verify the WASM response is `200` with `application/wasm`. |
+| Managed Persona | Follow the [quickstart](https://docs.spatius.ai/persona/quickstart.md), then use a [share link](https://docs.spatius.ai/persona/share-link.md) or [iframe](https://docs.spatius.ai/persona/web-embed.md). | A visitor hears the published Persona answer. | Check publication, sharing and the permitted website. Copy embed code from Studio. |
 | LiveKit: existing agent | [Test the worker](https://docs.spatius.ai/livekit-agents/overview.md), [sign and dispatch](https://docs.spatius.ai/livekit-agents/server.md), then [connect Web](https://docs.spatius.ai/livekit-agents/client.md). | The worker handles a job in the participant's room. You hear its answer and see the mouth move in the app. | A named worker needs explicit dispatch. Use `RoomAgentDispatch` on the first participant's token for a new room, or the dispatch API. Configure Web WASM and verify `200` and `application/wasm`. |
+| LiveKit: no voice agent yet | Follow the [pinned Web starter](https://docs.spatius.ai/livekit-agents/quickstart). Keep its token service, named worker, and Vite WASM plugin together. | A browser question gets a spoken, synchronized answer in a fresh room. | For 0.1.6 use `npm install`; `npm ci` can fail with `EUSAGE`. Keep the explicit named dispatch. Verify the WASM response is `200` with `application/wasm`. |
 | Agora: existing voice agent | [Test the agent](https://docs.spatius.ai/agora-convoai/overview.md), choose Convo AI or TEN on the server, then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). Configure Web WASM before loading. | Client, agent, and Avatar publisher join the same channel with distinct UIDs. One reply plays in sync. | Match the TTS rate and publish the microphone. On Web verify a separate WASM request with `200` and `application/wasm`. |
 | Direct mode with your own audio | [Issue the regional token](https://docs.spatius.ai/direct-mode/quickstart.md), [prepare PCM](https://docs.spatius.ai/concepts/audio.md), then [connect the client](https://docs.spatius.ai/direct-mode/quickstart.md#choose-your-client). Web requires the Vite plugin or Next.js wrapper. | First frame, connected controller, audible phrase, matching lips, and `controller.close()` on `playing -> idle` for single-phrase turns. | Verify `.wasm` returns `200` and `application/wasm`, await `initializeAudioContext()` before `start()` in a click handler, and close the controller when done (billed per connected minute). |
 | Embed an existing experience | Choose a [template](https://docs.spatius.ai/resources/templates.md) and follow its own setup and embed instructions. | A question on the host page gets a spoken answer from the visible Avatar. | Use the selected template's own API origin and assets. |

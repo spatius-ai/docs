@@ -1,9 +1,9 @@
 ---
 title: "FAQ"
-description: "Find answers about voice agents, rendering, client platforms and usage."
+description: "Find answers about hosted Personas, Avatar integrations, rendering, and usage."
 ---
 
-If you use an Avatar ID, your own agent or app supplies the audio. Start with the question that matches your setup.
+A hosted Persona handles the conversation for you. When you use an Avatar ID, your own agent or app supplies the audio. Start with the question that matches your setup.
 
 ## Avatars and scenes
 
@@ -29,7 +29,7 @@ A Custom Avatar may also have an optional 16:9 background available from Studio.
 
 ## Can the Avatar use my model or voice?
 
-If your own agent supplies speech, it controls recognition, the model and the voice. Connect through LiveKit or Agora or feed audio to Direct mode.
+With a managed Persona, choose the [language and voice](/persona/voice) in Studio. If your own agent supplies speech, it controls recognition, the model and the voice. Connect through LiveKit or Agora or feed audio to Direct mode.
 
 For a Web client, the [Web SDK reference](/sdk-reference/web-sdk/reference) lists render quality and resolution controls. For a file, use the [video presentation settings](/video/generate#presentation-settings).
 
@@ -67,7 +67,7 @@ If only 1x paced audio is available, pre-buffer it at the start of each speech t
 
 <Accordion title="Does Spatius provide a voice agent?">
 
-For Avatar integration, Spatius turns your speech audio into motion data and renders the Avatar. Your voice-agent platform or application owns microphone input, turn handling, ASR, LLM, and speech generation.
+For a hosted Persona, Spatius runs the voice conversation. For Avatar integration, Spatius turns your speech audio into motion data and renders the Avatar. Your voice-agent platform or application owns microphone input, turn handling, ASR, LLM, and speech generation.
 
 For a packaged agent path, use LiveKit Agents Integration or Agora Convo AI Integration.
 
@@ -75,9 +75,9 @@ For a packaged agent path, use LiveKit Agents Integration or Agora Convo AI Inte
 
 <Accordion title="Which integration should I choose?">
 
-With your own agent, choose LiveKit Agents or Agora Convo AI. Use Direct Mode when the client owns the audio source.
+For a hosted conversation, publish a Persona. With your own agent, choose LiveKit Agents or Agora Convo AI. Use Direct Mode when the client owns the audio source.
 
-If you do not have a voice agent yet, generate the [LiveKit starter](/livekit-agents/quickstart) and test a spoken reply.
+See the concise comparison in Integrations.
 
 </Accordion>
 
@@ -120,6 +120,6 @@ For the details to include, see Errors and support. Join the [Spatius Discord](h
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Run the Web quickstart" icon="bolt" href="/livekit-agents/quickstart" />
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart" />
   <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
 </CardGroup>

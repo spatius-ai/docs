@@ -1,28 +1,28 @@
 ---
-description: "Start a voice agent, connect your own audio to an Avatar, create an Avatar from a photo, or render a video."
+description: "Choose a managed Persona, connect a voice agent, or generate a video."
 title: "Introduction"
 sidebarTitle: "Introduction"
 ---
 
-Spatius turns speech into synchronized Avatar movements. In a live app, your voice agent answers and AvatarKit renders the face on the user’s device. A recording can also become a downloadable MP4.
+Spatius turns speech into synchronized Avatar movements on the user’s device. For a live conversation, let a hosted Persona listen and reply, or keep your own voice agent. With recorded speech, you can generate an MP4.
 
 ## What do you already have?
 
 <CardGroup cols={3}>
-  <Card title="Build your first voice agent" icon="rocket" href="/livekit-agents/quickstart">No agent yet? Start with a LiveKit Cloud project, a Spatius app, an Avatar ID and a microphone. Generate the Web starter, then ask the Avatar a question.</Card>
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart">Start with a Studio account and a face. Spatius runs the conversation. Publish a link or embed it on your website.</Card>
   <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">Bring a working voice agent or a speech clip and an Avatar ID. Choose LiveKit, Agora or Direct.</Card>
   <Card title="Generate a video" icon="film" href="/video/generate">Use your speech recording and an Avatar to make a downloadable MP4.</Card>
 </CardGroup>
 
 ## Before you start
 
-If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
+A hosted Persona uses its published configuration. If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
 
 [Preview a Public Avatar](https://app.spatius.ai/avatars/library) in Studio or create a Custom Avatar from your photo.
 
 ## How it works
 
-Your app or voice agent supplies reply audio. Motion Server turns it into motion data. AvatarKit draws the face on the user’s device and plays the audio in sync. Follow the [audio-to-render flow](/concepts/how-it-works) for the components involved.
+The Persona or your agent supplies reply audio. Motion Server turns it into motion data. AvatarKit draws the face on the user’s device and plays the audio in sync. Follow the [audio-to-render flow](/concepts/how-it-works) for the components involved.
 
 ## Next steps
 

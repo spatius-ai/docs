@@ -1,65 +1,60 @@
 ---
 title: "Pricing and credits"
-description: "Estimate realtime minutes, Custom Avatar creations and finished video minutes."
+description: "Compare plans, credit rates, session limits, transcript retention, Custom Avatar creation, and video generation."
 ---
 
-## Realtime Avatar Pricing
+<span id="managed-persona" />
 
-Realtime avatar usage consumes **10 credits per connected minute** (100 minutes uses 1,000 credits). Billing is measured on wall-clock connection duration from connect to disconnect—including idle time when no audio is playing—so close the session when playback finishes.
+Self-serve plans share one unified credit balance across managed Persona calls, realtime Avatar integrations, and video generation. Automatic overage top-ups are disabled—Studio alerts at **80%** credit usage and pauses consumption at **100%**. Enterprise customers use post-paid USD contracts.
 
-All prices are in USD; pricing and limits may change during beta.
+## Service credit rates
 
-### Monthly billing
-
-| Plan | Price per month | Included credits per month | Equivalent realtime minutes |
+| Service | Self-serve rate | Enterprise reference | Billing rules |
 | --- | --- | --- | --- |
-| Free | $0 | 1,000 | 100 |
-| Starter | $19 | 20,000 | 2,000 |
-| Builder | $49 | 55,000 | 5,500 |
-| Growth | $149 | 180,000 | 18,000 |
-| Scale | $299 | 400,000 | 40,000 |
+| **Managed Persona calls** | **40 credits / connected minute** (`Avatar 10 + Intelligence 30`) | `$0.04 / connected minute` | Wall-clock connected time including silent time; each active call uses 1 concurrent session. |
+| **Realtime Avatar (your own agent or Direct)** | **10 credits / connected minute** | `$0.005 / connected minute` (overage) | Wall-clock connected time from connect to disconnect, including idle time; close sessions when done. |
+| **Video API (MP4)** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Billed duration = leading idle + audio + trailing idle, rounded up to whole seconds. Previews are free; failed jobs refund in full. |
 
-### Annual billing
+Example budgets: a 10-minute managed Persona call uses **400 credits**; 10 minutes of realtime Avatar driving uses **100 credits**; a 1-minute rendered video uses **300 credits** (10 minutes = 3,000 credits).
 
-Annual subscriptions are paid once per year at the rates below.
+## Plans and included usage
 
-| Plan | Price per year | Included credits per year | Equivalent realtime minutes per year |
-| --- | --- | --- | --- |
-| Starter | $189 | 240,000 | 24,000 |
-| Builder | $469 | 660,000 | 66,000 |
-| Growth | $1,429 | 2,160,000 | 216,000 |
-| Scale | $2,869 | 4,800,000 | 480,000 |
+All prices are in USD. Commercial usage rights are included starting on **Starter** (not on Free).
 
-Minute equivalents assume the credits are used for realtime avatars. Video generation also consumes credits at its own per-minute rate.
+### Monthly and annual subscriptions
 
-### Session limits
+| Plan | Monthly | Annual | Included credits / month | Concurrent sessions |
+| --- | --- | --- | --- | --- |
+| Free | `$0` | — | 1,000 | 2 |
+| Starter | `$19` | `$189` | 20,000 | 4 |
+| Builder | `$49` | `$469` | 55,000 | 8 |
+| Growth | `$149` | `$1,429` | 180,000 | 22 |
+| Scale | `$299` | `$2,869` | 400,000 | 40 |
+| Enterprise | From `$699/mo` | Per contract | 80,000 Avatar min / month included | 80+ (contract tiers) |
 
-| Plan | Concurrent sessions | Maximum session length |
-| --- | --- | --- |
-| Free | 2 | 10 minutes |
-| Starter | 4 | 30 minutes |
-| Builder | 8 | 60 minutes |
-| Growth | 22 | 120 minutes |
-| Scale | 40 | Unlimited |
+Annual subscriptions are billed once per year and grant the monthly credit allowance each cycle. Equivalent realtime minutes depend on how you split credits across Persona calls (40/min), Avatar sessions (10/min), and video jobs (300/min).
 
-Commercial usage is included on paid plans, not on Free. Maximum session length is measured on total connected wall-clock duration (including idle time), and Direct Mode has no server-side silence timeout. Custom Avatar creation has separate allowances and add-on pricing.
+<span id="session-limits" />
 
-### Additional usage
+### Session limits, history, branding, and video
 
-Paid plans can continue beyond included usage at these realtime per-minute rates:
+| Plan | Persona max session | Avatar max session | Chat history retention | Visitor page branding | Video API concurrency & watermark |
+| --- | --- | --- | --- | --- | --- |
+| Free | 10 min | 10 min | 7 days | Shown | 1 concurrent · downloadable with watermark |
+| Starter | 30 min | 30 min | 30 days | Shown | 10 concurrent · no watermark |
+| Builder | 60 min | 60 min | 90 days | Removable | 10 concurrent · no watermark |
+| Growth | 60 min | 120 min | 180 days | Removable | 10 concurrent · no watermark |
+| Scale | 60 min | No per-session cap | 365 days | Removable | 10 concurrent · no watermark |
+| Enterprise | 60 min | Per contract | Per contract | Per contract | Per contract · no watermark |
 
-| Plan | Monthly billing | Annual billing |
-| --- | --- | --- |
-| Starter, Builder, Growth | $0.009/minute | $0.0072/minute |
-| Scale | $0.007/minute | $0.0056/minute |
-
-For Enterprise, contact sales for a volume-based contract, unlimited concurrent sessions, and dedicated support.
+- Maximum session length is measured on total connected wall-clock duration (including idle time).
+- **Direct Mode** has no server-side silence timeout—close the controller when playback finishes.
+- **Managed Persona** sessions enforce a 60-minute ceiling on Builder and above, and auto-disconnect after **2 minutes of visitor inactivity** once full billing is active.
+- **Support & Enterprise terms:** Free, Starter, and Builder include community support; Growth includes 72-hour ticket response; Scale includes 48-hour ticket response. Enterprise plans include a **99.5% uptime SLA**, dedicated technical contact, 1-hour incident response, standard GDPR DPA, and region choice (`us-west`, `ap-northeast`, `cn-beijing`). Contact sales for volume scaling tiers above 80 concurrent sessions.
 
 ## Custom Avatar Creation Pricing
 
-Custom Avatar creation uses **Avatar Creations**, not the credits consumed by realtime avatar usage or video generation. Creating an Avatar and using it are separate charges.
-
-All prices are in USD; pricing and limits may change during beta.
+Custom Avatar creation currently uses **Avatar Creations**, separate from realtime and video credits. Creating an Avatar and running sessions with it are billed separately.
 
 ### Included creations
 
@@ -70,63 +65,47 @@ All prices are in USD; pricing and limits may change during beta.
 | Builder | 4 |
 | Growth | 14 |
 | Scale | 40 |
-| Enterprise | Unlimited Custom Avatar creation; contact sales for contract details |
-
-Subscription prices are listed in the monthly and annual tables above.
+| Enterprise | Per contract; contact sales |
 
 ### Extra creations
 
-Purchase extra Avatar Creations when you need more than your plan includes.
+Purchase extra Avatar Creations packs when you need more than your plan includes:
 
 | Pack | Price | Price per creation |
 | --- | --- | --- |
-| 1 creation | $25 | $25 |
-| 20 creations | $400 | $20 |
-| 100 creations | $1,700 | $17 |
-| 500 creations | $8,000 | $16 |
+| 1 creation | `$25` | `$25` |
+| 20 creations | `$400` | `$20` |
+| 100 creations | `$1,700` | `$17` |
+| 500 creations | `$8,000` | `$16` |
 
-View your available balance in **Developer → Usage → Avatar Creations** in [Spatius Studio](https://app.spatius.ai/stats?tab=avatar-creations).
+Check your balance in **Usage → Avatar Creations** in [Spatius Studio](https://app.spatius.ai/stats?tab=avatar-creations).
 
 ### API billing
 
 Each Avatar API creation job reserves one Avatar Creation when accepted. The reservation is captured when preprocessing completes and released if the job fails before that point. An insufficient balance returns `402` with `insufficient_avatar_units`.
 
-Avatar API access is separate from your creation balance and requires Beta API access. See the Spatius API overview for access requirements.
-
 <span id="video-generation-pricing" />
 
 ## Video generation
 
-Video generation consumes **250 credits per minute**. It uses an existing Avatar and audio to produce a downloadable MP4.
+Video generation consumes **300 credits per billed minute** (**5 credits per second**). Billed duration equals leading idle buffer (0–10 s) + audio duration + trailing idle buffer (0–10 s), rounded up to whole seconds.
 
-### Credit estimates
-
-| Video duration | Credits |
+| Billed duration | Credits |
 | --- | --- |
-| 1 minute | 250 |
-| 10 minutes | 2,500 |
-| 20 minutes | 5,000 |
+| 30 seconds | 150 |
+| 1 minute | 300 |
+| 10 minutes | 3,000 |
+| 30 minutes | 9,000 |
 
-Multiply the finished duration in minutes by 250 to budget for a video. The examples illustrate the rate. Input audio can be at most 20 minutes long.
-
-The realtime minute equivalents in the plan tables above assume realtime avatar usage and are not video generation minute allowances.
-
-### Avatar creation is separate
-
-Generating a video does not reserve an Avatar Creation. If you need a new Custom Avatar first, its creation allowance or add-on charge is separate from the credits used to generate the video.
-
-### Access and limits
-
-The Video API is Experimental and requires separate access from the Avatar API. A credit balance alone does not enable video generation. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create).
-
-Video API request limits are separate from credit consumption. See Generate a Video for access requirements, request limits, and the create-and-download workflow.
+- Input audio or synthesized TTS script can be up to **30 minutes**. TTS synthesis for script input does not incur an extra fee.
+- Credits are deducted when generation starts and refunded in full if the job fails. Retrying with the same `requestId` is idempotent and does not double-charge.
+- Generating a video does not consume an Avatar Creation. Finished MP4 files are retained for **30 days**.
 
 ## Next steps
 
 <CardGroup cols={2}>
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart" />
   <Card title="Choose an Integration" icon="plug" href="/integrations/overview" />
-
   <Card title="Spatius API" icon="code" href="/api-reference/overview" />
-
   <Card title="Generate a Video" icon="video" href="/video/generate#create-poll-and-download" />
 </CardGroup>

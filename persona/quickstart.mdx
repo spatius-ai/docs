@@ -1,0 +1,24 @@
+---
+description: "Create a Persona, try a call, and open the published share link as a visitor."
+title: "Quickstart"
+sidebarTitle: "Quickstart"
+---
+
+To publish a talking Persona, start with a Studio account and a Public or Custom Avatar. You can build, test, and run visitor calls entirely in a browser.
+
+<Steps>
+  <Step title="Create a Persona and choose its appearance">
+    Open **[Personas](https://app.spatius.ai/personas)** in Studio and click **`+ New persona`**. In **Build → Avatar**, select the face visitors will see (`10 credits / min` for Avatar driving). Once selected, the header shows **Draft**.
+  </Step>
+  <Step title="Enable Intelligence, choose a voice, and try a call">
+    Open **Intelligence** and enable managed conversation (`+30 credits / min`, bringing the total to **`40 credits / min`**). Pick an instruction template or write your own prompt, choose a voice, and enter a recognizable opening line. Start a test call in the preview, listen for the greeting, and ask a question by voice or text.
+  </Step>
+  <Step title="Set the background and publish">
+    Open **Background**, check the framing in the preview, and click **Publish**. **Integrate** opens with the **Persona ID** (`psn_...`) for this configuration and the **Avatar ID** (UUID) for the selected appearance.
+  </Step>
+  <Step title="Open the link as a visitor">
+    In **Integrate**, turn on **Share link** and copy the `/p/...` URL (or scan its QR code). Open it in a separate browser session, start a call, and ask a question. Confirm that you see the Avatar and hear the published greeting and reply, then check the record under **Usage → Sessions**.
+  </Step>
+</Steps>
+
+If the preview works but the visitor link does not, check that the Persona status is **Live** and **Share link** is enabled. If visitors still hear an earlier greeting, publish your pending changes and reopen the link. To place the call window inside your own site, follow [Embed](/persona/web-embed).

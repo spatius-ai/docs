@@ -20,65 +20,96 @@
             "group": "Get started",
             "pages": [
               "getting-started",
+              "persona/overview",
               "integrations/overview",
+              "persona/quickstart",
               "credentials"
             ]
           },
           {
             "group": "Build",
             "pages": [
-              "concepts/avatar",
-              "avatars/public",
-              "custom-avatar"
+              {
+                "group": "Avatar",
+                "pages": [
+                  "concepts/avatar",
+                  "avatars/public",
+                  "custom-avatar"
+                ]
+              },
+              {
+                "group": "Intelligence",
+                "pages": [
+                  "persona/intelligence",
+                  "persona/llm-and-prompt",
+                  "persona/voice",
+                  "persona/knowledge-and-tools",
+                  "persona/conversation-history"
+                ]
+              },
+              "persona/background",
+              "persona/launch-checklist"
             ]
           },
           {
             "group": "Integrate",
             "pages": [
-              "concepts/how-it-works",
               {
-                "group": "LiveKit",
+                "group": "Persona",
                 "pages": [
-                  "livekit-agents/overview",
-                  "livekit-agents/quickstart",
-                  "livekit-agents/server",
-                  "livekit-agents/client"
+                  "persona/share-link",
+                  "persona/web-embed"
                 ]
               },
               {
-                "group": "Agora",
+                "group": "Avatar",
                 "pages": [
-                  "agora-convoai/overview",
-                  "agora-convoai/convo-ai-agent",
-                  "agora-convoai/ten-extension",
-                  "agora-convoai/client",
-                  "agora-convoai/mobile-demos"
-                ]
-              },
-              {
-                "group": "Direct mode",
-                "pages": [
-                  "direct-mode/overview",
-                  "direct-mode/quickstart",
-                  "concepts/audio",
-                  "api-reference/auth"
-                ]
-              },
-              {
-                "group": "Avatar SDK",
-                "pages": [
-                  "client-sdk/overview",
-                  "sdk-reference/web-sdk/toolchain",
-                  "concepts/lifecycle",
-                  "client-sdk/events",
-                  "concepts/avatar-background",
-                  "sdk-reference/web-sdk/rtc-adapter",
-                  "sdk-reference/web-sdk/reference",
-                  "sdk-reference/ios-sdk/api-reference",
-                  "sdk-reference/android-sdk/api-reference",
-                  "sdk-reference/flutter-sdk/api-reference",
-                  "reference/sdk-capabilities",
-                  "resources/client-error"
+                  "concepts/how-it-works",
+                  {
+                    "group": "LiveKit",
+                    "pages": [
+                      "livekit-agents/overview",
+                      "livekit-agents/quickstart",
+                      "livekit-agents/server",
+                      "livekit-agents/client"
+                    ]
+                  },
+                  {
+                    "group": "Agora",
+                    "pages": [
+                      "agora-convoai/overview",
+                      "agora-convoai/convo-ai-agent",
+                      "agora-convoai/ten-extension",
+                      "agora-convoai/client",
+                      "agora-convoai/mobile-demos"
+                    ]
+                  },
+                  {
+                    "group": "Direct mode",
+                    "pages": [
+                      "direct-mode/overview",
+                      "direct-mode/quickstart",
+                      "concepts/audio",
+                      "api-reference/auth"
+                    ]
+                  },
+                  {
+                    "group": "Avatar SDK",
+                    "pages": [
+                      "client-sdk/overview",
+                      "sdk-reference/web-sdk/toolchain",
+                      "concepts/lifecycle",
+                      "client-sdk/events",
+                      "concepts/avatar-background",
+                      "sdk-reference/web-sdk/rtc-adapter",
+                      "sdk-reference/web-sdk/reference",
+                      "sdk-reference/ios-sdk/api-reference",
+                      "sdk-reference/android-sdk/api-reference",
+                      "sdk-reference/flutter-sdk/api-reference",
+                      "reference/sdk-capabilities",
+                      "resources/client-error"
+                    ]
+                  }
                 ]
               },
               "production/checklist"
@@ -576,6 +607,16 @@
     {
       "source": "/api-reference/api-reference.md",
       "destination": "/api-reference/session-tokens/create-session-token.md",
+      "permanent": true
+    },
+    {
+      "source": "/persona/avatar",
+      "destination": "/concepts/avatar#persona-avatar",
+      "permanent": true
+    },
+    {
+      "source": "/persona/avatar.md",
+      "destination": "/concepts/avatar.md#persona-avatar",
       "permanent": true
     },
     {
