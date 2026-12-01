@@ -76,7 +76,7 @@ Always keep `allow="microphone; autoplay"` on the `<iframe>` and serve your host
 - **Do not add a restrictive `sandbox` attribute** that blocks scripts, same-origin requests, or media capture.
 - **Check your host `Permissions-Policy` header.** If your server sends `Permissions-Policy: microphone=()`, browsers deny microphone access inside embedded iframes. Allow the embed origin (or remove the restriction for that route).
 - **Declarative iframe only (Phase 1):** hosted embeds do not expose a `postMessage` JavaScript event bridge, floating widget script, or public Persona JS SDK. Do not install AvatarKit or mint backend Session Tokens for an embedded Persona.
-- **Billing and limits:** embedded calls share the same **40 credits / connected minute** billing, single-session caps (up to 60 min on Builder+), **2-minute idle auto-disconnect** on full billing, and generic visitor error messaging as [Share link](/persona/share-link).
+- **Billing, protection, and limits:** embedded calls share the same **40 credits / connected minute** billing, single-session caps (up to 60 min on Builder+), **2-minute idle auto-disconnect**, automatic **Cloudflare Turnstile** and per-IP rate limiting (**6 requests/min**), required AI interaction notice, and generic visitor error messaging as [Share link](/persona/share-link).
 
 ## Troubleshooting
 

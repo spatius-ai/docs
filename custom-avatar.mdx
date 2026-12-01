@@ -8,17 +8,17 @@ Start with a Public Avatar to check that your app works. When you want your own 
 
 ## Create one in Studio
 
-1. Open [Spatius Studio](https://app.spatius.ai), upload your image for Avatar creation, and follow the image requirements shown there.
-2. Wait for creation to finish, then copy the new **Avatar ID**. Creation runs asynchronously. Use the completed Avatar as your readiness signal.
+1. Open [Spatius Studio](https://app.spatius.ai/personas), go to **Build → Avatar** (or the Avatar library), click **Create Avatar**, upload your photo, and follow the image requirements shown there.
+2. Wait for creation to finish, then open the completed Avatar's `⋯` menu and click **Copy ID** to get its **Avatar ID** (UUID). Creation runs asynchronously in the background and typically takes several minutes or longer depending on queue load—avoid re-submitting duplicate jobs while a job is still `queued` or `processing`.
 3. Replace the Public Avatar ID in the route you already use. Start a new session and verify that you see the new face and hear the same speech.
 
 | Route | Where to set the new Avatar ID |
 | --- | --- |
-| Persona | Bind the new Avatar in Studio. For a published Persona, choose the new Avatar and publish the update. |
-| Direct | Load the new ID in the client. |
+| [Persona](/persona/quickstart) | Bind the new Avatar in Studio. For a published Persona, choose the new Avatar and publish the update. |
+| [Direct](/direct-mode/quickstart) | Load the new ID in the client. |
 | [LiveKit](/livekit-agents/server) | Set the worker's Avatar ID or pass it to the Avatar session. Load the same ID in the Web client. |
-| Agora | Set the provider's `spatius_avatar_id` or the equivalent TEN setting and load the same ID in the client. |
-| Video | Set `avatarId` on a new job. Your account must have video access and permission to use that Avatar. |
+| [Agora](/agora-convoai/overview) | Set the provider's `spatius_avatar_id` or the equivalent TEN setting and load the same ID in the client. |
+| [Video](/video/generate) | Set `avatarId` on a new job. Your account must have permission to use that Avatar. |
 
 To use your photo for a hosted conversation, start the creation in **Build → Avatar**. Select the finished appearance, enable Intelligence and [test and publish your Persona](/persona/quickstart).
 
@@ -69,7 +69,7 @@ The source image is validated asynchronously, after the job is accepted. A job w
 
 Under current beta billing, each Avatar creation job reserves one Avatar Creation when it is accepted. The reservation is captured when preprocessing completes, and released if the job fails before that point. When the balance is insufficient, `POST /avatars` is rejected with `402` and code `insufficient_avatar_units`.
 
-You can view your current available Avatar Creations at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations).
+You can view your current available Avatar Creations in **Usage → Avatar Creations** at [app.spatius.ai/stats?tab=avatar-creations](https://app.spatius.ai/stats?tab=avatar-creations).
 
 ## Next steps
 

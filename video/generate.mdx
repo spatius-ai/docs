@@ -6,15 +6,18 @@ description: "Check whether an MP4 fits your use case, prepare the input, submit
 
 ## Is video generation right for you?
 
-Use the Video API when you need a file, such as a prerecorded welcome message. Your backend supplies the speech audio. Spatius renders it and returns a downloadable MP4. The viewer can play the finished file without AvatarKit. For a conversation that responds as the user speaks, [choose a realtime path](/integrations/overview).
+Use the Video API or the **Studio Video Workbench** when you need a downloadable MP4 file, such as a prerecorded welcome message. Viewers play the finished MP4 directly without AvatarKit. For a conversation that responds as the user speaks, [choose a realtime path](/integrations/overview).
+
+- **Studio Video Workbench** lets you upload audio (**WAV, MP3, M4A, AAC, or Opus**, up to 30 minutes / 500 MiB) or type a script (**up to 30,000 characters** synthesized with built-in TTS at no extra TTS fee), preview for free (with watermark), configure 0–10 s leading/trailing idle buffers, and export ready-to-run API JSON parameters.
+- **REST Video API (`POST /v1/open/videos`)** is built for programmatic batch generation from a public or signed **WAV URL** (up to 30 minutes / 500 MiB). Direct script TTS is currently available in the Studio workbench rather than on the REST endpoint.
 
 ## Before you start
 
-- **Access and concurrency.** Open to all Studio accounts: **Free** plans run 1 concurrent job (downloadable MP4 with watermark), paid subscriptions run **10 concurrent jobs** without watermark, and Enterprise concurrency follows contract terms.
+- **Access and concurrency.** Open to all Studio accounts: **Free** plans run **1 concurrent job** (downloadable MP4 with watermark), paid subscriptions run **10 concurrent jobs** without watermark, and Enterprise concurrency follows contract terms.
 - **Credentials.** Your backend needs an App ID and matching API Key. Use them in the [request headers](/api-reference/overview#request-headers).
 - **Avatar.** Use a Public Avatar, an Avatar actively assigned to your account, or one explicitly allowed for your account. Spatius checks access at submission and again before rendering.
-- **Audio.** Prepare a public or signed audio URL (up to **30 minutes** and **500 MiB**). Keep the URL accessible throughout job preparation.
-- **Cost.** Budget **300 credits per billed minute** (**5 credits per second**, covering leading/trailing 0–10 s idle buffers plus audio, rounded up to whole seconds). Failed jobs refund in full; finished MP4s are kept for 30 days.
+- **Audio (REST API).** Prepare a public or signed **WAV** audio URL (up to **30 minutes** and **500 MiB**). Keep the URL accessible throughout job preparation.
+- **Cost.** Budget **300 credits per billed minute** (**5 credits per second**, covering leading/trailing idle buffers plus audio, rounded up to whole seconds). Failed jobs refund in full; finished MP4s are retained for **30 days**.
 
 ## Generate and retrieve the file
 
@@ -106,7 +109,7 @@ def get_video_job(job_id):
         return json.load(response)
 ```
 
-For other `403` responses, check the account's Video API access. Use the signed download URL separately, without the app's authentication headers.
+For other `403` responses, verify your `X-App-ID` / `X-API-Key` headers, Avatar access, and account status. Use the signed download URL separately, without the app's authentication headers.
 
 ## Access and safe retries
 
@@ -147,7 +150,7 @@ Keep source URLs accessible for the preparation window of up to **30 minutes**; 
 | `fit` | `contain` when both dimensions are omitted and the background image's dimensions are available; otherwise `crop`. | `crop`, `contain` |
 | `backgroundColor` | `#000000` | Six-digit RGB hex color. |
 | `backgroundFit` | `cover` | `cover`, `contain`, `stretch` |
-| `leadInSeconds`, `leadOutSeconds` | 0 | Finite numbers from 0 to 60; additional idle time. |
+| `leadInSeconds`, `leadOutSeconds` | 0 | Finite numbers from `0` to `60` via the REST API (the Studio workbench exposes `0–10` seconds); billed as part of total output duration. |
 
 ### Output sizing
 
@@ -168,11 +171,11 @@ Opening and closing transitions are included even when additional idle time is z
 | `processing` | Preparing media or rendering. Inspect `job.progress.stage`. |
 | `succeeded` | MP4 ready; the detail response includes `videoUrl` and `videoUrlExpiresAt`. |
 | `failed` | Terminal failure; inspect `job.error`. No new render starts automatically. |
-| `expired` | Output has expired, or a submission remained unresolved for seven days. |
+| `expired` | Output has passed `job.expiresAt`, or a submission remained unresolved past the retention window. |
 
 Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the shared pagination rules. List responses contain summaries without download links.
 
-Output is currently retained for **seven days after render submission**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
+Finished MP4 files are retained for **30 days**. Use `job.expiresAt` as the authoritative retention deadline returned by the API. Detail reads return fresh download links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
 
 If a link refresh returns `503`, retry the detail request; the saved job remains successful. After output expiry, the job returns `expired` without a link, while history remains available. Refreshing a link does not extend retention.
 
@@ -191,7 +194,7 @@ Job failures appear under `job.error`, separately from [HTTP request errors](/ap
 
 ## Limits
 
-Video access requires explicit account limits. Creation and read counters are independent of the Avatar API, and all Apps owned by one account share them. Accepted jobs count even if they later fail; repeated requests that return an existing job do not count again.
+All Studio accounts can call the Video API (Free plans run **1 concurrent job** with watermark; paid subscriptions run **10 concurrent jobs** without watermark). Creation and read counters are independent of the Avatar API, and all Apps owned by one account share them. Accepted jobs count even if they later fail; repeated requests that return an existing job do not count again.
 
 | Video limit | Hard ceiling; your configured limit may be lower |
 | --- | --- |
@@ -199,11 +202,11 @@ Video access requires explicit account limits. Creation and read counters are in
 | Reads per minute | 1,200 |
 | Reads per second / burst | 20 / 40 |
 
-The Console API checks video access and request rates. It does not impose an active-video-job quota; the video service manages execution concurrency. Back off after `429` responses. The Video API does not reserve Avatar Creations; video generation consumes **300 credits per finished minute** (see [Pricing and credits](/pricing/overview#video-generation-pricing)).
+The Console API checks credentials, credit balance, and request rates, while the video service enforces per-plan execution concurrency. Back off after `429` responses. The Video API does not reserve Avatar Creations; video generation consumes **300 credits per billed minute** (see [Pricing and credits](/pricing/overview#video-generation-pricing)).
 
-This version supports URL inputs and polling. Public uploads, developer callbacks, cancellation, text-to-speech, and permanent output storage are not available.
+The REST endpoint supports WAV URL inputs and polling. Direct file uploads, developer callbacks, job cancellation, REST-side text-to-speech (available in the Studio Video Workbench), and permanent output storage are not available on the REST endpoint yet.
 
-A ten-minute video uses 2,500 credits.
+A ten-minute video uses **3,000 credits** (`10 × 300`).
 
 ## Next steps
 

@@ -182,7 +182,6 @@
               "directory": "api-reference"
             },
             "expanded": true,
-            "tag": "Experimental",
             "pages": [
               "POST /videos"
             ]
@@ -194,7 +193,6 @@
               "directory": "api-reference"
             },
             "expanded": true,
-            "tag": "Experimental",
             "pages": [
               "GET /video-jobs",
               "GET /video-jobs/{jobId}"

@@ -7,7 +7,7 @@ Keep the current lockfile before you upgrade.
 
 ## Changes that affect existing apps
 
-- **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Use the platform signature for [Web](/sdk-reference/web-sdk/reference), iOS, Android, or Flutter.
+- **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Use the platform signature for [Web](/sdk-reference/web-sdk/reference), [iOS](/sdk-reference/ios-sdk/api-reference), [Android](/sdk-reference/android-sdk/api-reference), or [Flutter](/sdk-reference/flutter-sdk/api-reference).
 
 - **Device support.** Migrate from the deprecated `isDeviceSupported()` boolean to `checkDeviceSupport()` and handle its platform-specific result.
 

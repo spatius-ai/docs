@@ -7,7 +7,16 @@ sidebarTitle: "Voice"
 In **Build → Intelligence**, choose the reply language and voice visitors hear:
 
 - **Official preset voices:** choose from **56 official voices** (27 male, 29 female) with normalized output loudness.
-- **Voice cloning:** open **Your voices** and click **`+ Clone a voice`** to create and use a custom voice for your Persona.
 - **Languages:** speech recognition supports **100+ languages and dialects**, and spoken replies support **29 languages**. Set a default reply language, and optionally enable automatic language following so the Persona switches when a visitor speaks a full sentence in another supported language (short phrases do not trigger accidental switches; auto-follow can be turned off).
+
+## Voice cloning
+
+To use a custom voice for your hosted Persona, open **Choose voice → Your voices** and click **`+ Clone a voice`**:
+
+- **Audio requirements:** upload a readable **WAV, MP3, or M4A** recording, **10–60 seconds** long and **under 10 MiB**.
+- **Recording tips:** record a single speaker with no background music or other voices, in a quiet room close to the microphone, speaking naturally in the language the Persona will use.
+- **Consent required:** you must confirm the recording is your own voice or that you have the speaker's explicit permission to clone it.
+- **Processing and management:** cloning typically finishes in **under a minute**. Ready cloned voices can be reused across your hosted Personas; if you delete a cloned voice, Personas using it will need to select another voice.
+- **Billing and scope:** hosted Persona calls using a cloned voice run under the standard **40 credits / connected minute** Persona rate. Cloned voices apply to hosted Personas in Studio—Avatar SDK routes (LiveKit, Agora, Direct) use your own TTS/audio pipeline, and the Video API takes a WAV URL or Studio Video Workbench TTS.
 
 Start a test call in the preview in your audience's language, verify pronunciation and tone, then publish when ready.

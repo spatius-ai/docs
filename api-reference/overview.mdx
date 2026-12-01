@@ -24,9 +24,9 @@ For **Sessions**, use the [Direct Mode auth flow](/api-reference/auth). Your bac
 
 For the **Avatar API and Video API**, send the App ID and server-only API Key to `https://console.spatius.ai/v1/open`.
 
-<Warning>
-The Avatar API is in Beta and the Video API is Experimental. Request access through [Studio feedback](https://app.spatius.ai/feedback/create). Each API requires its own access permission. If you receive `forbidden` with "API Avatar creation is disabled" or "Open API access is not configured", check your account's access for that operation.
-</Warning>
+<Note>
+The **Video API** is open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark). The **Avatar API** is in Beta—request Avatar API access through [Studio feedback](https://app.spatius.ai/feedback/create). If you receive `forbidden` with `"API Avatar creation is disabled"`, confirm your account's Avatar API Beta access.
+</Note>
 
 ## Request headers
 
@@ -37,7 +37,7 @@ Send these headers from your backend with every Avatar API or Video API request.
 | `X-App-ID` | Your Spatius App ID |
 | `X-API-Key` | The API key bound to that App ID |
 
-Use the key bound to that App ID. The application owner’s account must be active. Avatar API and Video API access are enabled separately for the account. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits. Set an explicit application `User-Agent` header on server requests—default `Python-urllib`, Java, and Perl User-Agents can receive Cloudflare HTTP `403` (`error code: 1010`).
+Use the key bound to that App ID. The application owner’s account must be active. Apps owned by one account share its jobs and limits. Set an explicit application `User-Agent` header on server requests—default `Python-urllib`, Java, and Perl User-Agents can receive Cloudflare HTTP `403` (`error code: 1010`).
 
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.

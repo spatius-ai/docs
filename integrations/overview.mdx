@@ -20,9 +20,15 @@ Start with who will run the conversation. A hosted Persona is the recommended ro
 | --- | --- | --- | --- |
 | Who runs the model and voice? | Spatius manages speech recognition, the model, voice, and turns. | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
 | What do I install? | No client SDK for a hosted share link or iframe. | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
-| Which ID do I use? | Persona ID for the published configuration. | Avatar ID for the reusable appearance. | Avatar ID. |
-| Which clients? | Web browser | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
+| Which ID do I use? | Persona ID (`psn_...`) for the published configuration. | Avatar ID (UUID) for the reusable appearance. | Avatar ID (UUID). |
+| Which clients? | Web browser only (share link or iframe). | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
+| Custom tools, private RAG & dynamic user context | Static reference text/docs (up to 40,000 chars); no custom backend tool calls or per-user dynamic context in Phase 1. | Full control in your own backend agent (custom tools, live database lookups, private RAG, signed-in user context). | Full control in your own app/backend pipeline. |
+| Client UI events & SDK control | Declarative iframe only (no `postMessage` event bridge or public Persona JS SDK in Phase 1). | Full client SDK lifecycle, state callbacks, mute/interrupt controls, and custom UI layout. | Full client SDK lifecycle, state callbacks, and custom audio playback controls. |
 | Credits per connected minute | 40, including Avatar driving. | 10. | 10. |
+
+<Note>
+**When to skip hosted Persona and choose an Avatar integration (LiveKit, Agora, or Direct):** choose an Avatar route if you need custom backend tool calling / live database lookups, dynamic per-user session context, client-side JavaScript event hooks (such as end-of-call callbacks or custom UI triggers), or native iOS, Android, or Flutter rendering.
+</Note>
 
 If you need a file, take the [video route](/video/generate) with an Avatar ID and an accessible WAV URL. Your backend submits and polls a job. The result is a downloadable MP4, so the viewer does not install an Avatar SDK.
 

@@ -5,7 +5,7 @@ description: "Compare plans, credit rates, session limits, transcript retention,
 
 <span id="managed-persona" />
 
-Self-serve plans share one unified credit balance across managed Persona calls, realtime Avatar integrations, and video generation. Automatic overage top-ups are disabled—Studio alerts at **80%** credit usage and pauses consumption at **100%**. Enterprise customers use post-paid USD contracts.
+Self-serve plans share one unified credit balance across managed Persona calls, realtime Avatar integrations, and video generation. Automatic overage top-ups and standalone self-serve credit packs are disabled—Studio alerts at **80%** credit usage and pauses new consumption at **100%**. To resume immediately when credits run out, upgrade to a higher plan in Studio Billing; upgrades take effect immediately and grant the new plan's monthly credit allowance right away (downgrades take effect at the end of the current billing cycle). Enterprise customers use post-paid USD contracts.
 
 ## Service credit rates
 
@@ -23,16 +23,16 @@ All prices are in USD. Commercial usage rights are included starting on **Starte
 
 ### Monthly and annual subscriptions
 
-| Plan | Monthly | Annual | Included credits / month | Concurrent sessions |
-| --- | --- | --- | --- | --- |
-| Free | `$0` | — | 1,000 | 2 |
-| Starter | `$19` | `$189` | 20,000 | 4 |
-| Builder | `$49` | `$469` | 55,000 | 8 |
-| Growth | `$149` | `$1,429` | 180,000 | 22 |
-| Scale | `$299` | `$2,869` | 400,000 | 40 |
-| Enterprise | From `$699/mo` | Per contract | 80,000 Avatar min / month included | 80+ (contract tiers) |
+| Plan | Monthly | Annual | Included credits / month | Approx. minutes (Persona / Avatar) | Concurrent sessions |
+| --- | --- | --- | --- | --- | --- |
+| Free | `$0` | — | 1,000 | 25 min / 100 min | 2 |
+| Starter | `$19` | `$189` | 20,000 | 500 min / 2,000 min | 4 |
+| Builder | `$49` | `$469` | 55,000 | 1,375 min / 5,500 min | 8 |
+| Growth | `$149` | `$1,429` | 180,000 | 4,500 min / 18,000 min | 22 |
+| Scale | `$299` | `$2,869` | 400,000 | 10,000 min / 40,000 min | 40 |
+| Enterprise | From `$699/mo` | Per contract | 80,000 Avatar min / month included | Per contract | 80+ (contract tiers) |
 
-Annual subscriptions are billed once per year and grant the monthly credit allowance each cycle. Equivalent realtime minutes depend on how you split credits across Persona calls (40/min), Avatar sessions (10/min), and video jobs (300/min).
+Annual subscriptions are billed once per year and grant the monthly credit allowance each cycle. Approximate minutes assume spending 100% of the monthly balance on Persona calls (40 credits/min) or Avatar sessions (10 credits/min); mixing Persona, Avatar, and Video API (300 credits/min) draws from the same shared pool.
 
 <span id="session-limits" />
 
@@ -49,7 +49,7 @@ Annual subscriptions are billed once per year and grant the monthly credit allow
 
 - Maximum session length is measured on total connected wall-clock duration (including idle time).
 - **Direct Mode** has no server-side silence timeout—close the controller when playback finishes.
-- **Managed Persona** sessions enforce a 60-minute ceiling on Builder and above, and auto-disconnect after **2 minutes of visitor inactivity** once full billing is active.
+- **Managed Persona** sessions enforce a 60-minute ceiling on Builder and above, and auto-disconnect after **2 minutes of visitor inactivity** (no voice or text input after the Persona finishes speaking).
 - **Support & Enterprise terms:** Free, Starter, and Builder include community support; Growth includes 72-hour ticket response; Scale includes 48-hour ticket response. Enterprise plans include a **99.5% uptime SLA**, dedicated technical contact, 1-hour incident response, standard GDPR DPA, and region choice (`us-west`, `ap-northeast`, `cn-beijing`). Contact sales for volume scaling tiers above 80 concurrent sessions.
 
 ## Custom Avatar Creation Pricing
@@ -97,7 +97,7 @@ Video generation consumes **300 credits per billed minute** (**5 credits per sec
 | 10 minutes | 3,000 |
 | 30 minutes | 9,000 |
 
-- Input audio or synthesized TTS script can be up to **30 minutes**. TTS synthesis for script input does not incur an extra fee.
+- **Studio Video Workbench** accepts uploaded audio (`WAV`, `MP3`, `M4A`, `AAC`, `Opus`) or typed scripts synthesized with built-in TTS (up to **30 minutes**, no extra TTS fee). The **REST Video API** (`POST /v1/open/videos`) currently accepts public or signed **WAV URLs** up to **30 minutes**.
 - Credits are deducted when generation starts and refunded in full if the job fails. Retrying with the same `requestId` is idempotent and does not double-charge.
 - Generating a video does not consume an Avatar Creation. Finished MP4 files are retained for **30 days**.
 
