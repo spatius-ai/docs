@@ -139,6 +139,24 @@ Do not invent synonyms (e.g. "drive data", "animation stream", "mocap stream", "
 
 Pages that include a follow-up CTA use the heading `## Next steps`. Don't introduce variants like "Get Started", "Go next", "Examples", or "Beyond quickstarts". Each `## Next steps` block contains 1–3 title-only, self-closing `<Card>`s pointing to logical follow-ups; do not repeat destination descriptions inside the cards.
 
+## Inline linking & cross-module navigation rules
+
+Internal links help both human readers and AI retrieval agents traverse related modules without turning prose into a wall of underlined text:
+
+- **Target density:** Aim for **0.5–1.0 internal inline links per 100 words** on guide pages (overview/routing pages may go up to ~2.0/100 words).
+- **Zero orphan pages:** Every navigable `.mdx` page (excluding `snippets/`) must include at least one internal cross-module link (inline or in `## Next steps`) to a prerequisite, pricing/limits boundary, troubleshooting page, or reference page.
+- **No link-stuffed paragraphs:** Keep running prose to **at most 3 inline links per paragraph**. When listing 4+ platform references or destinations, use a table, bullet list, or `<CardGroup>` instead of chaining inline links in one sentence.
+- **Link on first high-value mention only:** Link the first occurrence of cross-module prerequisites (`credentials`, `sdk-reference/web-sdk/toolchain`, `pricing/overview`, `resources/troubleshooting`, `concepts/lifecycle`, `concepts/audio`). Do not link the same destination 3 or more times in one page section.
+- **Keep AI entry points in sync:** Whenever you add, move, rename, or materially change a route, update `docs.json`, `llms.txt`, and `skill.md` in the same PR.
+
+## Ownership & release hygiene
+
+- **Information architecture (IA) & onboarding alignment:** Product owns the top-level tabs, navigation groups in `docs.json`, Studio-to-Docs route naming alignment, and periodic AI integration evaluation. Feature owners author and maintain content within their feature's existing group; engineering reviews factual accuracy against live code and published SDKs.
+- **Hard content guardrails:**
+  - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
+  - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
+  - Never publish unreleased next-generation architecture or internal pre-release packages into production docs ahead of launch approval.
+
 ## Source-of-truth for SDK behavior
 
 When documenting SDK behavior, the authoritative source is the published SDK source — not memory, not the existing docs. Verify method names and semantics against the SDK before asserting them in a concept page.

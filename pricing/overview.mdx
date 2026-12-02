@@ -5,7 +5,7 @@ description: "Compare plans, credit rates, session limits, transcript retention,
 
 <span id="managed-persona" />
 
-Self-serve plans share one unified credit balance across managed Persona calls, realtime Avatar integrations, and video generation. Automatic overage top-ups and standalone self-serve credit packs are disabled—Studio alerts at **80%** credit usage and pauses new consumption at **100%**. To resume immediately when credits run out, upgrade to a higher plan in Studio Billing; upgrades take effect immediately and grant the new plan's monthly credit allowance right away (downgrades take effect at the end of the current billing cycle). Enterprise customers use post-paid USD contracts.
+Self-serve plans share one unified credit balance across [managed Persona](/persona/overview) calls, [realtime Avatar integrations](/integrations/overview), and [video generation](/video/generate). Automatic overage top-ups and standalone self-serve credit packs are disabled—Studio alerts at **80%** credit usage and pauses new consumption at **100%**. To resume immediately when credits run out, upgrade to a higher plan in Studio Billing; upgrades take effect immediately and grant the new plan's monthly credit allowance right away (downgrades take effect at the end of the current billing cycle). Enterprise customers use post-paid USD contracts.
 
 ## Service credit rates
 
@@ -47,14 +47,14 @@ Annual subscriptions are billed once per year and grant the monthly credit allow
 | Scale | 60 min | No per-session cap | 365 days | Removable | 30 | 10 concurrent · no watermark |
 | Enterprise | 60 min | Per contract | Per contract | Per contract | Per contract | Per contract · no watermark |
 
-- Maximum session length is measured on total connected wall-clock duration (including idle time).
+- Maximum session length is measured on total connected wall-clock duration (including idle time). See [Concurrency](/resources/concurrency) for how simultaneous sessions are counted, and [Voice cloning](/persona/voice#voice-cloning) for slot rules.
 - **Direct Mode** has no server-side silence timeout—close the controller when playback finishes.
 - **Managed Persona** sessions enforce a 60-minute ceiling on Builder and above, and auto-disconnect after **2 minutes of visitor inactivity** (no voice or text input after the Persona finishes speaking).
 - **Support & Enterprise terms:** Free, Starter, and Builder include community support; Growth includes 72-hour ticket response; Scale includes 48-hour ticket response. Enterprise plans include a **99.5% uptime SLA**, dedicated technical contact, 1-hour incident response, standard GDPR DPA, and region choice (`us-west`, `ap-northeast`, `cn-beijing`). Contact sales for volume scaling tiers above 80 concurrent sessions.
 
 ## Custom Avatar Creation Pricing
 
-Custom Avatar creation currently uses **Avatar Creations**, separate from realtime and video credits. Creating an Avatar and running sessions with it are billed separately.
+Custom Avatar creation (see [Create an avatar](/custom-avatar)) currently uses **Avatar Creations**, separate from realtime and video credits. Creating an Avatar and running sessions with it are billed separately.
 
 ### Included creations
 

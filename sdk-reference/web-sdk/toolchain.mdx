@@ -6,7 +6,7 @@ description: "Configure your web build tool to load AvatarKit WebAssembly assets
 AvatarKit uses WebAssembly for avatar rendering. Your build tool must serve `.wasm` files with the correct MIME type and keep them as external assets instead of inlining them into JavaScript.
 
 <Warning>
-**Required:** Complete this setup before initializing the Web SDK. Missing WASM configuration commonly appears as a `.wasm` 404, an incorrect MIME type error, or a failed SDK initialization.
+**Required:** Complete this setup before initializing the [Web SDK](/sdk-reference/web-sdk/reference) in any [Web Avatar integration](/integrations/overview). Missing WASM configuration commonly appears as a `.wasm` 404, an incorrect MIME type error, or a failed SDK initialization.
 </Warning>
 
 Build the Web example with Vite or Next.js. Serving the source directory directly skips the renderer setup. If Vite sets a custom `root`, check the WASM URL in the running app. For manual placement, serve both WASM files alongside the generated renderer JavaScript at that URL. For example, with `root: "web"` and Vite’s default output directory, inspect `web/dist/assets/` after the build. Both the SIMD and non-SIMD WASM files must be available at the URLs requested by the renderer.
@@ -99,4 +99,4 @@ After configuring your toolchain, run your app and confirm the AvatarKit `.wasm`
 - The response header should include `Content-Type: application/wasm`
 - The file should be loaded as a separate `.wasm` asset, not inlined into JavaScript
 
-If the WASM request fails, use the Vite plugin or Next.js wrapper above before debugging SDK initialization code.
+If the WASM request fails, use the Vite plugin or Next.js wrapper above before debugging SDK initialization code, or check [Troubleshoot by symptom](/resources/troubleshooting).

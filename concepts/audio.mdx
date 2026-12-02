@@ -8,7 +8,7 @@ import { AudioSendTimingDiagram } from '/snippets/spatius-diagrams.jsx'
 
 **Avatar speech audio** is the audio the Avatar should speak, usually TTS output from a voice-agent pipeline. It is not the user's microphone audio.
 
-Motion Server uses this audio to generate synchronized motion data. AvatarKit plays the speech audio locally while rendering the resulting motion.
+Motion Server uses this audio to generate synchronized motion data (see [How it works](/concepts/how-it-works)). AvatarKit plays the speech audio locally while rendering the resulting motion.
 
 ## Send timing
 
@@ -34,7 +34,7 @@ Reset the buffer when a turn is interrupted or a new turn begins.
 
 The canonical input is **mono 16-bit PCM (`s16le`)** at the sample rate configured for the avatar view. Convert source audio first when its channels, encoding, or sample rate do not match.
 
-The audio format belongs to each avatar view, not to SDK initialization, so two views can run different sample rates. It can also be changed on a live view; a change interrupts the current turn and, in Direct Mode, disconnects, so reconnect before sending audio in the new format.
+The audio format belongs to each avatar view, not to SDK initialization, so two views can run different sample rates. It can also be changed on a live view; a change interrupts the current turn and, in [Direct Mode](/direct-mode/quickstart), disconnects, so reconnect before sending audio in the new format (see [Lifecycle and state](/concepts/lifecycle)).
 
 Some SDK entry points also accept Opus. Format support and configuration differ by platform and integration, so use the exact SDK reference rather than mixing PCM and Opus within one session:
 

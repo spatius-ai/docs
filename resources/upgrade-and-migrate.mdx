@@ -7,7 +7,7 @@ Keep the current lockfile before you upgrade.
 
 ## Changes that affect existing apps
 
-- **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Use the platform signature for [Web](/sdk-reference/web-sdk/reference), [iOS](/sdk-reference/ios-sdk/api-reference), [Android](/sdk-reference/android-sdk/api-reference), or [Flutter](/sdk-reference/flutter-sdk/api-reference).
+- **Render resolution.** Replace `setRenderResolutionCap` with `setRenderResolutionConfig`. On Web, replace `renderResolutionCapEnabled` and `renderResolutionMaxHeight` with `renderResolutionEnabled` and `renderResolutionConfig.maxHeight`. Check your client's exact signature in [Platform support](/reference/sdk-capabilities).
 
 - **Device support.** Migrate from the deprecated `isDeviceSupported()` boolean to `checkDeviceSupport()` and handle its platform-specific result.
 
@@ -32,4 +32,4 @@ The regional `POST /v1/console/session-tokens` endpoint accepts `modelVersion` a
 
 ## Use a different conversation route
 
-To let Spatius handle speech and replies, build a Persona, enable Intelligence and publish. To use your existing agent in an RTC room, choose LiveKit or Agora and test a reply before connecting the Avatar.
+To let Spatius handle speech and replies, follow the [Persona quickstart](/persona/quickstart) to build, enable Intelligence, and publish. To use your existing agent in an RTC room, compare LiveKit and Agora in [Choose how to integrate](/integrations/overview) and test a reply before connecting the Avatar.

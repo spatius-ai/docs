@@ -4,14 +4,14 @@ sidebarTitle: "Client errors"
 description: "How to classify and recover from AvatarKit loading, connection, audio, playback, and runtime errors."
 ---
 
-Handle a client error according to **where it occurred in the lifecycle**. Exact error names and associated values differ by platform; use the SDK Reference as the source of truth.
+Handle a client error according to **where it occurred in the [lifecycle](/concepts/lifecycle)**. Exact error names and associated values differ by platform; use the SDK Reference as the source of truth, or start from [Troubleshoot by symptom](/resources/troubleshooting) for end-to-end symptoms.
 
 | Lifecycle area | Representative signal | First action |
 | --- | --- | --- |
 | Avatar loading | Unknown ID, metadata failure, asset download failure | Verify the `avatar-id`, then retry transient downloads. |
-| Direct Mode authentication | Invalid or expired Session Token | Request a fresh token from your backend before reconnecting. |
+| Direct Mode authentication | Invalid or expired [Session Token](/api-reference/auth) | Request a fresh token from your backend before reconnecting. |
 | Direct Mode connection | Handshake, WebSocket, timeout, or unexpected close | Check region and network reachability, then reconnect with backoff. |
-| Audio input | Input does not match the configured codec or sample rate | Convert the source and keep one configured format for the session. |
+| Audio input | Input does not match the configured [audio format](/concepts/audio) | Convert the source and keep one configured format for the session. |
 | Rendering | The device cannot render, the renderer fails to start, or nothing visible is drawn after the first frame | Treat an unsupported device as final. For a blank view, check that the Avatar transform keeps the Avatar inside the view. |
 | Playback | Audio context or render player is not ready | Restore the required client lifecycle before retrying playback. |
 | Server response | Motion Server reports an application, billing, or runtime failure | Log the complete error and fix non-transient configuration failures before retrying. |
