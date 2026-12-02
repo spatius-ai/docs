@@ -31,5 +31,10 @@ commit updates the same preview URL.
 | Deploy command | `pnpm exec cf deploy .preview-dist` |
 | Preview command | `pnpm exec cf previews deploy .preview-dist` |
 
-The testing Worker and its public branch previews use the default
-`workers.dev` domain. Mintlify serves the production docs at `docs.spatius.ai`.
+The [testing Worker](https://spatius-docs-preview.472617147.workers.dev) and its
+public branch previews use the default `workers.dev` domain. Mintlify serves
+the [production docs](https://docs.spatius.ai).
+
+To test the build locally, use Node.js 22.23 or a newer supported LTS release,
+run `pnpm install --frozen-lockfile`, then run `pnpm build:preview`. The exported
+site is in `.preview-dist/`.
