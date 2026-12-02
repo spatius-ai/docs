@@ -27,6 +27,11 @@ The starter locks Web AvatarKit **1.3.9**, the Web RTC Adapter **1.1.5**, `livek
 
 If you prefer a minimal Node + Python setup without Cloudflare Workers, follow the runnable Inference worker in [Server](/livekit-agents/server#minimal-worker-with-livekit-inference) and the single-function Web client in [Client](/livekit-agents/client).
 
+<Warning>
+- **Start your own Python voice worker.** LiveKit Cloud does not host a default `spatius-agent` worker. Whether you use this starter or build a custom Node and Vite app, you must run a Python voice worker alongside your Web client (`npm run dev` in this starter, or `uv run python agent.py start` for a standalone worker); otherwise the Avatar loads in an empty room and stays silent.
+- **Check your `npm` version before scaffolding.** `create-spatius-app@0.1.7` enforces `npm 11+` with `--package-manager npm`, while many Node 22 environments ship with `npm 10`. If `npm -v` is below `11` and neither `pnpm` nor `bun` is installed, run `npm install -g npm@11` or follow the minimal Python Inference worker ([Server](/livekit-agents/server#minimal-worker-with-livekit-inference)) and [Client](/livekit-agents/client) route instead. Never copy the raw template directory—its scripts invoke `pnpm` directly.
+</Warning>
+
 ### Get your credentials
 
 <SpatiusCredentials />

@@ -20,7 +20,7 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) for the worker. 
 
 ## Sign the room token and dispatch the agent
 
-On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. A worker configured with `agent_name` receives jobs **only through explicit dispatch**. The worker can be registered while the user's room stays empty.
+On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. LiveKit Cloud does not host a default `spatius-agent` worker—you must run and connect your own Python worker process (`uv run python agent.py start` or `lk agent dev`) alongside your token server. A worker configured with `agent_name` receives jobs **only through explicit dispatch**; the worker can be registered while the user's room stays empty, or a token can dispatch a name with no worker running.
 
 <Warning>
 Bind your local token service to `127.0.0.1` and require user authentication before exposing it to remote clients.
