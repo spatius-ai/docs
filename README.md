@@ -15,3 +15,21 @@ mint dev
 ```
 
 View your local preview at `http://localhost:3000`.
+
+## Cloudflare PR previews
+
+Cloudflare Workers Builds runs `pnpm build:preview` on the checked-out branch.
+It uses `mint export` to generate the site, including the API reference pages.
+Open the Cloudflare link on the pull request to review changes. Pushing another
+commit updates the same preview URL.
+
+| Workers Builds setting | Value |
+| --- | --- |
+| Worker | `spatius-docs-preview` |
+| Production branch for the testing Worker | `main` |
+| Build command | `pnpm build:preview` |
+| Deploy command | `pnpm exec cf deploy .preview-dist` |
+| Preview command | `pnpm exec cf previews deploy .preview-dist` |
+
+The testing Worker and its public branch previews use the default
+`workers.dev` domain. Mintlify serves the production docs at `docs.spatius.ai`.

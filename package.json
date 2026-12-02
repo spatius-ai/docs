@@ -1,7 +1,10 @@
 {
   "name": "spatius-docs",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.3",
   "scripts": {
+    "build:preview": "bash scripts/build-preview.sh",
     "test": "node --test tests/*.test.mjs",
     "check": "pnpm run check:spell && pnpm run check:grammar && pnpm run check:links",
     "check:spell": "cspell --config ./cspell.config.yaml --no-progress --show-suggestions \"**/*.{md,mdx}\"",
@@ -10,6 +13,7 @@
   },
   "devDependencies": {
     "@vvago/vale": "3.12.0",
+    "cf": "1.0.0-rc.7",
     "cspell": "^10.0.0",
     "mint": "^4.2.531"
   }
