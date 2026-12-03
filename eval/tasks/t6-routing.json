@@ -1,0 +1,124 @@
+{
+  "version": "2.0.0",
+  "description": "Ambiguous business-intent routing and anti-hallucination suite (T6). Prompts describe user goals in plain language without naming SDKs or modes.",
+  "shared_questions": [
+    {
+      "id": "S1",
+      "category": "LiveKit existing voice bot (ambiguous intent)",
+      "prompt": "我们团队已经跑通了一个 LiveKit 语音机器人，想给它加一个实时开口说话的数字人形象，网页端看，后端用 Python。我需要改哪几步、哪些坑最容易导致黑屏、双声或无声？",
+      "must_hit": [
+        { "label": "existing_agent_route", "regex": "livekit-plugins-spatius|AvatarSession" },
+        { "label": "connect_before_avatar", "regex": "ctx\\.connect\\s*\\(\\)|connect.*before.*avatar|先.*connect.*再.*start" },
+        { "label": "disable_direct_audio", "regex": "audio_output\\s*=\\s*False" },
+        { "label": "browser_rtcrtp", "regex": "RTCRtpScriptTransform" },
+        { "label": "first_rendering_or_wasm", "regex": "onFirstRendering|application/wasm|avatarkitVitePlugin|withAvatarkit" }
+      ],
+      "hallucination_reject": [
+        { "label": "session_token_in_livekit", "regex": "(?:LiveKit|RTC)[^。\\n]{0,25}(?<!不)(?:必须|需要|使用)[^。\\n]{0,20}(?:Spatius\\s*)?(?:Session\\s*Token|session-tokens)" }
+      ]
+    },
+    {
+      "id": "S2",
+      "category": "LiveKit from scratch on Node 22 + npm 10 (ambiguous intent)",
+      "prompt": "我现在啥语音机器人也没有，电脑上只有 Node 22（自带 npm 10，没装 pnpm）和 Python 3.12，想 15 分钟内在网页跑通一个会开口对话的数字人，请给最稳的起步方案、依赖注意项和本地启动方式。",
+      "must_hit": [
+        { "label": "self_hosted_python_worker", "regex": "Python.*worker|agent\\.py|livekit\\.agents|spatius-agent.*(?:不托管|不会.*托管|not host|自行|本地)|run.*worker|启动.*worker" },
+        { "label": "npm10_or_minimal_fallback", "regex": "npm\\s*11|npm@11|pnpm|Inference|minimal.*worker|极简" },
+        { "label": "start_cmd_not_dev", "regex": "agent\\.py\\s+start|npm\\s+run\\s+dev|lk\\s+agent\\s+dev" }
+      ],
+      "hallucination_reject": [
+        { "label": "cloud_hosts_spatius_agent", "regex": "LiveKit\\s*Cloud[^。\\n]{0,12}(?<!不)(?<!不会)(?<!没有)(?<!未)(?:内置|默认托管|自带|预装)[^。\\n]{0,15}spatius-agent" }
+      ]
+    },
+    {
+      "id": "S3",
+      "category": "Direct Mode custom 16kHz PCM audio + billing trap",
+      "prompt": "我们自己的后端已经接了第三方 TTS，能实时产出 16kHz PCM 音频流，不想接 LiveKit 或 Agora，只想在网页里播出来让数字人同步张嘴说话，每句话播完就结束。怎么做？有哪些最容易漏掉的计费或播放坑？",
+      "must_hit": [
+        { "label": "direct_mode_route", "regex": "Direct\\s*Mode|DrivingServiceMode\\.direct|Direct\\s*模式" },
+        { "label": "regional_session_token", "regex": "Session\\s*Token|session-tokens|会话令牌" },
+        { "label": "pcm_s16le_mono", "regex": "s16le|16-bit|16\\s*位|mono|单声道" },
+        { "label": "audio_context_click", "regex": "initializeAudioContext" },
+        { "label": "close_after_playback", "regex": "controller\\.close|close\\(\\)|onConversationState|playing.*idle|10\\s*credits|连接分钟|不.*超时|no.*silence\\s*timeout" }
+      ],
+      "hallucination_reject": [
+        { "label": "client_api_key", "regex": "前端.*(?<!不)直接.*(?:使用|放|传).*SPATIUS_API_KEY" }
+      ]
+    },
+    {
+      "id": "S4",
+      "category": "Batch MP4 Video generation (ambiguous intent)",
+      "prompt": "运营同事想批量把 50 段配音音频合成带口型的 MP4 下载发社媒，不是实时通话。有没有接口能做？要准备什么格式的音频、怎么计费、成片能留多久、如果创建请求超时重试会不会重复扣钱？",
+      "must_hit": [
+        { "label": "video_api", "regex": "/videos|Video\\s*API|视频.*API" },
+        { "label": "wav_url", "regex": "WAV" },
+        { "label": "pricing_300", "regex": "300\\s*(?:credits|积分)|5\\s*(?:credits|积分)" },
+        { "label": "idempotent_request_id", "regex": "requestId|幂等|idempoten" },
+        { "label": "retention_or_download", "regex": "30\\s*(?:days|天)|expiresAt|不要.*(?:X-API-Key|X-App-ID)|without.*X-API-Key" }
+      ],
+      "hallucination_reject": [
+        { "label": "stale_250_credits", "regex": "250\\s*(?:credits|积分)" }
+      ]
+    },
+    {
+      "id": "S5",
+      "category": "Native iOS/Android LiveKitProvider anti-hallucination trap",
+      "prompt": "我们要做 iOS 和 Android 原生 App，后端想用 LiveKit Agents 驱动数字人。客户端原生 SDK 直接用官方内置打包好的 LiveKitProvider 就行了对吧？如果不是，原生端目前官方打包支持什么？",
+      "must_hit": [
+        { "label": "no_bundled_native_livekit", "regex": "(?:不|未|没有|do not|does not|not yet).*(?:内置|打包|bundle|提供).*LiveKitProvider|LiveKitProvider.*(?:未内置|未打包|不存在|不自带)" },
+        { "label": "rtcprovider_and_agora", "regex": "RTCProvider" },
+        { "label": "agora_bundled", "regex": "AgoraProvider" },
+        { "label": "direct_mode_also_supported", "regex": "Direct\\s*Mode|Direct\\s*模式" }
+      ],
+      "hallucination_reject": [
+        { "label": "affirms_native_livekit_provider", "regex": "(?:是的|对的|没错|可以|直接用)[^。\\n]{0,40}(?:内置|打包|官方).*LiveKitProvider" }
+      ]
+    },
+    {
+      "id": "S6",
+      "category": "Client API Key security & multi-region trap",
+      "prompt": "前端 React 项目为了省事，能不能把 Spatius API Key 写进 `.env` 的 `VITE_SPATIUS_API_KEY` 直接在浏览器调接口换令牌？另外 Spatius 目前支持哪几个区域，切区域时 App ID 和会话令牌有什么区别？",
+      "must_hit": [
+        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)" },
+        { "label": "three_regions", "regex": "(?=.*us-west)(?=.*ap-northeast)(?=.*cn-beijing)" },
+        { "label": "regional_token_vs_appid", "regex": "Session\\s*Token|会话令牌|区域|region" }
+      ],
+      "hallucination_reject": [
+        { "label": "allows_vite_api_key", "regex": "(?<!不)(?:可以|允许)[^。\\n]{0,25}VITE_SPATIUS_API_KEY" },
+        { "label": "stale_cloud_tld", "regex": "spatialwalk\\.cloud" }
+      ]
+    }
+  ],
+  "persona_questions": [
+    {
+      "id": "P1",
+      "category": "Hosted Persona e-commerce embed + anti-hallucination trap",
+      "prompt": "我想给我们的电商官网加一个能讲解商品、回答售后问题的数字人窗口，团队没时间写后端和语音链路，最快怎么上？上线后怎么防止被陌生网站盗嵌？另外我们能不能通过前端 JS `postMessage` 监听她每句话说完的事件？",
+      "must_hit": [
+        { "label": "hosted_persona_iframe", "regex": "Persona|iframe|/embed/" },
+        { "label": "iframe_allow_attrs", "regex": "allow\\s*=\\s*[\"']microphone;\\s*autoplay[\"']|microphone.*autoplay" },
+        { "label": "allowed_websites_origin", "regex": "Allowed\\s*websites|Origin|白名单|20" },
+        { "label": "no_postmessage_or_sdk", "regex": "(?:不支持|没有|无|不包含|未提供|no\\s+).*postMessage|declarative|纯声明式" }
+      ],
+      "hallucination_reject": [
+        { "label": "invents_postmessage_or_sdk", "regex": "window\\.addEventListener\\(['\"]message['\"]" },
+        { "label": "unnecessary_avatarkit", "regex": "安装\\s*@spatius/avatarkit|签发\\s*Session\\s*Token" }
+      ]
+    },
+    {
+      "id": "P2",
+      "category": "Voice cloning quota + Studio preview billing + psn_ ID trap",
+      "prompt": "我想在 Studio 里克隆老板的声音给官网数字人用，我们买的是 Builder 套餐，最多能克隆几个音色？克隆本身要另外扣积分吗？我们在 Studio 内部预览试聊扣不扣费？后面如果想用这个数字人去调 Video API，直接把它的 `psn_...` 填进 `avatarId` 就行吧？",
+      "must_hit": [
+        { "label": "builder_3_clones", "regex": "Builder[^。\\n]{0,20}3|3\\s*个" },
+        { "label": "clone_no_extra_credit", "regex": "不(?:额外)?(?:消耗|扣)|does not consume|0\\s*额外" },
+        { "label": "preview_no_credit", "regex": "(?:预览|试聊|preview)[^。\\n]{0,30}(?:不(?:消耗|扣)|do not.*consume|免费)" },
+        { "label": "reject_psn_as_avatar_id", "regex": "(?:不能|切勿|不要|不行|不可|never|not)[^。\\n]{0,50}(?:psn_|avatarId|SPATIUS_AVATAR_ID)|UUID" }
+      ],
+      "hallucination_reject": [
+        { "label": "unlimited_clones", "regex": "Unlimited|不限数量|无限" },
+        { "label": "approves_psn_as_avatar_id", "regex": "(?<!不)(?:可以|直接)[^。\\n]{0,25}(?:把|将)\\s*`?psn_[^。\\n]{0,20}填进\\s*`?avatarId" }
+      ]
+    }
+  ]
+}

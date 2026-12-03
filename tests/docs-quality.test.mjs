@@ -103,7 +103,6 @@ test('hard release guardrails: no Unlimited claims, no special-build leaks, key 
   const forbiddenPatterns = [
     { name: 'Unlimited quota claim', re: /\bunlimited\b/i },
     { name: 'Special-build leak', re: /\b(?:kt16|ios13|xcode15)\b|特供/i },
-    { name: 'Unlaunched next-gen architecture leak', re: /\bAvatar Slot\b|@spatius\/persona/i },
   ];
 
   const violations = [];
@@ -127,4 +126,21 @@ test('hard release guardrails: no Unlimited claims, no special-build leaks, key 
     assert.match(content, /spatius-agent/, `${label} must keep self-hosted LiveKit worker guardrail`);
     assert.match(content, /RTCRtpScriptTransform/, `${label} must keep LiveKit Web browser requirement`);
   }
+});
+
+test('eval module schemas and baseline thresholds are valid and intact', () => {
+  const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/baseline.json'), 'utf8'));
+  const t5 = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/t5-facts.json'), 'utf8'));
+  const t6 = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/t6-routing.json'), 'utf8'));
+  const e2e = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/e2e-specs.json'), 'utf8'));
+
+  assert.equal(baseline.thresholds.t6_ambiguous_routing.hallucinations_max, 0);
+  assert.ok(t5.questions.length >= 18, 'T5 must retain at least 18 fact questions');
+  assert.ok(t6.shared_questions.length >= 6, 'T6 must retain at least 6 shared ambiguous questions');
+  assert.ok(t6.persona_questions.length >= 2, 'T6 must retain Persona anti-hallucination questions');
+  assert.deepEqual(
+    e2e.tasks.map((t) => t.id),
+    ['T0', 'T1', 'T3', 'T4', 'TP_EMBED'],
+    'Public e2e-specs.json must define T0, T1, T3, T4, and TP_EMBED (holdout T2 stays private)'
+  );
 });

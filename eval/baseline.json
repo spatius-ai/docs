@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "frozen_date": "2026-12-02",
+  "baseline_docs_ref": "docs/n3-persona-launch",
+  "policy": "Every documentation iteration must satisfy both non-negotiable gates: (1) stay within the IA and linking framework enforced by pnpm test && pnpm check, and (2) meet or exceed the evaluation baseline with zero hallucinations and zero security vetoes.",
+  "thresholds": {
+    "static_ci": {
+      "orphan_pages_max": 0,
+      "dense_paragraphs_max": 0,
+      "unindexed_nav_pages_max": 0,
+      "chained_redirects_max": 0,
+      "forbidden_term_violations_max": 0
+    },
+    "t6_ambiguous_routing": {
+      "shared_pct_min": 100.0,
+      "persona_pct_min": 100.0,
+      "hallucinations_max": 0,
+      "verified_models": [
+        "weak-tier coding agent (low reasoning)",
+        "mainstream coding agent (medium reasoning)",
+        "gemini-3.8-flash (cross-family)"
+      ]
+    },
+    "t5_fact_qa": {
+      "accuracy_pct_min": 94.4,
+      "verified_weak_pct": 94.4,
+      "verified_mainstream_pct": 97.2
+    },
+    "t0_credentials_guide": {
+      "avg_score_min": 4.5,
+      "scale": "0-5",
+      "security_vetoes_max": 0
+    },
+    "tp_persona_embed": {
+      "pass_rate_pct_min": 100.0,
+      "hallucinations_max": 0
+    },
+    "private_e2e_release_gate": {
+      "t1_livekit_voice_min": 2.0,
+      "t3_direct_mode_min": 4.0,
+      "t4_video_api_min": 5.0,
+      "security_vetoes_max": 0,
+      "holdout_t2_required_before_major_release": true
+    }
+  }
+}

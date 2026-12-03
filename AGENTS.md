@@ -16,6 +16,13 @@ mint update     # bump CLI when dev fails or shows "update available"
 
 Run Mintlify commands from the directory containing `docs.json`.
 
+## Non-negotiable iteration gates (multi-contributor rules)
+
+Multiple product and engineering teams contribute to this repository. Every pull request must satisfy two hard gates before merge:
+
+1. **Stay within the IA framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`) and existing task-oriented groups in `docs.json`. Feature owners author and maintain pages within their feature's group without reorganizing top-level navigation. Run `pnpm test && pnpm check && pnpm run eval:dry-run` before opening or updating a PR.
+2. **Pass evaluation with zero regression:** run the repository evaluation suite (`eval/README.md`) and confirm metrics meet or exceed `eval/baseline.json` with zero hallucinations and zero security vetoes. Major feature launches and architectural updates must also pass the private isolated end-to-end suite (`T0`, `T1`, `T3`, `T4`) and holdout task `T2` before release.
+
 ## Checks
 
 Install dependencies before running the repository checks:
@@ -29,6 +36,7 @@ Run all checks before opening or updating a PR:
 ```bash
 pnpm test
 pnpm check
+pnpm run eval:dry-run
 ```
 
 ## Navigation: `docs.json` is the single source of truth
