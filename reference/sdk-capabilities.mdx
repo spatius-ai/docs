@@ -1,12 +1,31 @@
 ---
-title: "SDK Capability Matrix"
-sidebarTitle: "SDK Capabilities"
+title: "Platform and capability support"
 description: "Documented Spatius client SDK capabilities across Web, iOS, Android, and Flutter."
+sidebarTitle: "Platform support"
 ---
 
 This matrix shows capabilities that are documented in the public reference pages. It is a lookup aid, not a replacement for the platform reference pages.
 
 If a cell says **Not documented**, the current docs do not expose a public reference for that capability on that SDK. It does not prove the runtime cannot support it.
+
+<span id="reference-sections" />
+<span id="shared-lookup" />
+<span id="session-token-lookup" />
+
+Use the SDK Reference to look up AvatarKit classes, methods, and callbacks. Compare platforms in the SDK Capability Matrix or look up a failure in [Client Error Handling](/resources/client-error).
+
+For backend HTTP requests, open the [API Reference](/api-reference/overview). Use the [Session Token request and response](/api-reference/session-tokens/create-session-token) and check regions and endpoints.
+
+## Client SDK lookup
+
+| Platform or package | Reference page | Main use |
+| --- | --- | --- |
+| Web `@spatius/avatarkit` | [AvatarKit Web SDK Reference](/sdk-reference/web-sdk/reference) | Web AvatarKit initialization, loading, rendering, Direct Mode, state, enums, and errors. |
+| Web toolchain | [Toolchain Setup](/sdk-reference/web-sdk/toolchain) | Configure bundlers to serve AvatarKit WebAssembly assets correctly. |
+| Web RTC Adapter `@spatius/avatarkit-rtc` | [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) | Render avatar output from LiveKit or Agora RTC providers on Web. |
+| iOS AvatarKit | [iOS SDK Reference](/sdk-reference/ios-sdk/api-reference) | Native iOS AvatarKit methods, enums, callbacks, and rendering controls. |
+| Android AvatarKit | [Android SDK Reference](/sdk-reference/android-sdk/api-reference) | Native Android AvatarKit methods, enums, callbacks, and rendering controls. |
+| Flutter `spatius_avatarkit` | [Flutter SDK Reference](/sdk-reference/flutter-sdk/api-reference) | Flutter setup, Direct Mode, state callbacks, and demos. |
 
 ## Client SDK capabilities
 
@@ -25,14 +44,14 @@ If a cell says **Not documented**, the current docs do not expose a public refer
 | Automatic render quality | `setAutoRenderQuality()` and `onRenderQualityChanged` | `setAutoRenderQuality(enabled:options:)` and `onRenderQualityChanged` | `setAutoRenderQuality(enabled, options)` and `onRenderQualityChanged` | `setAutoRenderQuality()` and `onRenderQualityChanged` |
 | Render resolution bounds | `setRenderResolutionConfig()` | `setRenderResolutionConfig(enabled:config:)` | `setRenderResolutionConfig(enabled, config)` | `setRenderResolutionConfig()` |
 | Graphics API selection | `Configuration.renderBackend` (WebGPU or WebGL2) | Not applicable (Metal only) | Not applicable (Vulkan only) | Not applicable (native renderer) |
-| Device capability check | `isDeviceSupported()` / `deviceScore()` | `isDeviceSupported()` / `deviceScore()` | `isDeviceSupported()` / `deviceScore()` | Not documented |
+| Device capability check | `checkDeviceSupport()` / `deviceScore()` | `checkDeviceSupport()` / `deviceScore()` | `checkDeviceSupport()` / `deviceScore()` | [`AvatarSDK.checkDeviceSupport()`](/sdk-reference/flutter-sdk/api-reference#device-support) returns `Future<DeviceSupport>` |
 | Frame starvation behavior | `FrameStarvationMode` | `FrameStarvationMode` | `FrameStarvationMode` | Not documented |
 | Strict sync mode | `FrameStarvationMode.strictSync` | `FrameStarvationMode` enum | `STRICT_SYNC` enum value | Not documented |
 | Avatar bitmap export | `AvatarView.exportBitmap()` | Not documented | Not documented | Not documented |
 | Avatar transform / bounds | `avatarTransform`, `getBoundingRect()` | `AvatarView.avatarTransform`, `getBoundingRect()` | `AvatarView.avatarTransform`, `getBoundingRect()` | Not documented |
 | `ConnectionState` callback | Direct Mode only | Documented | Documented | Documented |
 | `ConversationState` callback | Documented | Documented | Documented | Documented |
-| Interrupt playback | `interrupt()` | `interrupt()` | `interrupt()` | Not documented |
+| Interrupt playback | `interrupt()` | `interrupt()` | `interrupt()` | [`controller.interrupt()`](https://github.com/spatius-ai/spatius-integration-demo/blob/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/flutter/lib/avatar_view_model.dart) |
 | Pause / resume rendering | `AvatarView.pauseRendering()` / `resumeRendering()` | `AvatarView.pauseRendering()` / `resumeRendering()` | `AvatarView.pauseRendering()` / `resumeRendering()` | Not documented |
 | Cache management | `AvatarManager` cache methods | `AvatarManager` cache methods | `AvatarManager` cache methods | Not documented |
 
@@ -61,4 +80,14 @@ All documented SDKs and integrations use the same region names:
 | `ap-northeast` | Supported |
 | `cn-beijing` | Supported |
 
-See [Regions](/api-reference/regions) for endpoint composition and advanced override notes.
+For endpoint URLs and advanced override notes, use the Regions card below.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Available regions" icon="globe" href="/api-reference/overview#available-regions" />
+  <Card title="Choose how to integrate" icon="plug" href="/integrations/overview" />
+  <Card title="Changelog" icon="clock-rotate-left" href="/resources/versions" />
+</CardGroup>
+
+

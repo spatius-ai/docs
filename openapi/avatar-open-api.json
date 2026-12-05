@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius API",
     "version": "1.0.0",
-    "description": "The Spatius API lets you create and manage avatars programmatically. Submit a source image, poll the asynchronous creation job, and use the resulting avatar ID anywhere an avatar ID is accepted in your SDK integration.\n\nAll endpoints require the `X-App-ID` and `X-API-Key` headers. See [Authentication](/api-reference/authentication) and [Errors and Limits](/api-reference/errors)."
+    "description": "Submit a source image and poll the asynchronous creation job. When it finishes, use the returned Avatar ID anywhere your SDK integration accepts one.\n\nEvery endpoint requires `X-App-ID` and `X-API-Key`. Check the [authentication headers](/api-reference/overview#request-headers).\n\nIf a request fails, look up its [error code and limits](/api-reference/errors)."
   },
   "servers": [
     {
@@ -31,9 +31,11 @@
     "/avatars": {
       "post": {
         "operationId": "createAvatar",
-        "summary": "Create an Avatar",
+        "summary": "Create Avatar",
         "description": "Accepts a source image URL and queues an asynchronous Avatar creation job. Spatius downloads and validates the image, preprocesses it, and generates the Avatar through the Studio pipeline. Poll `GET /avatar-jobs/{jobId}` until the job reaches `succeeded` or `failed`.\n\nThe request is admitted only when your account is within its creation rate limits, rolling 24-hour quota, and concurrency limit, and holds enough Avatar Creations. A creation is reserved when the job is accepted and captured when preprocessing completes; it is released if the job fails before capture.\n\nSource image requirements:\n\n- Public HTTP(S) URL, reachable within 3 seconds\n- JPEG or PNG, at most 5 MiB\n- Shorter side at least 340 pixels\n- PNG images must be fully opaque\n- Exactly one clearly visible face",
-        "tags": ["Avatars"],
+        "tags": [
+          "Avatars"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -89,13 +91,21 @@
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
           }
+        },
+        "x-mint": {
+          "href": "/api-reference/avatars/create-avatar",
+          "metadata": {
+            "sidebarTitle": "Create Avatar"
+          }
         }
       },
       "get": {
         "operationId": "listAvatars",
         "summary": "List Avatars",
         "description": "Returns the Studio avatars owned by the authenticated account, including avatars created through the Spatius API and through Spatius Studio. Results are paginated.",
-        "tags": ["Avatars"],
+        "tags": [
+          "Avatars"
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/PageSize"
@@ -146,15 +156,23 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
+        },
+        "x-mint": {
+          "href": "/api-reference/avatars/list-avatars",
+          "metadata": {
+            "sidebarTitle": "List Avatars"
+          }
         }
       }
     },
     "/avatars/{avatarId}": {
       "get": {
         "operationId": "getAvatar",
-        "summary": "Get an Avatar",
+        "summary": "Get Avatar",
         "description": "Returns a single Studio Avatar owned by the authenticated account.",
-        "tags": ["Avatars"],
+        "tags": [
+          "Avatars"
+        ],
         "parameters": [
           {
             "name": "avatarId",
@@ -206,15 +224,23 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
+        },
+        "x-mint": {
+          "href": "/api-reference/avatars/get-avatar",
+          "metadata": {
+            "sidebarTitle": "Get Avatar"
+          }
         }
       }
     },
     "/avatar-jobs": {
       "get": {
         "operationId": "listAvatarJobs",
-        "summary": "List Avatar jobs",
+        "summary": "List Avatar Jobs",
         "description": "Returns the Avatar creation jobs submitted by the authenticated account, newest first. Use the `statuses` query parameter to filter by job status.",
-        "tags": ["Avatar Jobs"],
+        "tags": [
+          "Avatar Jobs"
+        ],
         "parameters": [
           {
             "name": "statuses",
@@ -280,15 +306,23 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
+        },
+        "x-mint": {
+          "href": "/api-reference/avatar-jobs/list-avatar-jobs",
+          "metadata": {
+            "sidebarTitle": "List Avatar Jobs"
+          }
         }
       }
     },
     "/avatar-jobs/{jobId}": {
       "get": {
         "operationId": "getAvatarJob",
-        "summary": "Get an Avatar job",
+        "summary": "Get Avatar Job",
         "description": "Returns a single Avatar creation job. Poll this endpoint after `POST /avatars` until `status` is `succeeded` (use `avatarId`) or `failed` (inspect `error`). A polling interval of 5-10 seconds is recommended.",
-        "tags": ["Avatar Jobs"],
+        "tags": [
+          "Avatar Jobs"
+        ],
         "parameters": [
           {
             "name": "jobId",
@@ -364,6 +398,12 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
+        },
+        "x-mint": {
+          "href": "/api-reference/avatar-jobs/get-avatar-job",
+          "metadata": {
+            "sidebarTitle": "Get Avatar Job"
+          }
         }
       }
     }
@@ -411,11 +451,18 @@
       "JobStatus": {
         "type": "string",
         "description": "Lifecycle status of an Avatar creation job.",
-        "enum": ["queued", "processing", "succeeded", "failed"]
+        "enum": [
+          "queued",
+          "processing",
+          "succeeded",
+          "failed"
+        ]
       },
       "CreateAvatarRequest": {
         "type": "object",
-        "required": ["imageUrl"],
+        "required": [
+          "imageUrl"
+        ],
         "properties": {
           "name": {
             "type": "string",

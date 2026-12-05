@@ -14,140 +14,125 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Start Here",
-            "icon": "rocket",
+            "group": "Get started",
             "pages": [
               "getting-started",
-              "concepts/how-it-works"
-            ]
-          },
-          {
-            "group": "Quickstarts",
-            "icon": "bolt",
-            "pages": [
-              "quickstarts/web-sdk",
-              "quickstarts/ios-sdk",
-              "quickstarts/android-sdk"
-            ]
-          },
-          {
-            "group": "Integrations",
-            "icon": "plug",
-            "pages": [
+              "persona/overview",
               "integrations/overview",
+              "persona/quickstart",
+              "credentials"
+            ]
+          },
+          {
+            "group": "Build",
+            "pages": [
               {
-                "group": "LiveKit Agents",
-                "tag": "Recommended",
+                "group": "Avatar",
                 "pages": [
-                  "livekit-agents/overview",
-                  "livekit-agents/server",
-                  "livekit-agents/client"
+                  "concepts/avatar",
+                  "avatars/public",
+                  "custom-avatar"
                 ]
               },
               {
-                "group": "Agora ConvoAI",
-                "tag": "Recommended",
+                "group": "Intelligence",
                 "pages": [
-                  "agora-convoai/overview",
+                  "persona/intelligence",
+                  "persona/llm-and-prompt",
+                  "persona/voice",
+                  "persona/knowledge-and-tools",
+                  "persona/conversation-history"
+                ]
+              },
+              "persona/background",
+              "persona/launch-checklist"
+            ]
+          },
+          {
+            "group": "Integrate",
+            "pages": [
+              {
+                "group": "Persona",
+                "pages": [
+                  "persona/share-link",
+                  "persona/web-embed"
+                ]
+              },
+              {
+                "group": "Avatar",
+                "pages": [
+                  "concepts/how-it-works",
                   {
-                    "group": "Agent setup",
+                    "group": "LiveKit",
                     "pages": [
-                      "agora-convoai/convo-ai-agent",
-                      "agora-convoai/ten-extension"
+                      "livekit-agents/overview",
+                      "livekit-agents/quickstart",
+                      "livekit-agents/server",
+                      "livekit-agents/client"
                     ]
                   },
-                  "agora-convoai/client"
+                  {
+                    "group": "Agora",
+                    "pages": [
+                      "agora-convoai/overview",
+                      "agora-convoai/convo-ai-agent",
+                      "agora-convoai/ten-extension",
+                      "agora-convoai/client",
+                      "agora-convoai/mobile-demos"
+                    ]
+                  },
+                  {
+                    "group": "Direct mode",
+                    "pages": [
+                      "direct-mode/overview",
+                      "direct-mode/quickstart",
+                      "concepts/audio",
+                      "api-reference/auth"
+                    ]
+                  },
+                  {
+                    "group": "Avatar SDK",
+                    "pages": [
+                      "client-sdk/overview",
+                      "sdk-reference/web-sdk/toolchain",
+                      "concepts/lifecycle",
+                      "client-sdk/events",
+                      "concepts/avatar-background",
+                      "sdk-reference/web-sdk/rtc-adapter",
+                      "sdk-reference/web-sdk/reference",
+                      "sdk-reference/ios-sdk/api-reference",
+                      "sdk-reference/android-sdk/api-reference",
+                      "sdk-reference/flutter-sdk/api-reference",
+                      "reference/sdk-capabilities",
+                      "resources/client-error"
+                    ]
+                  }
                 ]
               },
-              {
-                "group": "Direct Mode",
-                "pages": [
-                  "direct-mode/client"
-                ]
-              }
+              "production/checklist"
             ]
           },
           {
-            "group": "Concepts",
-            "icon": "lightbulb",
+            "group": "Generate videos",
             "pages": [
-              "concepts/avatar",
-              "concepts/avatar-background",
-              "concepts/audio",
-              "concepts/lifecycle",
-              "concepts/state-events"
+              "video/generate"
             ]
           },
           {
-            "group": "Pricing",
-            "icon": "credit-card",
+            "group": "Resources",
             "pages": [
-              "pricing/custom-avatar-creation",
-              "pricing/realtime-avatar",
-              "pricing/video-generation"
-            ]
-          },
-          {
-            "group": "Examples & Support",
-            "icon": "book",
-            "pages": [
-              "resources/demo-projects",
-              "resources/faq"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "SDK Reference",
-        "groups": [
-          {
-            "group": "Reference Overview",
-            "icon": "book-open",
-            "pages": [
-              "reference/overview",
-              "reference/sdk-capabilities"
-            ]
-          },
-          {
-            "group": "Client SDKs",
-            "icon": "mobile",
-            "pages": [
-              {
-                "group": "Web SDK",
-                "pages": [
-                  "sdk-reference/web-sdk/reference",
-                  "sdk-reference/web-sdk/toolchain",
-                  "sdk-reference/web-sdk/rtc-adapter"
-                ]
-              },
-              "sdk-reference/ios-sdk/api-reference",
-              "sdk-reference/android-sdk/api-reference",
-              "sdk-reference/flutter-sdk/api-reference"
-            ]
-          },
-          {
-            "group": "Session Token API",
-            "icon": "key",
-            "pages": [
-              "api-reference/api-reference",
-              "api-reference/auth"
-            ]
-          },
-          {
-            "group": "Regions & Endpoints",
-            "icon": "globe",
-            "pages": [
-              "api-reference/regions"
-            ]
-          },
-          {
-            "group": "Error Handling",
-            "icon": "triangle-exclamation",
-            "pages": [
-              "resources/client-error"
+              "resources/build-with-ai",
+              "resources/templates",
+              "resources/examples",
+              "pricing/overview",
+              "resources/troubleshooting",
+              "resources/faq",
+              "concepts/glossary",
+              "resources/concurrency",
+              "resources/upgrade-and-migrate"
             ]
           }
         ]
@@ -156,36 +141,79 @@
         "tab": "API Reference",
         "groups": [
           {
-            "group": "Start Here",
-            "icon": "rocket",
+            "group": "Introduction",
+            "expanded": true,
             "pages": [
               "api-reference/overview",
-              "api-reference/authentication",
               "api-reference/errors"
             ]
           },
           {
-            "group": "Avatar API",
-            "icon": "image",
-            "tag": "Beta",
+            "group": "Avatars",
             "openapi": {
               "source": "/openapi/avatar-open-api.json",
               "directory": "api-reference"
-            }
+            },
+            "expanded": true,
+            "tag": "Beta",
+            "pages": [
+              "POST /avatars",
+              "GET /avatars",
+              "GET /avatars/{avatarId}"
+            ]
           },
           {
-            "group": "Video API",
-            "icon": "video",
-            "tag": "Experimental",
+            "group": "Avatar jobs",
+            "openapi": {
+              "source": "/openapi/avatar-open-api.json",
+              "directory": "api-reference"
+            },
+            "expanded": true,
+            "tag": "Beta",
             "pages": [
-              "api-reference/video-generation",
-              {
-                "group": "Endpoints",
-                "openapi": {
-                  "source": "/openapi/video-open-api.json",
-                  "directory": "api-reference"
-                }
-              }
+              "GET /avatar-jobs",
+              "GET /avatar-jobs/{jobId}"
+            ]
+          },
+          {
+            "group": "Videos",
+            "openapi": {
+              "source": "/openapi/video-open-api.json",
+              "directory": "api-reference"
+            },
+            "expanded": true,
+            "pages": [
+              "POST /videos"
+            ]
+          },
+          {
+            "group": "Video jobs",
+            "openapi": {
+              "source": "/openapi/video-open-api.json",
+              "directory": "api-reference"
+            },
+            "expanded": true,
+            "pages": [
+              "GET /video-jobs",
+              "GET /video-jobs/{jobId}"
+            ]
+          },
+          {
+            "group": "Session tokens",
+            "expanded": true,
+            "pages": [
+              "api-reference/session-tokens/create-session-token"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "groups": [
+          {
+            "group": "Releases",
+            "pages": [
+              "resources/versions"
             ]
           }
         ]
@@ -218,7 +246,7 @@
     },
     {
       "source": "/backend-mode/server-sdk.md",
-      "destination": "/integrations/overview",
+      "destination": "/integrations/overview.md",
       "permanent": true
     },
     {
@@ -228,7 +256,7 @@
     },
     {
       "source": "/backend-mode/client-sdk.md",
-      "destination": "/integrations/overview",
+      "destination": "/integrations/overview.md",
       "permanent": true
     },
     {
@@ -238,7 +266,7 @@
     },
     {
       "source": "/backend-mode/overview.md",
-      "destination": "/integrations/overview",
+      "destination": "/integrations/overview.md",
       "permanent": true
     },
     {
@@ -248,7 +276,7 @@
     },
     {
       "source": "/backend-mode/own-transport.md",
-      "destination": "/integrations/overview",
+      "destination": "/integrations/overview.md",
       "permanent": true
     },
     {
@@ -258,37 +286,37 @@
     },
     {
       "source": "/backend-mode/with-livekit.md",
-      "destination": "/integrations/overview",
+      "destination": "/integrations/overview.md",
       "permanent": true
     },
     {
       "source": "/sdk-reference/python-sdk/python-sdk",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities#client-sdk-lookup",
       "permanent": true
     },
     {
       "source": "/sdk-reference/python-sdk/python-sdk.md",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities.md#client-sdk-lookup",
       "permanent": true
     },
     {
       "source": "/sdk-reference/go-sdk/go-sdk",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities#client-sdk-lookup",
       "permanent": true
     },
     {
       "source": "/sdk-reference/go-sdk/go-sdk.md",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities.md#client-sdk-lookup",
       "permanent": true
     },
     {
       "source": "/sdk-reference/javascript-sdk/javascript-sdk",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities#client-sdk-lookup",
       "permanent": true
     },
     {
       "source": "/sdk-reference/javascript-sdk/javascript-sdk.md",
-      "destination": "/reference/overview",
+      "destination": "/reference/sdk-capabilities.md#client-sdk-lookup",
       "permanent": true
     },
     {
@@ -298,64 +326,56 @@
     },
     {
       "source": "/resources/server-error.md",
-      "destination": "/resources/client-error",
+      "destination": "/resources/client-error.md",
       "permanent": true
     },
     {
-      "source": "/direct-mode/overview",
-      "destination": "/direct-mode/client"
-    },
-    {
-      "source": "/direct-mode/overview.md",
-      "destination": "/direct-mode/client"
-    },
-    {
       "source": "/direct-mode/web",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart#choose-your-client"
     },
     {
       "source": "/direct-mode/web.md",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart.md#choose-your-client"
     },
     {
       "source": "/direct-mode/ios",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart#choose-your-client"
     },
     {
       "source": "/direct-mode/ios.md",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart.md#choose-your-client"
     },
     {
       "source": "/direct-mode/android",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart#choose-your-client"
     },
     {
       "source": "/direct-mode/android.md",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart.md#choose-your-client"
     },
     {
       "source": "/direct-mode/flutter",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart#choose-your-client"
     },
     {
       "source": "/direct-mode/flutter.md",
-      "destination": "/direct-mode/client"
+      "destination": "/direct-mode/quickstart.md#choose-your-client"
     },
     {
       "source": "/quickstarts/overview",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/livekit-agents/quickstart"
     },
     {
       "source": "/quickstarts/overview.md",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/livekit-agents/quickstart.md"
     },
     {
       "source": "/quickstarts/livekit-agents",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/livekit-agents/quickstart"
     },
     {
       "source": "/quickstarts/livekit-agents.md",
-      "destination": "/quickstarts/web-sdk"
+      "destination": "/livekit-agents/quickstart.md"
     },
     {
       "source": "/quickstarts/flutter-sdk",
@@ -363,7 +383,7 @@
     },
     {
       "source": "/quickstarts/flutter-sdk.md",
-      "destination": "/sdk-reference/flutter-sdk/api-reference"
+      "destination": "/sdk-reference/flutter-sdk/api-reference.md"
     },
     {
       "source": "/getting-started/docs-map",
@@ -371,7 +391,7 @@
     },
     {
       "source": "/getting-started/docs-map.md",
-      "destination": "/getting-started"
+      "destination": "/getting-started.md"
     },
     {
       "source": "/getting-started/introduction",
@@ -379,15 +399,15 @@
     },
     {
       "source": "/getting-started/introduction.md",
-      "destination": "/getting-started"
+      "destination": "/getting-started.md"
     },
     {
       "source": "/getting-started/credentials",
-      "destination": "/integrations/overview"
+      "destination": "/credentials"
     },
     {
       "source": "/getting-started/credentials.md",
-      "destination": "/integrations/overview"
+      "destination": "/credentials.md"
     },
     {
       "source": "/getting-started/how-to-integrate",
@@ -395,7 +415,257 @@
     },
     {
       "source": "/getting-started/how-to-integrate.md",
-      "destination": "/integrations/overview"
+      "destination": "/integrations/overview.md"
+    },
+    {
+      "source": "/quickstarts/web-sdk",
+      "destination": "/resources/examples#scenario-demos",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/web-sdk.md",
+      "destination": "/resources/examples.md#scenario-demos",
+      "permanent": true
+    },
+    {
+      "source": "/video/overview",
+      "destination": "/video/generate",
+      "permanent": true
+    },
+    {
+      "source": "/video/overview.md",
+      "destination": "/video/generate.md",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/video-generation",
+      "destination": "/video/generate#create-poll-and-download",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/video-generation.md",
+      "destination": "/video/generate.md#create-poll-and-download",
+      "permanent": true
+    },
+    {
+      "source": "/resources/demo-projects",
+      "destination": "/resources/examples#integration-demos",
+      "permanent": true
+    },
+    {
+      "source": "/resources/demo-projects.md",
+      "destination": "/resources/examples.md#integration-demos",
+      "permanent": true
+    },
+    {
+      "source": "/resources/scenario-demos",
+      "destination": "/resources/examples",
+      "permanent": true
+    },
+    {
+      "source": "/resources/scenario-demos.md",
+      "destination": "/resources/examples.md",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/realtime-avatar",
+      "destination": "/pricing/overview#realtime-avatar-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/realtime-avatar.md",
+      "destination": "/pricing/overview.md#realtime-avatar-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/custom-avatar-creation",
+      "destination": "/pricing/overview#custom-avatar-creation-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/custom-avatar-creation.md",
+      "destination": "/pricing/overview.md#custom-avatar-creation-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/video-generation",
+      "destination": "/pricing/overview#video-generation-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/video-generation.md",
+      "destination": "/pricing/overview.md#video-generation-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/resources/errors-and-support",
+      "destination": "/resources/troubleshooting#find-the-error-source",
+      "permanent": true
+    },
+    {
+      "source": "/resources/errors-and-support.md",
+      "destination": "/resources/troubleshooting.md#find-the-error-source",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/first-conversation",
+      "destination": "/livekit-agents/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/first-conversation.md",
+      "destination": "/livekit-agents/quickstart.md",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/ios-sdk",
+      "destination": "/agora-convoai/mobile-demos#ios-demo",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/ios-sdk.md",
+      "destination": "/agora-convoai/mobile-demos.md#ios-demo",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/android-sdk",
+      "destination": "/agora-convoai/mobile-demos#android-demo",
+      "permanent": true
+    },
+    {
+      "source": "/quickstarts/android-sdk.md",
+      "destination": "/agora-convoai/mobile-demos.md#android-demo",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/state-events",
+      "destination": "/concepts/lifecycle#state-and-events",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/state-events.md",
+      "destination": "/concepts/lifecycle.md#state-and-events",
+      "permanent": true
+    },
+    {
+      "source": "/reference/overview",
+      "destination": "/reference/sdk-capabilities#client-sdk-lookup",
+      "permanent": true
+    },
+    {
+      "source": "/reference/overview.md",
+      "destination": "/reference/sdk-capabilities.md#client-sdk-lookup",
+      "permanent": true
+    },
+    {
+      "source": "/direct-mode/session-token",
+      "destination": "/direct-mode/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/direct-mode/session-token.md",
+      "destination": "/direct-mode/quickstart.md",
+      "permanent": true
+    },
+    {
+      "source": "/direct-mode/client",
+      "destination": "/direct-mode/quickstart#choose-your-client",
+      "permanent": true
+    },
+    {
+      "source": "/direct-mode/client.md",
+      "destination": "/direct-mode/quickstart.md#choose-your-client",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/authentication",
+      "destination": "/api-reference/overview#request-headers",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/authentication.md",
+      "destination": "/api-reference/overview.md#request-headers",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/regions",
+      "destination": "/api-reference/overview#available-regions",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/regions.md",
+      "destination": "/api-reference/overview.md#available-regions",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/api-reference",
+      "destination": "/api-reference/session-tokens/create-session-token",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/api-reference.md",
+      "destination": "/api-reference/session-tokens/create-session-token.md",
+      "permanent": true
+    },
+    {
+      "source": "/persona/avatar",
+      "destination": "/concepts/avatar#persona-avatar",
+      "permanent": true
+    },
+    {
+      "source": "/persona/avatar.md",
+      "destination": "/concepts/avatar.md#persona-avatar",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatars/create-an-avatar",
+      "destination": "/api-reference/avatars/create-avatar",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatars/create-an-avatar.md",
+      "destination": "/api-reference/avatars/create-avatar.md",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatars/get-an-avatar",
+      "destination": "/api-reference/avatars/get-avatar",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatars/get-an-avatar.md",
+      "destination": "/api-reference/avatars/get-avatar.md",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatar-jobs/get-an-avatar-job",
+      "destination": "/api-reference/avatar-jobs/get-avatar-job",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/avatar-jobs/get-an-avatar-job.md",
+      "destination": "/api-reference/avatar-jobs/get-avatar-job.md",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/videos/create-a-video",
+      "destination": "/api-reference/videos/create-video",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/videos/create-a-video.md",
+      "destination": "/api-reference/videos/create-video.md",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/video-jobs/get-a-video-job",
+      "destination": "/api-reference/video-jobs/get-video-job",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/video-jobs/get-a-video-job.md",
+      "destination": "/api-reference/video-jobs/get-video-job.md",
+      "permanent": true
     }
   ],
   "customCSS": "/custom.css",

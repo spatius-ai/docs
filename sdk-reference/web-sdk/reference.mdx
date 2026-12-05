@@ -1,7 +1,7 @@
 ---
 title: "AvatarKit Web SDK Reference"
-sidebarTitle: "Reference"
 description: "Complete API reference for @spatius/avatarkit (Web)."
+sidebarTitle: "Web SDK reference"
 ---
 
 ## Quick Reference
@@ -17,7 +17,7 @@ description: "Complete API reference for @spatius/avatarkit (Web)."
 **App ID** is required on every integration and identifies your Spatius application (it scopes which avatars you can load). **Session Token** is only required for **Direct Mode** (`DrivingServiceMode.direct`), where it authenticates the Motion Server WebSocket; LiveKit Agents and Agora Convo AI do not need it.
 </Note>
 
-For the minimum end-to-end integration walkthrough, open the Web tab in [Direct Mode Client](/direct-mode/client).
+For the minimum end-to-end integration walkthrough, open the Web tab in [Direct Mode Client](/direct-mode/quickstart#choose-your-client).
 
 ---
 
@@ -65,7 +65,7 @@ await AvatarSDK.initialize('your-app-id', {
 })
 ```
 
-The audio format is not part of `initialize()`; set it per view through the [`AvatarView` constructor](#constructor).
+The audio format is not part of `initialize()`; set it per view through the `AvatarView` constructor.
 
 #### setSessionToken(token)
 
@@ -77,7 +77,7 @@ AvatarSDK.setSessionToken('your-session-token')
 
 - Required for `DrivingServiceMode.direct` before calling `AvatarController.start()`.
 - **Not required** for `DrivingServiceMode.rtc` (the recommended RTC integrations). That path receives audio and motion data externally and does not open a Motion Server WebSocket from the client; `AvatarManager.load()` fetches avatar metadata over an App-ID-scoped public endpoint.
-- The token must be obtained from your backend (see [Session token API](/api-reference/api-reference)).
+- The token must be obtained from your backend (see [Session token API](/api-reference/session-tokens/create-session-token)).
 - Maximum 24-hour validity.
 - Token must be paired with the App ID used in `initialize()`.
 
@@ -258,7 +258,7 @@ const avatar = await AvatarManager.shared.load('avatar-id', (progress) => {
 
 #### cancelLoad(id)
 
-Cancel a pending or running avatar load task.
+Cancel a queued or running avatar load task.
 
 ```typescript
 const cancelled = AvatarManager.shared.cancelLoad('avatar-id')
@@ -321,7 +321,7 @@ interface AvatarViewOptions {
 }
 ```
 
-The audio format belongs to the view, so two views on one page can use different sample rates. See [AudioFormat](#audioformat) for the fields, and [`setAudioFormat()`](#common-methods) to change it on a live view.
+The audio format belongs to the view, so two views on one page can use different sample rates. See AudioFormat for the fields, and `setAudioFormat()` to change it on a live view.
 
 <Warning>
 **Container requirement:** the container element must have non-zero `width` and `height`. The canvas fills the container and auto-resizes via `ResizeObserver`.
@@ -376,7 +376,7 @@ For square or portrait display windows, keep this inner stage at 16:9, center it
 
 #### dispose()
 
-Release all view resources. Call when the view is no longer needed (see [Lifecycle management](#lifecycle-management) for details).
+Release all view resources. Call when the view is no longer needed (see Lifecycle management for details).
 
 ```typescript
 avatarView.dispose()
@@ -597,10 +597,10 @@ interface Configuration {
 }
 ```
 
-`region` selects the Spatius deployment region. Supported values are `'us-west'`, `'ap-northeast'`, and `'cn-beijing'`. When unset, the SDK selects the closest serving region at initialization; passing a value forces that region. If automatic selection cannot be reached, the SDK falls back to a default region and continues initializing. See [Regions](/api-reference/regions) for endpoint details and override options.
+`region` selects the Spatius deployment region. Supported values are `'us-west'`, `'ap-northeast'`, and `'cn-beijing'`. When unset, the SDK selects the closest serving region at initialization; passing a value forces that region. If automatic selection cannot be reached, the SDK falls back to a default region and continues initializing. See [Regions](/api-reference/overview#available-regions) for endpoint details and override options.
 
 <Note>
-`initialize` fails fast when `appId` is missing, rather than returning silently. Get an App ID from [app.spatius.ai](https://app.spatius.ai/).
+`initialize` fails fast when `appId` is missing, rather than returning silently. Find your App ID in [Spatius credentials](/credentials#spatius-studio).
 </Note>
 
 ### DrivingServiceMode
@@ -612,7 +612,7 @@ enum DrivingServiceMode {
 }
 ```
 
-Use `rtc` only when driving the avatar through `@spatius/avatarkit-rtc`. It unlocks no API and does not connect to a room by itself. See the [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) and the relevant [LiveKit Agents Client](/livekit-agents/client) or [Agora Convo AI Client](/agora-convoai/client).
+Use `rtc` only when driving the avatar through `@spatius/avatarkit-rtc`. It unlocks no API and does not connect to a room by itself. See the RTC Adapter and the relevant LiveKit Agents Client or [Agora Convo AI Client](/agora-convoai/client).
 
 ### RenderQuality
 
@@ -751,7 +751,7 @@ Multiply by 100 when rendering as a percentage in your UI.
 
 ### AudioFormat
 
-The SDK takes audio as **mono PCM16** by default, and can also take Opus. The format is set per view through `AvatarViewOptions.audioFormat` and can be changed later with [`setAudioFormat()`](#common-methods).
+The SDK takes audio as **mono PCM16** by default, and can also take Opus. The format is set per view through `AvatarViewOptions.audioFormat` and can be changed later with `setAudioFormat()`.
 
 ```typescript
 interface AudioFormat {
@@ -951,7 +951,7 @@ If the WebSocket connection fails within 15 seconds, the SDK automatically enter
 | iOS Safari | 14+ | WebGL |
 | Android Chrome | 90+ | WebGL |
 
-The SDK prefers WebGPU when it passes verification and uses WebGL2 when WebGPU fails and WebGL2 passes. API availability alone does not guarantee rendering on every browser/driver combination. Set `Configuration.renderBackend` to prefer one; see [RenderBackend](#renderbackend).
+The SDK prefers WebGPU when it passes verification and uses WebGL2 when WebGPU fails and WebGL2 passes. API availability alone does not guarantee rendering on every browser/driver combination. Set `Configuration.renderBackend` to prefer one; see RenderBackend.
 
 ---
 

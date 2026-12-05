@@ -1,0 +1,95 @@
+---
+title: "Changelog"
+description: "Find release history, current Avatar SDK versions, and the versions pinned by each example."
+---
+
+## Release history
+
+Stable npm releases of the Web SDK, its RTC Adapter, and the Web starter from October 1 through November 28, 2026. Dates are npm publication dates in UTC.
+
+| Published (UTC) | Package | Version |
+| --- | --- | --- |
+| 2026-11-23 | `@spatius/avatarkit` | 1.3.13 |
+| 2026-11-17 | `@spatius/avatarkit` | 1.3.12 |
+| 2026-11-30 | `create-spatius-app` | 0.1.7 |
+| 2026-11-06 | `create-spatius-app` | 0.1.6 |
+| 2026-11-03 | `@spatius/avatarkit` | 1.3.11 |
+| 2026-10-20 | `create-spatius-app` | 0.1.5 |
+| 2026-10-20 | `@spatius/avatarkit-rtc` | 1.1.7 |
+| 2026-10-20 | `@spatius/avatarkit-rtc` | 1.1.6 |
+| 2026-10-02 | `@spatius/avatarkit` | 1.3.10 |
+
+<CardGroup cols={2}>
+  <Card title="@spatius/avatarkit" icon="cube" href="https://registry.npmjs.org/@spatius/avatarkit">Check npm publication dates.</Card>
+  <Card title="create-spatius-app" icon="wand-magic-sparkles" href="https://registry.npmjs.org/create-spatius-app">Check npm publication dates.</Card>
+  <Card title="@spatius/avatarkit-rtc" icon="plug" href="https://registry.npmjs.org/@spatius/avatarkit-rtc">Check npm publication dates.</Card>
+</CardGroup>
+
+## Current releases
+
+These are the standard published releases as of **November 28, 2026**. Select the lockfile for your example below when reproducing an integration.
+
+**Web**
+
+| SDK or integration package | Version | Release source |
+| --- | --- | --- |
+| Web `@spatius/avatarkit` | 1.3.13 | [npm release](https://registry.npmjs.org/@spatius/avatarkit/1.3.13) |
+| Web `@spatius/avatarkit-rtc` | 1.1.7 | [npm release](https://registry.npmjs.org/@spatius/avatarkit-rtc/1.1.7) |
+
+**iOS**
+
+| SDK or integration package | Version | Release source |
+| --- | --- | --- |
+| iOS AvatarKit | 1.3.10 | [iOS release](https://github.com/spatius-ai/avatarkit-ios-release/releases/tag/v1.3.10) |
+| iOS AvatarKitRTC | 1.2.1 | [Published specification](https://github.com/spatius-ai/avatarkit-specs/tree/main/Specs/AvatarKitRTC/1.2.1) |
+
+**Android**
+
+| SDK or integration package | Version | Release source |
+| --- | --- | --- |
+| Android `ai.spatius:avatarkit` | 1.3.9 | [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit/1.3.9) |
+| Android `ai.spatius:avatarkit-rtc` | 1.2.1 | [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc/1.2.1) |
+
+**Flutter**
+
+| SDK or integration package | Version | Release source |
+| --- | --- | --- |
+| Flutter `spatius_avatarkit` | 1.3.12 | [Flutter release](https://pub.dev/packages/spatius_avatarkit/versions/1.3.12) |
+
+**LiveKit**
+
+| SDK or integration package | Version | Release source |
+| --- | --- | --- |
+| Python `livekit-plugins-spatius` | 1.9.0 | [PyPI release](https://pypi.org/project/livekit-plugins-spatius/1.9.0/) |
+
+## Reproduce an example
+
+**No cross-version compatibility matrix is published.** The tables below record only the exact dependency combinations pinned in each example source. Do not assume arbitrary version combinations across client SDKs, RTC adapters, and Python workers are mutually compatible.
+
+**Web**
+
+| Example | Web dependencies | Worker dependencies and runtime |
+| --- | --- | --- |
+| First Web conversation | Starter 0.1.7 locks AvatarKit 1.3.9, RTC Adapter 1.1.5, LiveKit client 2.22.2, and LiveKit server SDK 2.19.1. | Python 3.11–3.14. The uv lock resolves both LiveKit Agents and its Spatius plugin to 1.8.1. The starter launches the worker and API with the Web app. [Starter and locks](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.7/templates/cloudflare-livekit) |
+| Web scenario demo | AvatarKit 1.3.8, RTC Adapter 1.1.5, LiveKit client 2.21.0, and Agora Web SDK 4.24.7 in the [Web lockfile](https://github.com/spatius-ai/spatius-scenario-demo/blob/81dcff4af275f84f326f7494df601ba55723bd7a/web/pnpm-lock.yaml). | The backend starts its own LiveKit worker (`backend/requirements.txt` sets lower bounds rather than pinning an exact worker combination). |
+
+**LiveKit**
+
+| Example | Web dependencies | Worker dependencies and runtime |
+| --- | --- | --- |
+| [Separate Gemini integration demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/platform-integrations/livekit-agents-demo/livekit-agent-quickstart) | Its frontend declares ranges for AvatarKit (`^1.3.8`), RTC Adapter (`^1.1.5`), and LiveKit client (`^2.22.0`). | The Python manifest pins `livekit-agents`, `livekit-plugins-google` and `livekit-plugins-spatius` to **1.5.17** together. This demo uses a Google key and separate token server, worker, and frontend processes. |
+
+For an upgrade, keep the previous lockfile and repeat the room, worker, first-frame, and spoken-reply checks on your target device.
+
+<span id="changes-that-affect-existing-apps" />
+<span id="names-in-older-projects" />
+<span id="session-token-model-selection" />
+
+For changes to existing apps, see [Upgrade and migrate](/resources/upgrade-and-migrate).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="SDK capability matrix" icon="table" href="/reference/sdk-capabilities" />
+  <Card title="Troubleshoot by symptom" icon="wrench" href="/resources/troubleshooting" />
+</CardGroup>

@@ -1,69 +1,114 @@
 ---
-title: "Spatius API"
+description: "Find the HTTP endpoints for Direct Mode Session Tokens, Avatar creation, and video generation."
+title: "Overview"
 sidebarTitle: "Overview"
-description: "Access and manage resources in Spatius Studio programmatically."
 ---
 
-The Spatius API lets your backend create and manage avatars, and generate downloadable videos from an existing Avatar and audio.
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 
-| API group | Input | Result |
+Choose the API for the result your backend needs.
+
+| API group | Backend request | Result |
 | --- | --- | --- |
-| Avatar API | Source image URL | A custom Avatar for SDK integrations. |
-| [Video API](/api-reference/video-generation) | Avatar ID and audio URL | An asynchronous job and a downloadable MP4. |
+| Sessions | Send the API Key and `expireAt` to the regional Console API. | A short-lived `sessionToken` for a Direct Mode client. |
+| Avatar API | Submit a source image URL. | A creation job that returns the Custom Avatar's ID when it succeeds. |
+| Video API | Submit an Avatar ID and an audio URL. | A render job that produces a downloadable MP4. |
 
-```
-https://console.spatius.ai/v1/open
-```
+## Before you start
+
+### Get your credentials
+
+<SpatiusCredentials />
+
+For **Sessions**, use the [Direct Mode auth flow](/api-reference/auth). Your backend issues a token in the region where the client will connect to Motion Server.
+
+For the **Avatar API and Video API**, send the App ID and server-only API Key to `https://console.spatius.ai/v1/open`.
+
+<Note>
+The **Video API** is open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark). The **Avatar API** is in Beta—request Avatar API access through [Studio feedback](https://app.spatius.ai/feedback/create). If you receive `forbidden` with `"API Avatar creation is disabled"`, confirm your account's Avatar API Beta access.
+</Note>
+
+## Request headers
+
+Send these headers from your backend with every Avatar API or Video API request. Direct Mode uses the [Session Token API](/api-reference/session-tokens/create-session-token).
+
+| Header | Value |
+| --- | --- |
+| `X-App-ID` | Your Spatius App ID |
+| `X-API-Key` | The API key bound to that App ID |
+
+Use the key bound to that App ID. The application owner’s account must be active. Apps owned by one account share its jobs and limits.
 
 <Warning>
-The Spatius API is currently in **private beta** and is not available to all users. To request access, submit a feedback ticket at [app.spatius.ai/feedback/create](https://app.spatius.ai/feedback/create). If you receive `forbidden` with "API Avatar creation is disabled" or "Open API access is not configured", your account has not been enrolled yet. Video access is enabled separately; Avatar API access alone does not enable video generation.
+Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.
 </Warning>
 
-## How avatar creation works
+## Example
 
-Avatar creation is asynchronous. A single `POST /avatars` call accepts the job; a background worker then downloads, validates, and preprocesses the image, and generates the Avatar through the same pipeline used by Spatius Studio.
+```bash
+curl --request POST 'https://console.spatius.ai/v1/open/avatars' \
+  --header 'X-App-ID: <your-app-id>' \
+  --header 'X-API-Key: <your-api-key>' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{
+    "name": "Support Agent",
+    "imageUrl": "https://example.com/portraits/agent.png"
+  }'
+```
 
-<Steps>
-  <Step title="Submit a creation job">
-    Call `POST /avatars` with a public image URL. The API validates your quota, concurrency, and Avatar Creations balance, reserves a creation, and returns a `jobId` with status `queued`.
-  </Step>
-  <Step title="Poll the job">
-    Call `GET /avatar-jobs/{jobId}` every 5–10 seconds. The job moves from `queued` to `processing`, then to a terminal state.
-  </Step>
-  <Step title="Use the Avatar ID">
-    When the job reaches `succeeded`, read `avatarId` from the job and use it in your SDK integration. If the job reaches `failed`, inspect `error.code` and `error.retryable`.
-  </Step>
-</Steps>
+## Authentication failures
 
-### Job statuses
+| Situation | HTTP status | Error code | Message |
+| --- | --- | --- | --- |
+| Either header missing, the pair does not match, or the owner account is inactive | `401` | `unauthorized` | — |
+| API access is not configured for the account | `403` | `forbidden` | `Open API access is not configured` |
+| Video access is not configured, creation is paused, or the Avatar is not allowed | `403` | `forbidden` | See [Video access](/video/generate#access-and-safe-retries). |
+| Avatar creation is disabled for the account (creation endpoint only) | `403` | `forbidden` | `API Avatar creation is disabled` |
 
-| Status | Meaning |
+Authentication failures return the standard error envelope. A `401` response does not reveal which part of the credential pair was wrong — verify both values in Studio before retrying.
+
+## Available regions
+
+Spatius currently operates in three regions.
+
+| Region | Notes |
 | --- | --- |
-| `queued` | The job was accepted and is waiting for dispatch. |
-| `processing` | The image is being downloaded, validated, and Spatius is generating an avatar. |
-| `succeeded` | The avatar is ready with `avatarId` available. |
-| `failed` | The job ended with an error. See `error.code`. |
+| `us-west` | Fallback when automatic selection has no previously resolved region. |
+| `ap-northeast` | Asia Pacific Northeast region. |
+| `cn-beijing` | China Beijing region. |
 
-## Source image requirements
+## Endpoint URLs
 
-The source image is validated asynchronously, after the job is accepted. A job whose image fails validation ends in `failed` with a specific error code, so submit images that already meet these rules:
+You normally do not need to set endpoint URLs explicitly. AvatarKit clients and the current LiveKit Agents Integration plugin select a region automatically when none is provided. Leave `SPATIUS_REGION` unset for the LiveKit Agents Integration unless you need a fixed region. Other integration setup pages state each plugin's default.
 
-- Public HTTP(S) URL that responds within 3 seconds
-- JPEG or PNG, at most 5 MiB
-- Shorter side at least 340 pixels
-- PNG images must be fully opaque
-- Exactly one clearly visible face
+| Region | Console API | Motion Server ingress (v2) |
+| --- | --- | --- |
+| `us-west` | `https://console.us-west.spatius.ai/v1/console` | `wss://api.us-west.spatius.ai/v2/driveningress` |
+| `ap-northeast` | `https://console.ap-northeast.spatius.ai/v1/console` | `wss://api.ap-northeast.spatius.ai/v2/driveningress` |
+| `cn-beijing` | `https://console.cn-beijing.spatialwalk.top/v1/console` | `wss://api.cn-beijing.spatius.ai/v2/driveningress` |
 
-## Billing
+The advanced override environment variables `SPATIUS_CONSOLE_ENDPOINT` and `SPATIUS_INGRESS_ENDPOINT` exist for staging or proxy setups. Leave them unset for normal use.
 
-Each Avatar creation job reserves one Avatar Creation when it is accepted. The reservation is captured when preprocessing completes, and released if the job fails before that point. When the balance is insufficient, `POST /avatars` is rejected with `402` and code `insufficient_avatar_units`.
+## Credential portability
 
-You can view your current available Avatar Creations at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations).
+The following identifiers are **not region-specific**:
+
+- **App ID**
+- **API Key**
+- **Avatar ID**
+
+You can switch between supported regions without rotating credentials or recreating apps and avatars. **Session Tokens** are minted per session by the Console API; generate them from the same region your Direct Mode client will use.
+
+<span id="how-avatar-creation-works" />
+<span id="source-image-requirements" />
+<span id="billing" />
+<span id="job-statuses" />
+
+For creation steps, source image requirements, and billing, see [Create a custom avatar](/custom-avatar#how-avatar-creation-works).
 
 ## Next steps
 
-<CardGroup cols={3}>
-  <Card title="Generate a Video" icon="video" href="/api-reference/video-generation" />
-  <Card title="Authentication" icon="key" href="/api-reference/authentication" />
+<CardGroup cols={2}>
   <Card title="Errors and Limits" icon="triangle-exclamation" href="/api-reference/errors" />
+  <Card title="Create an Avatar" icon="image" href="/api-reference/avatars/create-avatar" />
 </CardGroup>

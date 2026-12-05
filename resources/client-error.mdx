@@ -1,17 +1,17 @@
 ---
-title: "Client Error Handling"
-sidebarTitle: "Client"
+title: "Client errors"
+sidebarTitle: "Client errors"
 description: "How to classify and recover from AvatarKit loading, connection, audio, playback, and runtime errors."
 ---
 
-Handle a client error according to **where it occurred in the lifecycle**. Exact error names and associated values differ by platform; use the SDK Reference as the source of truth.
+Handle a client error according to **where it occurred in the [lifecycle](/concepts/lifecycle)**. Exact error names and associated values differ by platform; use the SDK Reference as the source of truth, or start from [Troubleshoot by symptom](/resources/troubleshooting) for end-to-end symptoms.
 
 | Lifecycle area | Representative signal | First action |
 | --- | --- | --- |
 | Avatar loading | Unknown ID, metadata failure, asset download failure | Verify the `avatar-id`, then retry transient downloads. |
-| Direct Mode authentication | Invalid or expired Session Token | Request a fresh token from your backend before reconnecting. |
+| Direct Mode authentication | Invalid or expired [Session Token](/api-reference/auth) | Request a fresh token from your backend before reconnecting. |
 | Direct Mode connection | Handshake, WebSocket, timeout, or unexpected close | Check region and network reachability, then reconnect with backoff. |
-| Audio input | Input does not match the configured codec or sample rate | Convert the source and keep one configured format for the session. |
+| Audio input | Input does not match the configured [audio format](/concepts/audio) | Convert the source and keep one configured format for the session. |
 | Rendering | The device cannot render, the renderer fails to start, or nothing visible is drawn after the first frame | Treat an unsupported device as final. For a blank view, check that the Avatar transform keeps the Avatar inside the view. |
 | Playback | Audio context or render player is not ready | Restore the required client lifecycle before retrying playback. |
 | Server response | Motion Server reports an application, billing, or runtime failure | Log the complete error and fix non-transient configuration failures before retrying. |
@@ -24,7 +24,7 @@ A view that reported its first frame but has drawn nothing visible one second la
 
 ## Recovery flow
 
-1. Log the error, integration, SDK version, region, and current lifecycle phase.
+1. Log the error, integration, SDK version, region, and current lifecycle stage.
 2. Retry only network and download failures that are likely to be transient.
 3. Refresh credentials for authentication failures instead of repeatedly reconnecting with the same token.
 4. Treat format, asset compatibility, and application configuration failures as developer errors.
@@ -32,8 +32,10 @@ A view that reported its first frame but has drawn nothing visible one second la
 
 ## Exact platform errors
 
-- [Web SDK error handling](/sdk-reference/web-sdk/reference#error-handling)
-- [iOS `AvatarError`](/sdk-reference/ios-sdk/api-reference#avatarerror)
-- [Android SDK reference](/sdk-reference/android-sdk/api-reference)
-- [Flutter SDK reference](/sdk-reference/flutter-sdk/api-reference)
-- [Web RTC Adapter](/sdk-reference/web-sdk/rtc-adapter)
+<CardGroup cols={2}>
+  <Card title="Web SDK error handling" icon="globe" href="/sdk-reference/web-sdk/reference#error-handling">Look up errors for this client.</Card>
+  <Card title="iOS AvatarError" icon="apple" href="/sdk-reference/ios-sdk/api-reference#avatarerror">Look up errors for this client.</Card>
+  <Card title="Android SDK reference" icon="android" href="/sdk-reference/android-sdk/api-reference">Look up errors for this client.</Card>
+  <Card title="Flutter SDK reference" icon="mobile" href="/sdk-reference/flutter-sdk/api-reference">Look up errors for this client.</Card>
+  <Card title="Web RTC Adapter" icon="code" href="/sdk-reference/web-sdk/rtc-adapter">Look up errors for this client.</Card>
+</CardGroup>

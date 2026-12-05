@@ -6,6 +6,24 @@ description: "Use LiveKit Agents and Spatius to build voice avatars."
 
 import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
+import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+
+Do you already have a voice agent that answers a question aloud on its own? If you need to run your own model and voice but have no working agent yet, start with the [LiveKit quickstart](/livekit-agents/quickstart).
+
+Use this integration to keep your existing agent or control the model and voice yourself. For a hosted conversation with less setup, start with a Persona.
+
+## What you'll build
+
+Give an existing LiveKit voice agent a visible Avatar in your Web app. Its spoken answer and lip movements play together. The packaged client uses Web. Check the [platform matrix](/reference/sdk-capabilities#integration-support) for native provider requirements.
+
+## Before you start
+
+Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console. Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, build a worker with the starter.
+
+Use the existing-agent route only after you hear the agent answer a new question. If you cannot confirm a reply, use the LiveKit starter. A web client alone cannot answer.
+
+<SpatiusCredentials />
+
 ## Architecture
 
 <Frame>
@@ -16,9 +34,22 @@ import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
 Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
 
+## Steps
+
+1. Set up the worker and room-token service, including dispatch to the worker you tested.
+2. Connect the Web client, then check the first frame, spoken answer, and lip movements.
+
+## Verify a reply
+
+In a fresh room, watch the worker accept the named job, then ask a question in your AvatarKit Web client. Listen for one reply and watch for matching lip movement. An empty room points to dispatch. Audio without a face points to the first frame or the deployed WASM asset. A duplicate voice points to a second audio output. See the client checks.
+
+## Before production
+
+Keep provider signing credentials on the backend. Test a fresh connection on your deployed client and review the [go-live checklist](/production/checklist). To replace the test face, create an Avatar from your photo.
+
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Agent setup" icon="server" href="/livekit-agents/server" />
-  <Card title="Client" icon="globe" href="/livekit-agents/client" />
+  <Card title="Connect my existing worker" icon="server" href="/livekit-agents/server" />
+  <Card title="Render the reply in your Web client" icon="book-open" href="/livekit-agents/client" />
 </CardGroup>

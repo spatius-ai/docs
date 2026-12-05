@@ -4,7 +4,7 @@ Repository guidance for any AI coding agent (Claude Code, Codex, Cursor, Copilot
 
 ## What this repo is
 
-Mintlify documentation site for **Spatius** (audio-driven real-time avatar platform). Pure content repo — no app build step and no test suite. Production deploy is automatic on push to `main` via the Mintlify GitHub app.
+Mintlify documentation site for **Spatius** (audio-driven real-time avatar platform). Content repository with Node tests for the analytics consent flow. Production deploy is automatic on push to `main` via the Mintlify GitHub app.
 
 ## Local preview
 
@@ -14,7 +14,14 @@ mint dev        # serves on http://localhost:3000, hot-reloads on file save
 mint update     # bump CLI when dev fails or shows "update available"
 ```
 
-A `dockerfile` exists for parity (`node:22-alpine` running `mint dev` on port 3000); host-level `mint` is the daily driver.
+Run Mintlify commands from the directory containing `docs.json`.
+
+## Non-negotiable iteration gates (multi-contributor rules)
+
+Multiple product and engineering teams contribute to this repository. Every pull request must satisfy two hard gates before merge:
+
+1. **Stay within the IA framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`) and existing task-oriented groups in `docs.json`. Feature owners author and maintain pages within their feature's group without reorganizing top-level navigation. Run `pnpm test && pnpm check && pnpm run eval:dry-run` before opening or updating a PR.
+2. **Pass evaluation with zero regression:** run the repository evaluation suite (`eval/README.md`) and confirm metrics meet or exceed `eval/baseline.json` with zero hallucinations and zero security vetoes. Major feature launches and architectural updates must also pass the private isolated end-to-end suite (`T0`, `T1`, `T3`, `T4`) and holdout task `T2` before release.
 
 ## Checks
 
@@ -27,49 +34,51 @@ pnpm install
 Run all checks before opening or updating a PR:
 
 ```bash
+pnpm test
 pnpm check
+pnpm run eval:dry-run
 ```
 
 ## Navigation: `docs.json` is the single source of truth
 
-Mintlify reads `docs.json` and serves only what is referenced from `navigation.tabs[*].groups[*].pages`. Files on disk that are not referenced exist but are unreachable through the sidebar. If you add a new `.mdx` and it doesn't appear in the sidebar, the most likely cause is a missing `docs.json` entry. Always check `docs.json` before assuming a page is reachable.
+Use the three tabs in docs.json: Documentation, API Reference, Changelog. Documentation opens with Get started, then Build, Integrate, Generate videos and Resources. Link hosted Persona and bring-your-own Avatar routes by reader task. Keep request operations in the API tab and release history in Changelog. Preserve public paths and index every operation in llms.txt.
 
-Top-level structure (Guides tab):
+For a managed Persona, build and publish in Studio and connect through a share link or iframe. The Persona ID identifies the published configuration. The Avatar ID identifies its reusable appearance. For an Avatar integration, the public paths are LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
 
-1. **Start Here** — `getting-started`, `concepts/how-it-works`
-2. **Quickstarts** — complete scenario first-runs from `spatius-scenario-demo` for Web, iOS, and Android only (`quickstarts/{web-sdk,ios-sdk,android-sdk}`). There is no Quickstarts Overview page. The current native scenario clients use Agora, but this must be described as a demo implementation choice, never as the complete iOS or Android platform capability. Flutter remains in SDK Reference and integration guides, not Quickstarts.
-3. **Integrations** — starts with `integrations/overview`, followed by `LiveKit Agents` (tagged `Recommended`), `Agora ConvoAI` (tagged `Recommended`), then `Direct Mode`. Direct Mode contains only `Client`. These concise labels may also be used in the comparison table; integration page titles use the full public names.
-4. **Concepts** — `concepts/{avatar,avatar-background,audio,lifecycle,state-events}` (mental model + cross-cutting warnings; `how-it-works` lives in Start Here as orientation).
-5. **Examples & Support** — `resources/demo-projects` (matrix) and `faq`.
-
-Other tabs:
-
-- **SDK Reference** → all SDK/reference material: client SDKs, Session Token API pages, shared Regions & Endpoints, and Client Error Handling. This tab is the single place to look up exact classes, methods, enums, request fields, endpoint regions, and error codes.
-- **API Reference** → the public REST Spatius API for programmatic avatar creation and asynchronous video generation. Hand-written pages live in `api-reference/` (overview, authentication, errors); endpoint pages are auto-generated from `openapi/avatar-open-api.json` and `openapi/video-open-api.json` via group-level `openapi` keys in `docs.json`. The Video API guide is `api-reference/video-generation.mdx`; video access and rate counters are independent of Avatar access, and Console has no active-video-job quota.
-
-**Public integration boundary:** Guides expose exactly three integrations under one `Integrations` group: LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two carry the `Recommended` navigation tag. Do not add a fourth integration path or "your own transport" entries. The phrases "Realtime Platform Integrations," "Build with Spatius SDKs," and "Server-Side Integrations" are not user-facing navigation categories.
+Read `persona/quickstart` first for a managed call. Verify the published Persona ID and the visitor’s reply through a share link or web embed. For client audio use the Avatar ID. Start at `getting-started` and use `integrations/overview` to choose a route. With no working voice agent, generate the app in `livekit-agents/quickstart`. For a verified voice agent, use `livekit-agents/overview` or `agora-convoai/overview`. For speech supplied by the client, use `direct-mode/quickstart`. Use `custom-avatar` for a source photo or `video/generate` for an MP4. Read `credentials` before connecting the selected route.
 
 **Withdrawn integration (do not reintroduce):** Backend Mode is withdrawn from all public documentation. Do not present, compare, recommend, or link it, including incidental mentions, mode tables, diagrams, demo links, and FAQ answers. Do not document client SDK APIs or driving-mode values that only serve it (the application feeding audio or motion data into AvatarKit itself), and do not reintroduce the Python, Go, or JavaScript Server SDK reference pages, the Server Error Handling page, or a Server SDK capability section. The removed URLs are kept only as `docs.json` redirects.
 
-**Integration content hierarchy:** `integrations/overview.mdx` owns cross-path comparison and selection. LiveKit Agents and Agora Convo AI Overviews contain only architecture, one short runtime-boundary explanation, and 2–3 next-step cards. Other installation, credentials, configuration, and runnable code belong in Agent setup or Client pages. Package matrices, platform differences, and exact APIs belong in SDK Reference. Do not create a separate Direct Mode Overview page.
+**Realtime routes** cover these seven sections in reading order. An existing-agent route can span the overview, backend, and client pages. Other task guides use the sections relevant to their task.
+
+1. **What you'll build** gives the result a reader can see or hear.
+2. **Before you start** names the account, server-only credentials, client-safe values, tools, and required runtime capabilities.
+3. **Steps** follows one runnable example. Give complete commands or code for the chosen path, name the working directory, and pin reproducible examples to a release or commit and its lockfiles.
+4. **Check it works** gives observable checkpoints from startup through the user's first successful result.
+5. **Troubleshooting** starts with a symptom, then gives a likely cause, a way to confirm it, and a repair.
+6. **Before production** explains which development services or settings to replace and links to the shared checklist.
+7. **Next steps** links to Custom Avatars, the shared experience guides, and the relevant reference.
+
+Reference pages, troubleshooting lookups, and directories can use the structure that suits the lookup. Integration overviews help readers choose a starting point based on what they already have. Keep existing-project server and client instructions linked to each other and to the first-run guide. Keep the public page inventory in the root `llms.txt` in sync with navigation, including generated OpenAPI pages.
 
 When you rename, move, or delete a page, also add entries to `docs.json > redirects` for both the page path and its `.md` variant so existing inbound links keep resolving (`{ "source": "/old/path", "destination": "/new/path", "permanent": true }`). Point every redirect directly at a live page; never chain one redirect to another.
 
 ## IA convention: Concepts vs Reference (hybrid)
 
-`concepts/` pages are **mental model + cross-cutting warnings** for the avatar pipeline. They are **not** API exhaustion. The five pages are:
+`concepts/` pages are **mental model + cross-cutting warnings** for the avatar pipeline. They are **not** API exhaustion. The pipeline pages cover:
 
+- `concepts/how-it-works.mdx` — how speech becomes a locally rendered Avatar
 - `concepts/avatar.mdx` — what an Avatar is, how IDs/loading/caching behave
 - `concepts/avatar-background.mdx` — how Studio backgrounds and app UI backgrounds compose
 - `concepts/audio.mdx` — accepted audio format, when to send, how to interrupt
 - `concepts/lifecycle.mdx` — Initialize → Load → Render → Connect, plus Cleanup
-- `concepts/state-events.mdx` — connection/conversation state, errors, reconnect
+- `client-sdk/events.mdx` — connection/conversation state, errors, reconnect
 
 Rules for editing concept pages:
 
 - **Do** include task-oriented narrative, mental model framing, shared-state warnings, links between concepts, and links out to `sdk-reference/` for exact signatures.
-- **Don't** put cross-platform code-tab walls (Web / iOS / Android / Flutter snippets), method signatures, return-type tables, or anything that would need to be rewritten when an SDK ships a new version. Those live in `sdk-reference/{web,ios,android,flutter}-sdk/api-reference.mdx` (and `web-sdk/reference.mdx`).
-- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under **Integrations**.
+- **Don't** put cross-platform code-tab walls (Web / iOS / Android / Flutter snippets), method signatures, return-type tables, or anything that would need to be rewritten when an SDK ships a new version. Use `sdk-reference/web-sdk/reference.mdx` for Web, or `sdk-reference/{ios,android,flutter}-sdk/api-reference.mdx` for native clients.
+- **Don't** add "Driving Modes" or integration selection content here — comparison lives in `integrations/overview.mdx`, and exact setup lives under the corresponding **Integrate → Avatar** group.
 
 ## Brand and naming (strict)
 
@@ -77,14 +86,16 @@ Use these names verbatim everywhere — including running prose, headings, code 
 
 | Term | Meaning |
 |------|---------|
-| **Spatius** | The product. Never use earlier internal brand names (any variant of the prior org or product spelling). |
+| **Spatius** | The product. Use the current product name. Preserve a verified historical package identifier only when mapping it to its replacement in the migration guide. |
 | **Motion Server** | The cloud service. Input: agent audio. Output: motion data. |
 | **motion data** | The driving data stream produced by Motion Server, ~10–15 KB/s, consumed by the on-device avatar to speak. Lowercase except at sentence start. |
 | **Avatar** / **avatar assets** | The rendered 3D character and its resources (model, textures, metadata). "Avatar" refers to the entity; "avatar assets" refers to the downloadable bundle. |
+| **Public Avatar** | An official Avatar or one another user made public. Copy its Avatar ID from the Avatar Library and use it directly. |
+| **Custom Avatar** | An Avatar created by the user. Use this name for every user-created Avatar. Keep API field names and URL paths as published. |
 | **AvatarKit** | The client-side core SDK that handles rendering and playback. |
 | **`@spatius/avatarkit-rtc`** | The RTC adapter package. Always lowercase, hyphenated, fully scoped. |
-| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The concise navigation label is "LiveKit Agents"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". Its navigation follows the same `Overview` → `Agent setup` → `Client` structure as Agora. |
-| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The concise navigation label is "Agora ConvoAI". |
+| **LiveKit Agents Integration** | The public name for the recommended integration that uses `livekit-plugins-spatius`. The Integrate group label is "LiveKit"; do not call the integration "LiveKit Integration" or "LiveKit Plugin". |
+| **Agora Convo AI Integration** | The public name for the recommended integration that uses Agora Convo AI or TEN Framework. The Integrate group label is "Agora". |
 | **Direct Mode Integration** | The public name for the path that maps to `DrivingServiceMode.direct` in SDK code. |
 | **`ConnectionState`** / **`ConversationState`** | The two state enum types. Always in code style with this exact casing. |
 
@@ -136,11 +147,29 @@ Do not invent synonyms (e.g. "drive data", "animation stream", "mocap stream", "
 
 Pages that include a follow-up CTA use the heading `## Next steps`. Don't introduce variants like "Get Started", "Go next", "Examples", or "Beyond quickstarts". Each `## Next steps` block contains 1–3 title-only, self-closing `<Card>`s pointing to logical follow-ups; do not repeat destination descriptions inside the cards.
 
+## Inline linking & cross-module navigation rules
+
+Internal links help both human readers and AI retrieval agents traverse related modules without turning prose into a wall of underlined text:
+
+- **Target density:** Aim for **0.5–1.0 internal inline links per 100 words** on guide pages (overview/routing pages may go up to ~2.0/100 words).
+- **Zero orphan pages:** Every navigable `.mdx` page (excluding `snippets/`) must include at least one internal cross-module link (inline or in `## Next steps`) to a prerequisite, pricing/limits boundary, troubleshooting page, or reference page.
+- **No link-stuffed paragraphs:** Keep running prose to **at most 3 inline links per paragraph**. When listing 4+ platform references or destinations, use a table, bullet list, or `<CardGroup>` instead of chaining inline links in one sentence.
+- **Link on first high-value mention only:** Link the first occurrence of cross-module prerequisites (`credentials`, `sdk-reference/web-sdk/toolchain`, `pricing/overview`, `resources/troubleshooting`, `concepts/lifecycle`, `concepts/audio`). Do not link the same destination 3 or more times in one page section.
+- **Keep AI entry points in sync:** Whenever you add, move, rename, or materially change a route, update `docs.json`, `llms.txt`, and `skill.md` in the same PR.
+
+## Ownership & release hygiene
+
+- **Information architecture (IA) & onboarding alignment:** Product owns the top-level tabs, navigation groups in `docs.json`, Studio-to-Docs route naming alignment, and periodic AI integration evaluation. Feature owners author and maintain content within their feature's existing group; engineering reviews factual accuracy against live code and published SDKs.
+- **Hard content guardrails:**
+  - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
+  - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
+  - Never publish unreleased next-generation architecture or internal pre-release packages into production docs ahead of launch approval.
+
 ## Source-of-truth for SDK behavior
 
 When documenting SDK behavior, the authoritative source is the published SDK source — not memory, not the existing docs. Verify method names and semantics against the SDK before asserting them in a concept page.
 
-Do not hardcode concrete SDK or package versions in user-facing documentation. Prefer unversioned package-manager commands, latest-release links, or a `<latest-version>` placeholder when manifest syntax requires a version. Link to published package metadata for compatibility ranges. API/protocol versions, toolchain requirements, and lockfile versions are not subject to this rule.
+Date release snapshots, link to published packages, and distinguish current releases from the versions locked by a specific example. Use exact versions in reproducible task pages. For unpinned dependencies, state the range and avoid claiming a tested combination. Keep moving version tables in the versions guide.
 
 ## SDK release documentation scope
 

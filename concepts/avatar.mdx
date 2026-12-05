@@ -1,7 +1,7 @@
 ---
-title: "Avatar"
-sidebarTitle: "Avatar"
 description: "Avatar IDs, avatar assets, and how AvatarKit loads them."
+title: "Overview"
+sidebarTitle: "Avatars overview"
 ---
 
 An **Avatar** is the 3D character rendered by AvatarKit on your user's device.
@@ -13,12 +13,20 @@ An **Avatar** is the 3D character rendered by AvatarKit on your user's device.
 Official characters or Avatars made public by other people. You can browse them on [app.spatius.ai](https://app.spatius.ai/avatars/library), copy the `avatar-id`, and use it directly.
 
 <Frame>
-  <img src="/images/avatars.png" alt="Public Avatars" />
+  <img src="/images/avatars.jpg" alt="Public Avatars" />
 </Frame>
 
-### Personal Avatars
+<span id="personal-avatars" />
 
-Avatars you create yourself on [Spatius Studio](https://app.spatius.ai).
+### Custom Avatars
+
+Avatars you create yourself on Spatius Studio. Follow [Create a Custom Avatar](/custom-avatar) to use your own image.
+
+<span id="persona-avatar" />
+
+## Avatar in a Persona
+
+In Studio, choose the appearance under **Build → Avatar**. Make a test call in the preview. If you change the Avatar of a live Persona, publish the change for visitors. Multiple Personas can use the same Avatar. Each has its own background.
 
 ## Related Concepts
 
@@ -26,7 +34,7 @@ Avatars you create yourself on [Spatius Studio](https://app.spatius.ai).
 
 The unique ID of an Avatar. The client passes it to AvatarKit when loading the corresponding avatar assets.
 
-Reference: [Web](/sdk-reference/web-sdk/reference#avatarmanager) | [iOS](/sdk-reference/ios-sdk/api-reference#avatarmanager) | [Android](/sdk-reference/android-sdk/api-reference#avatarmanager) | [Flutter](/sdk-reference/flutter-sdk/api-reference#load-an-avatar)
+On Web, pass the ID to `AvatarManager.shared.load(avatarId)`.
 
 ### `avatar assets`
 

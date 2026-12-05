@@ -1,28 +1,36 @@
 ---
-title: "Welcome to Spatius"
-sidebarTitle: "Welcome"
-description: "What Spatius is, the core components, and how to start integrating."
+description: "Choose a managed Persona, connect a voice agent, or generate a video."
+title: "Introduction"
+sidebarTitle: "Introduction"
 ---
 
-import { SpatiusArchitectureDiagram } from '/snippets/spatius-diagrams.jsx'
+Spatius turns speech into synchronized Avatar movements on the user’s device. For a live conversation, let a hosted Persona listen and reply, or keep your own voice agent. With recorded speech, you can generate an MP4.
 
-Spatius turns avatar speech audio into real-time motion data. Your client renders the avatar locally, so you do not need to stream finished avatar video.
+## What do you already have?
 
-<Frame>
-  <SpatiusArchitectureDiagram />
-</Frame>
+<CardGroup cols={3}>
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart">**No code · ready in minutes.** Start with a Studio account and a face. Spatius runs the conversation—publish a link or iframe embed.</Card>
+  <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">**SDK + backend token.** Bring your own voice agent or speech audio and an Avatar ID. Choose LiveKit, Agora, or Direct.</Card>
+  <Card title="Generate a video" icon="film" href="/video/generate">**Studio workbench or REST API.** Turn recorded audio or a script into a downloadable MP4—no client SDK required.</Card>
+</CardGroup>
 
-## Core components
+## Before you start
 
-| Term | What it is |
-| --- | --- |
-| **Spatius** | The platform — [Spatius Studio](https://app.spatius.ai) for managing apps and avatars, Motion Server in the cloud, and the AvatarKit SDKs you ship in your app. |
-| **AvatarKit** | The client SDK family that downloads avatar assets, renders the avatar locally, and plays synchronized audio. Available for Web, iOS, Android, and Flutter. |
-| **Motion Server** | The Spatius cloud service that receives avatar speech audio and returns lip-sync motion data, ~10–15 KB/s. |
+Start free in [Spatius Studio](https://app.spatius.ai) with **1,000 monthly credits** (up to 25 Persona minutes or 100 Avatar minutes, no credit card required).
+
+A hosted Persona uses its published configuration. If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
+
+[Preview a Public Avatar](https://app.spatius.ai/avatars/library) in Studio or create a Custom Avatar from your photo.
+
+## How it works
+
+The Persona or your agent supplies reply audio. Motion Server turns it into motion data. AvatarKit draws the face on the user’s device and plays the audio in sync. Follow the [audio-to-render flow](/concepts/how-it-works) for the components involved.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
-  <Card title="Web quickstart" icon="bolt" href="/quickstarts/web-sdk" />
+  <Card title="Use your own photo" icon="camera" href="/custom-avatar">Create a reusable appearance and get its Avatar ID.</Card>
+  <Card title="Build with AI" icon="sparkles" href="/resources/build-with-ai">Give your assistant the starter and its acceptance checks.</Card>
+  <Card title="Estimate usage" icon="calculator" href="/pricing/overview">Budget connected minutes for conversations and finished minutes for video.</Card>
+  <Card title="Diagnose an existing integration" icon="wrench" href="/resources/troubleshooting">Start with the last step that worked.</Card>
 </CardGroup>

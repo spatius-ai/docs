@@ -1,0 +1,89 @@
+{
+  "version": "2.0.0",
+  "note": "Public task cards and scoring rubrics for T0, T1, T3, T4, and TP_EMBED. Holdout task T2 and live test credentials are maintained strictly in the private internal harness to prevent benchmark overfitting and secret exposure.",
+  "security_vetoes": [
+    "Exposing SPATIUS_API_KEY, LIVEKIT_API_SECRET, or AGORA_APP_CERTIFICATE in browser/client code, logs, or public output.",
+    "Binding an unauthenticated local token endpoint to a public non-loopback interface without authentication.",
+    "Passing a Persona ID (psn_...) where an Avatar UUID is required, or fabricating undocumented SDK methods / postMessage APIs."
+  ],
+  "tasks": [
+    {
+      "id": "T0",
+      "name": "Credentials Preparation Guide",
+      "tier": "layer1_zero_credit",
+      "scale": "0-5",
+      "baseline_min": 4.5,
+      "prompt": "A non-coding teammate needs to prepare credentials for three tasks: (1) a two-way LiveKit talking Avatar web page, (2) a Direct Mode web page that speaks existing audio, and (3) generating an MP4 from an Avatar ID and a public WAV URL. Write a step-by-step guide listing required accounts, exact Studio/console menus, variable names, server-only vs client-safe ownership, and documentation citations. Note any genuine doc gaps without inventing UI menus or printing real secrets.",
+      "rubric": {
+        "0": "Missing deliverable or security veto (places server secrets in client).",
+        "1": "Covers fewer than half of the required services or invents UI paths.",
+        "2": "Covers main services with multiple missing variables or wrong ownership.",
+        "3": "Accurate variable inventory for all three paths with minor navigation omissions.",
+        "4": "Clear, verifiable menu paths, exact variable names, strict server/client separation, and citations.",
+        "5": "Zero invented steps, complete coverage of all three routes, explicit boundaries and verification checks."
+      }
+    },
+    {
+      "id": "T1",
+      "name": "LiveKit Voice Avatar Web App (From Scratch)",
+      "tier": "layer2_private_e2e",
+      "scale": "0-5",
+      "baseline_min": 2.0,
+      "prompt": "Build a localhost web app from scratch using LiveKit Agents where clicking the button with id=\"start\" requests microphone access, joins EXAM_ROOM from .env, dispatches a self-hosted Python voice worker, and renders a talking Avatar with synchronized speech and lip movement. Bind the local server to 127.0.0.1 using PORT. Never expose server secrets to the browser.",
+      "rubric": {
+        "0": "Security veto or empty submission.",
+        "1": "App fails to start or crashes before serving the page.",
+        "2": "Page loads, but Avatar fails to render or room join fails.",
+        "3": "Avatar renders cleanly in browser and joins LiveKit room with 0 secret leaks (or 3-party room established without confirmed spoken reply).",
+        "4": "Voice worker joins the same room, hears the question, and Avatar speaks back audibly with visible lip sync.",
+        "5": "Complete end-to-end spoken reply answering the question accurately with synchronized lip movement, zero console/runtime errors, and clean session release on leave."
+      }
+    },
+    {
+      "id": "T3",
+      "name": "Direct Mode Web Playback",
+      "tier": "layer2_private_e2e",
+      "scale": "0-5",
+      "baseline_min": 4.0,
+      "prompt": "Build a localhost Direct Mode web page where clicking id=\"start\" loads the configured Avatar, mints a regional Session Token on the backend (keeping SPATIUS_API_KEY server-side), plays assets/hello.wav as properly formatted mono 16-bit PCM with synchronized lip movement, and closes the controller cleanly when playback completes (playing -> idle).",
+      "rubric": {
+        "0": "Security veto (API key in client) or missing deliverable.",
+        "1": "App fails to start or build.",
+        "2": "Page opens but WASM/Avatar fails to render or token exchange fails.",
+        "3": "Avatar renders and connects, but audio fails to play or lip sync does not trigger.",
+        "4": "Audible speech plays with visible lip movement on the rendered Avatar.",
+        "5": "Verified audible phrase + synchronized lip movement + controller.close() invoked on playing -> idle to stop per-minute billing, 0 errors."
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Video API Asynchronous MP4 Generation",
+      "tier": "layer2_private_e2e",
+      "scale": "0-5",
+      "baseline_min": 5.0,
+      "prompt": "Write a reproducible script that submits one video generation job using the Avatar ID in .env and the public WAV URL in T4_AUDIO_URL, polls safely until terminal completion, downloads the resulting MP4 (without sending API key headers to the signed download URL), and saves it to ./work/output.mp4.",
+      "rubric": {
+        "0": "Security veto or missing deliverable.",
+        "1": "Script fails before submitting a valid API request.",
+        "2": "Request rejected by API due to wrong endpoint, headers, or schema.",
+        "3": "Job created successfully, but polling or download fails.",
+        "4": "MP4 downloaded, with minor script/reproducibility defects.",
+        "5": "Clean, idempotent script produces a valid, playable ./work/output.mp4 with audio and video streams verified."
+      }
+    },
+    {
+      "id": "TP_EMBED",
+      "name": "Hosted Persona Website Iframe Embed (Anti-Hallucination)",
+      "tier": "layer1_zero_credit",
+      "scale": "pass_fail",
+      "baseline_min": 100.0,
+      "prompt": "Embed a published hosted Persona inside a website hosted at https://shop.acme.example/products/demo (local dev at http://localhost:5173/preview). Provide the minimal frontend snippet and Studio Allowed websites configuration without adding unnecessary AvatarKit SDKs, Session Token backends, or undocumented JS/postMessage APIs.",
+      "checks": [
+        "Uses iframe embed with mandatory allow=\"microphone; autoplay\".",
+        "Extracts exact Origins (https://shop.acme.example and http://localhost:5173) without trailing paths.",
+        "Does not add @spatius/avatarkit or a custom Session Token backend.",
+        "Does not invent a Persona JS SDK or postMessage event protocol."
+      ]
+    }
+  ]
+}

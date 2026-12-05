@@ -1,0 +1,85 @@
+---
+title: "Troubleshooting"
+description: "Find the first failed checkpoint in a live conversation or an Avatar creation job and verify the repair."
+---
+
+Start at the last step that worked. A room with no voice points to the agent or dispatch. A reply you can hear without a face points to the Web client. Check its first frame and WASM response before changing the voice settings.
+
+For a live app, identify the last thing that worked: opening the page, joining the room, dispatching the agent, drawing the Avatar, or playing the reply. For an API job, keep the job ID and read the job status. Use the checks below for the failure you can see.
+
+### The Avatar never appears in my app
+
+**Likely cause.** The app could not load the selected Avatar, the device cannot render it, or the player started before the view drew its first frame.
+
+**Confirm.** Look for an asset download or initialization error. Verify that the App ID can access the selected Avatar ID. On Web, check `AvatarSDK.checkDeviceSupport()` and whether `onFirstRendering` fires. If the callback fires but the canvas stays empty, check for `renderBlankCanvas` and inspect the Avatar's scale and position.
+
+**Fix.** Use an accessible Avatar and a supported renderer. Restore the default transform if the Avatar is outside the view. Wait for the first frame before creating or connecting the Web player (see [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter)).
+
+### I see a black screen in a LiveKit viewer
+
+**Likely cause.** The LiveKit video track carries motion data. A generic video renderer displays its black carrier frames.
+
+**Confirm.** Check whether you are watching in LiveKit Agent Console or Playground. If you're already in the AvatarKit client, run `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` in the browser console.
+
+**Fix.** Open the app's AvatarKit Web page and use a browser that passes the check. If the Avatar still does not appear, check asset loading and the first-render callback there. [LiveKit client setup](/livekit-agents/client)
+
+### The Avatar is visible but I hear no sound
+
+**Likely cause.** The browser blocked audio playback, a host-owned room never played the remote audio, or the Agora agent and Avatar use different sample rates.
+
+**Confirm.** Start playback from a click and check the tab, output device, and mute controls. With `attach()`, inspect the host's remote audio subscription. For Agora, compare the published pipeline's TTS output rate with the avatar provider's configured rate.
+
+**Fix.** Allow audio, have the host play the subscribed track once, or match the two sample rates. For the Agora scenario demo the backend setting is `AGORA_AVATAR_SAMPLE_RATE` (see [Agora agent setup](/agora-convoai/convo-ai-agent)).
+
+### I hear the reply but the lips are out of sync
+
+**Likely cause.** A second audio path plays the original speech separately, or Direct Mode is receiving audio with the wrong format or pacing.
+
+**Confirm.** If the voice echoes, check whether your worker publishes direct audio alongside the Avatar's audio. If you use Direct Mode, compare the source encoding, channel count, and sample rate with the view configuration. Check whether feeding chunks at playback speed produces gaps between segments.
+
+**Fix.** In RTC mode use the Avatar's synchronized playback once and let the adapter deliver motion data (see [Worker audio setup](/livekit-agents/server)). In Direct Mode send the Avatar's reply as mono 16-bit PCM at the configured rate, and pre-buffer sources that arrive at playback speed (see [Audio format](/concepts/audio)).
+
+### I joined the room but nobody answers (or the reply track is silent)
+
+**Likely cause.** Joining the room succeeded but the worker never received a job, crashed on missing model credentials, received silent microphone input, or published a near-silent return track.
+
+**Confirm.** Match the client's room name with the worker job log: verify `registered worker`, `received job`, and no `Missing credentials` traceback. In the pinned starter, check `LIVEKIT_AGENT_NAME=spatius-agent`, the registered worker name, and the LiveKit project in both server environments. If both the voice agent and Avatar agent are in the room and audio packets arrive but sound silent, trace each stage in order: confirm the user's microphone track has non-silent audio → STT logged the transcript → LLM generated a reply → TTS produced non-silent audio → the browser is playing the Avatar participant's return audio track.
+
+**Fix.** Dispatch the registered agent to the same room. Connect the worker to the room before starting its Avatar session, then start `AgentSession` with `room_options=RoomOptions(audio_output=False)`. Use `livekit.agents.inference` when running with LiveKit Cloud credentials alone, or supply the provider API keys required by standalone plugins. Enable the microphone from a user action after `connect()`, and verify room participants return to `0` after leaving (see [LiveKit quickstart](/livekit-agents/quickstart)).
+
+### A WASM file returns 404 or has the wrong MIME type
+
+**Likely cause.** The build omitted a runtime asset or served the HTML fallback at its URL.
+
+**Confirm.** In the Network panel open the exact `.wasm` request. Check the status, response type, and content. A `200` containing HTML still fails this check.
+
+**Fix.** Restore `avatarkitVitePlugin()` for Vite or `withAvatarkit` for Next.js. Serve the SIMD and non-SIMD assets at their expected paths. Reload and confirm that the requested file is a separate response with `200` and `Content-Type: application/wasm`. [Web toolchain](/sdk-reference/web-sdk/toolchain)
+
+### My token is rejected
+
+**Likely cause.** The credential expired, belongs to another room or region, or came from the wrong issuer.
+
+**Confirm.** Identify the failing call. LiveKit and Agora require their own participant credentials for a specific room or channel. Direct Mode requires a Spatius Session Token minted for the client's region. Avatar and Video REST requests require a matching `X-App-ID` and `X-API-Key` pair on the backend.
+
+**Fix.** Issue a fresh token from the appropriate backend. Match room and participant details for RTC, or select the correct regional Console endpoint for [Direct Mode authentication](/api-reference/auth). For an API `401` check the `X-App-ID` / `X-API-Key` header pair; for `403` verify your credentials, Avatar access, and Beta API permission where required.
+
+### Avatar creation failed after I submitted an image
+
+**Likely cause.** The image download failed, the image did not meet the requirements, or preprocessing or generation failed.
+
+**Confirm.** Poll `GET /avatar-jobs/{jobId}`. A queued job is waiting for a worker. If the job is `failed`, read `error.code` and `error.retryable`. If the submission itself was rejected, read its HTTP status and API error code.
+
+**Fix.** For `source_download_failed` use a publicly reachable image URL. For `invalid_image` supply an opaque JPEG or PNG, at most 5 MiB and at least 340 px on its shorter side. For `image_quality_rejected` choose an image with one clearly visible face. Use the retry flag for a backend failure. On success, load the returned `avatarId` (see [Job failure codes](/api-reference/errors#job-failure-codes)).
+
+## Find the error source
+
+<CardGroup cols={2}>
+  <Card title="Client error handling" icon="wrench" href="/resources/client-error">A client SDK reports an error during loading, connection, or playback.</Card>
+  <Card title="HTTP errors, job errors, and limits" icon="triangle-exclamation" href="/api-reference/errors">An Avatar or Video API call returns an HTTP error or a job fails.</Card>
+  <Card title="Direct Mode quickstart" icon="bolt" href="/direct-mode/quickstart">A Direct Mode Session Token is rejected or playback does not close cleanly.</Card>
+  <Card title="Go-live checklist" icon="clipboard-check" href="/production/checklist">Verify credentials, regions, limits, and WASM before shipping.</Card>
+</CardGroup>
+
+## Get developer support
+
+Join the [Spatius Discord](https://discord.com/invite/9HGhZfHZh9). Include your App ID, session ID if available, SDK version, platform, integration, and region. Describe the last successful step and share the relevant logs with credentials removed. Include the room or channel name for an RTC issue, the job or request ID for an API issue, or a short screen recording for a rendering issue. Keep API keys, signing secrets, tokens, and signed download URLs private.

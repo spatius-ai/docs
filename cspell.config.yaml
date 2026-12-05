@@ -29,6 +29,8 @@ words:
   - appcert
   - appId
   - appid
+  - audioformat
+  - avatarerror
   - avatarkit
   - avatarsdk
   - avatarsdkgo
@@ -36,6 +38,7 @@ words:
   - bitrate
   - backend
   - boolean
+  - Cartesia
   - composable
   - config
   - Convo
@@ -90,6 +93,7 @@ words:
   - pyproject
   - PSNR
   - PyPI
+
   - quickstart
   - quickstarts
   - rebranded

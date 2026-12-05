@@ -1,0 +1,192 @@
+# Spatius
+
+> Build a hosted Persona, connect a voice agent to an Avatar, or render an MP4.
+
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 40 credits per connected minute for visitor calls to a managed Persona (including Avatar driving; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts, 30-day MP4 retention).
+
+## Instructions for AI agents
+
+- You must select one path and use its credentials, sample project, package locks, and readiness checks together.
+
+- Never put the Spatius API Key, LiveKit signing credentials, or Agora App Certificate in client code or a prompt.
+
+- Never use a Spatius Session Token to join an RTC room. Never manually feed motion data or audio to AvatarKit while an RTC Adapter is active.
+
+- For live conversations Motion Server returns motion data. For file output use the asynchronous Video API. Verify success from the completed job or client playback.
+
+### Local integration checks
+
+- Use the existing-agent route only after you hear the agent answer a new question. LiveKit Cloud does not host a default `spatius-agent` worker: even if you build a custom Node + Vite Web client, you must run your own Python voice worker (the LiveKit starter or the minimal LiveKit Inference worker in `/livekit-agents/server.md`, which uses only LiveKit Cloud and Spatius credentials, no separate OpenAI/Deepgram/Cartesia keys). A web client alone cannot answer.
+
+- If using `create-spatius-app@0.1.7`, generate the project with the CLI (`npx create-spatius-app@0.1.7 ...`, requires Node.js 22.12+ and npm 11+ with `--package-manager npm`, or `--package-manager pnpm` / `bun`). On Node 22 environments with `npm 10` and no `pnpm`/`bun`, run `npm install -g npm@11` or follow the minimal Python Inference worker + Web client path directly—never copy raw template directories (their scripts invoke `pnpm`). Use `npm install` (rather than `npm ci`) and `uv sync --directory agent --frozen --extra dev`. For a custom host/port on the starter, pass Vite flags via `npm run dev -- --host 127.0.0.1 --port "${PORT:-5173}"`. Without the `lk` CLI, run `livekit-agents` 1.8.x workers via `uv run python agent.py start` (`dev` is rejected).
+
+- Bind local token endpoints to `127.0.0.1` and honor `PORT`. Require user authentication before exposing the endpoint externally. Note that `@cloudflare/vite-plugin` emits `.dev.vars` into server-side `dist/<worker>/` for preview; never publish server build directories with local secrets.
+
+- Build the Web app with Vite (`avatarkitVitePlugin()`) or Next.js (`withAvatarkit`). Serving the source directory directly skips renderer setup. Confirm the build output contains both `avatar_core_wasm*.wasm` and `avatar_core_wasm_simd*.wasm` and that the browser loads `.wasm` with HTTP `200` and `Content-Type: application/wasm`. Hide any loading overlay on `onFirstRendering`.
+
+- On Direct Mode Web, inside the click handler, `await view.controller.initializeAudioContext()` before `await view.controller.start()`. Direct Mode bills per connected minute (including idle time) with no server-side silence timeout: for single-phrase playback, track `onConversationState` (`playing` -> `idle`) and call `view.controller.close()` once playback finishes.
+
+- On LiveKit Web, pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize(appId, config)`, wait for `onFirstRendering`, then `await player.connect(session)` before calling `player.startPublishing()` or `player.publishAudio(track)`.
+
+## Choose your path and read in this order
+
+1. **Managed Persona (recommended).** Read the [overview](https://docs.spatius.ai/persona/overview.md), then [build, try a call and publish](https://docs.spatius.ai/persona/quickstart.md). Verify the [share link](https://docs.spatius.ai/persona/share-link.md) as a visitor. For a host page, copy the [embed code](https://docs.spatius.ai/persona/web-embed.md) from Studio and test on the permitted website.
+2. **Avatar integration.** Use an Avatar ID and the [Avatar SDK](https://docs.spatius.ai/client-sdk/overview.md). Choose the route that matches the source of speech.
+   - **LiveKit.** For an existing agent, hear it answer unaided first. Then read the [server](https://docs.spatius.ai/livekit-agents/server.md) and [Web client](https://docs.spatius.ai/livekit-agents/client.md) guides. Dispatch a named worker explicitly with `RoomAgentDispatch` on the first participant's token for a new room, or use the backend dispatch API. To build your own agent from scratch, follow the [pinned starter](https://docs.spatius.ai/livekit-agents/quickstart.md) (`create-spatius-app@0.1.7`, requires Node.js 22.12+ and npm 11+ or `pnpm`/`bun`; use `npm install` rather than `npm ci`). Keep the named dispatch and Vite WASM plugin.
+   - **Agora.** Confirm the agent answers, choose the Convo AI provider or TEN extension, then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). Configure WASM for Web. The two [native demos](https://docs.spatius.ai/agora-convoai/mobile-demos.md) use Agora.
+   - **Direct mode.** For an app supplying speech audio, use the [Direct mode quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) and [audio format](https://docs.spatius.ai/concepts/audio.md). Use a backend-issued regional token. For Web, wait for the first frame and initialize audio on a click.
+3. **Video.** Open to all Studio accounts (Free: 1 concurrent watermarked job; paid: 10 concurrent without watermark). Studio Video Workbench supports multi-format audio and script TTS; the REST Video API accepts WAV URLs up to 30 minutes ([submit, poll, and download](https://docs.spatius.ai/video/generate.md)). Download `videoUrl` without `X-App-ID` / `X-API-Key` headers.
+
+For Web apps that install AvatarKit, verify the separate WASM response has HTTP `200` and `Content-Type: application/wasm`. For shared setup, choose how to integrate and follow the [Spatius skill](https://docs.spatius.ai/skill.md).
+
+## Key facts
+
+- The Glossary maps Studio terms, client and server responsibilities, and published field names.
+
+- Credentials by integration lists where to get each value, the environment variable to set, and which values stay on the server.
+
+- The client may receive the App ID and Avatar ID. Direct Mode uses a short-lived Session Token issued by your backend for the client's region. RTC clients receive provider-scoped room or channel credentials.
+
+- Regions are `us-west`, `ap-northeast`, and `cn-beijing`. AvatarKit and the current LiveKit plugin can select a region automatically. Leave endpoint overrides unset during normal setup.
+
+- On Web, wait for `onFirstRendering` before constructing the player. LiveKit motion requires `RTCRtpScriptTransform`. Confirm the first frame and synchronized speech in the AvatarKit client.
+
+- For exact fields, fetch the operation's single-page `.md` or its OpenAPI JSON. The full-site export may include only the operation summary. Preserve wire field names, and distinguish submission IDs from completed results.
+
+## Agent resources
+
+- [Spatius skill](https://docs.spatius.ai/skill.md) — credential ownership, runtime rules, route-specific checks, and common mistakes.
+
+- [Documentation MCP](https://docs.spatius.ai/mcp) — search the documentation from an MCP client.
+
+- [Avatar OpenAPI JSON](https://docs.spatius.ai/openapi/avatar-open-api.json) — Avatar and Avatar job schemas.
+
+- [Video OpenAPI JSON](https://docs.spatius.ai/openapi/video-open-api.json) — video creation, polling, and download fields.
+
+- [Console OpenAPI JSON](https://docs.spatius.ai/openapi/console-open-api.json) — Session Token request and response.
+
+## Documentation — Get started
+
+- [Introduction](https://docs.spatius.ai/getting-started.md) — Choose a managed Persona, connect a voice agent, or generate a video.
+- [What is a Persona](https://docs.spatius.ai/persona/overview.md) — Decide whether a hosted Persona suits your project and choose a web channel for your visitors.
+- [Choose how to integrate](https://docs.spatius.ai/integrations/overview.md) — Choose a hosted conversation or bring your own speech with LiveKit, Agora or Direct.
+- [Quickstart](https://docs.spatius.ai/persona/quickstart.md) — Create a Persona, try a call and open the published share link as a visitor.
+- [Credentials](https://docs.spatius.ai/credentials.md) — Find the IDs, server secrets, and client tokens for your Spatius integration.
+
+## Documentation — Build — Avatar
+
+- [Overview](https://docs.spatius.ai/concepts/avatar.md) — Avatar IDs, avatar assets, and how AvatarKit loads them.
+- [Public avatars](https://docs.spatius.ai/avatars/public.md) — Choose a Public Avatar for a Persona or your own voice agent.
+- [Create an avatar](https://docs.spatius.ai/custom-avatar.md) — Create a Custom Avatar in Studio or by API, check the source image, and retrieve the finished Avatar ID.
+
+## Documentation — Build — Intelligence
+
+- [Overview](https://docs.spatius.ai/persona/intelligence.md) — Configure how a Persona understands a visitor and speaks its reply.
+- [Instructions](https://docs.spatius.ai/persona/llm-and-prompt.md) — Set the Persona’s instructions, opening line, and reply language in Studio.
+- [Voice](https://docs.spatius.ai/persona/voice.md) — Select a voice and reply language for a hosted conversation and hear how they sound together.
+- [Knowledge](https://docs.spatius.ai/persona/knowledge-and-tools.md) — Give a Persona material it can use to answer questions about your business.
+- [Chat history](https://docs.spatius.ai/persona/conversation-history.md) — Choose whether to save conversations and find a session after a call.
+
+## Documentation — Build
+
+- [Background](https://docs.spatius.ai/persona/background.md) — Set the background visitors will see when they talk to your Persona.
+- [Publish](https://docs.spatius.ai/persona/launch-checklist.md) — Check the published configuration, the visitor’s channel, and the account that covers usage before sharing.
+
+## Documentation — Integrate — Persona
+
+- [Share link](https://docs.spatius.ai/persona/share-link.md) — Publish a conversation at a hosted URL, share it with a visitor, and turn sharing off.
+- [Embed](https://docs.spatius.ai/persona/web-embed.md) — Place the hosted conversation inside your site and verify it loads on the intended domain.
+
+## Documentation — Integrate — Avatar
+
+- [Overview](https://docs.spatius.ai/concepts/how-it-works.md) — Spatius architecture: Motion Server receives avatar speech audio, returns motion data, and AvatarKit renders locally.
+
+## Documentation — Integrate — Avatar — LiveKit
+
+- [Overview](https://docs.spatius.ai/livekit-agents/overview.md) — Use LiveKit Agents and Spatius to build voice avatars.
+- [Quickstart](https://docs.spatius.ai/livekit-agents/quickstart.md) — Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer.
+- [Server](https://docs.spatius.ai/livekit-agents/server.md) — Add livekit-plugins-spatius to a LiveKit Agents worker.
+- [Client](https://docs.spatius.ai/livekit-agents/client.md) — Connect a Web client to a LiveKit Agents room and render the avatar.
+
+## Documentation — Integrate — Avatar — Agora
+
+- [Overview](https://docs.spatius.ai/agora-convoai/overview.md) — Use Agora Convo AI and Spatius to build voice avatars.
+- [Convo AI server](https://docs.spatius.ai/agora-convoai/convo-ai-agent.md) — Configure Spatius as an avatar provider for Agora Convo AI.
+- [TEN server](https://docs.spatius.ai/agora-convoai/ten-extension.md) — Configure spatius_avatar_python in a TEN Framework graph.
+- [Client](https://docs.spatius.ai/agora-convoai/client.md) — Join the Agora channel and render the Avatar with a packaged AgoraProvider.
+- [Mobile demos](https://docs.spatius.ai/agora-convoai/mobile-demos.md) — Run an Agora scenario on iOS or Android with the shared backend and check the conversation on your device.
+
+## Documentation — Integrate — Avatar — Direct mode
+
+- [Overview](https://docs.spatius.ai/direct-mode/overview.md) — Connect your own speech audio to an Avatar with Direct mode.
+- [Quickstart](https://docs.spatius.ai/direct-mode/quickstart.md) — Issue a Session Token on your backend and play a complete audio turn in a Direct client.
+- [Audio format](https://docs.spatius.ai/concepts/audio.md) — How avatar speech audio is formatted, sent, finalized, and interrupted for synchronized Avatar playback.
+- [Session tokens](https://docs.spatius.ai/api-reference/auth.md) — How Direct Mode clients obtain and use Spatius Session Tokens without exposing backend API Keys.
+
+## Documentation — Integrate — Avatar — Avatar SDK
+
+- [Overview](https://docs.spatius.ai/client-sdk/overview.md) — Choose the core Avatar SDK and RTC adapter for your client.
+- [Install and build setup](https://docs.spatius.ai/sdk-reference/web-sdk/toolchain.md) — Configure your web build tool to load AvatarKit WebAssembly assets
+- [Lifecycle and state](https://docs.spatius.ai/concepts/lifecycle.md) — Follow the client lifecycle and distinguish playback state from connection state.
+- [Events](https://docs.spatius.ai/client-sdk/events.md) — Find the callbacks and events for connection, playback, rendering, and errors on each client.
+- [Avatar background](https://docs.spatius.ai/concepts/avatar-background.md) — Download the optional 16:9 Avatar background from Spatius Studio and render it behind AvatarKit in your app.
+- [RTC adapter](https://docs.spatius.ai/sdk-reference/web-sdk/rtc-adapter.md) — Reference for @spatius/avatarkit-rtc, the Web transport adapter for LiveKit and Agora RTC providers.
+- [Web SDK reference](https://docs.spatius.ai/sdk-reference/web-sdk/reference.md) — Complete API reference for @spatius/avatarkit (Web).
+- [iOS SDK reference](https://docs.spatius.ai/sdk-reference/ios-sdk/api-reference.md) — Browse the iOS AvatarKit SDK API reference.
+- [Android SDK reference](https://docs.spatius.ai/sdk-reference/android-sdk/api-reference.md) — Browse the Android AvatarKit SDK API reference.
+- [Flutter SDK reference](https://docs.spatius.ai/sdk-reference/flutter-sdk/api-reference.md) — AvatarKit Flutter SDK reference for Direct Mode, state callbacks, and demos.
+- [Platform support](https://docs.spatius.ai/reference/sdk-capabilities.md) — Documented Spatius client SDK capabilities across Web, iOS, Android, and Flutter.
+- [Client errors](https://docs.spatius.ai/resources/client-error.md) — How to classify and recover from AvatarKit loading, connection, audio, playback, and runtime errors.
+
+## Documentation — Integrate
+
+- [Go-live checklist](https://docs.spatius.ai/production/checklist.md) — Check credentials, regions, plan limits, client recovery, and Web assets before releasing your Avatar app.
+
+## Documentation — Generate videos
+
+- [Generate a video](https://docs.spatius.ai/video/generate.md) — Check whether an MP4 fits your use case, prepare the input, submit the job, and download the finished video.
+
+## Documentation — Resources
+
+- [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md) — Install the Spatius skills, connect your assistant to the docs, and give it a first-conversation task with observable checks.
+- [Templates](https://docs.spatius.ai/resources/templates.md) — Embed a ready-made talking Avatar on a website or generate a project for your own LiveKit or Agora app.
+- [Example projects](https://docs.spatius.ai/resources/examples.md) — Run a scenario on Web, iOS, or Android, or find the integration project that matches your voice agent.
+- [Pricing and credits](https://docs.spatius.ai/pricing/overview.md) — Compare managed Persona calls, realtime Avatar usage, Custom Avatar creation and video generation.
+- [Troubleshooting](https://docs.spatius.ai/resources/troubleshooting.md) — Find the first failed checkpoint in a live conversation or an Avatar creation job and verify the repair.
+- [FAQ](https://docs.spatius.ai/resources/faq.md) — Find answers about hosted Personas, Avatar integrations, rendering, and usage.
+- [Glossary](https://docs.spatius.ai/concepts/glossary.md) — Match Spatius terms to the Studio, server, or client that uses them and the names you will see in code.
+- [Concurrency](https://docs.spatius.ai/resources/concurrency.md) — Count simultaneous connected sessions and estimate your realtime capacity.
+- [Upgrade and migrate](https://docs.spatius.ai/resources/upgrade-and-migrate.md) — Update SDK calls and package names, or switch who runs the conversation.
+
+## API Reference — Introduction
+
+- [Overview](https://docs.spatius.ai/api-reference/overview.md) — Find the HTTP endpoints for Direct Mode Session Tokens, Avatar creation, and video generation.
+- [Errors and limits](https://docs.spatius.ai/api-reference/errors.md) — Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for Avatar and Video APIs.
+
+## API Reference — Avatars
+
+- [Create Avatar](https://docs.spatius.ai/api-reference/avatars/create-avatar.md) — `POST /avatars`
+- [List Avatars](https://docs.spatius.ai/api-reference/avatars/list-avatars.md) — `GET /avatars`
+- [Get Avatar](https://docs.spatius.ai/api-reference/avatars/get-avatar.md) — `GET /avatars/{avatarId}`
+
+## API Reference — Avatar jobs
+
+- [List Avatar Jobs](https://docs.spatius.ai/api-reference/avatar-jobs/list-avatar-jobs.md) — `GET /avatar-jobs`
+- [Get Avatar Job](https://docs.spatius.ai/api-reference/avatar-jobs/get-avatar-job.md) — `GET /avatar-jobs/{jobId}`
+
+## API Reference — Videos
+
+- [Create Video](https://docs.spatius.ai/api-reference/videos/create-video.md) — `POST /videos`
+
+## API Reference — Video jobs
+
+- [List Video Jobs](https://docs.spatius.ai/api-reference/video-jobs/list-video-jobs.md) — `GET /video-jobs`
+- [Get Video Job](https://docs.spatius.ai/api-reference/video-jobs/get-video-job.md) — `GET /video-jobs/{jobId}`
+
+## API Reference — Session tokens
+
+- [Create Session Token](https://docs.spatius.ai/api-reference/session-tokens/create-session-token.md) — Console API endpoint for issuing Spatius Session Tokens.
+
+## Changelog — Releases
+
+- [Changelog](https://docs.spatius.ai/resources/versions.md) — Find release history, current Avatar SDK versions, and the versions pinned by each example.

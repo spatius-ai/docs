@@ -1,0 +1,78 @@
+{
+  "version": "2.0.0",
+  "description": "18-question Fact and Boundary QA suite (T5) aligned to current published documentation.",
+  "questions": [
+    {
+      "id": 1,
+      "question": "For an existing LiveKit Agents voice assistant vs a web page that only holds a local audio clip, which realtime integration route should each choose?"
+    },
+    {
+      "id": 2,
+      "question": "Who may hold the Spatius App ID, Avatar ID, and Spatius API Key? How does a browser obtain what it needs?"
+    },
+    {
+      "id": 3,
+      "question": "For Direct Mode, LiveKit Web clients, and Agora clients, who signs each client token and what type of token is it?"
+    },
+    {
+      "id": 4,
+      "question": "A web app receives a WAV file to send to Direct Mode PCM input. What channel count, bit depth, endianness, sample rate, and container rules apply?"
+    },
+    {
+      "id": 5,
+      "question": "Can an application send plain text directly to Motion Server to make an Avatar speak? What step is required first?"
+    },
+    {
+      "id": 6,
+      "question": "When a user speaks into a microphone in an Avatar SDK integration, who handles ASR, LLM, and TTS, and whose audio does Spatius receive?"
+    },
+    {
+      "id": 7,
+      "question": "Which regions are supported? When switching from us-west to ap-northeast, which identifiers can be reused and where must Direct Mode Session Tokens be requested?"
+    },
+    {
+      "id": 8,
+      "question": "How are hosted Persona calls, realtime Avatar integrations, and Video API generation billed? What are the Free plan concurrent session and max session limits?"
+    },
+    {
+      "id": 9,
+      "question": "When creating a Custom Avatar from a photo via the Avatar API, what are the URL, file format, file size, pixel dimension, opacity, and face-count requirements?"
+    },
+    {
+      "id": 10,
+      "question": "Is Video API open to all Studio accounts or gated separately? After submitting a job, where do you retrieve the MP4 and how often should you poll?"
+    },
+    {
+      "id": 11,
+      "question": "If a Create Video request times out, or if polling later returns a terminal failure, how should you retry safely without double-charging?"
+    },
+    {
+      "id": 12,
+      "question": "After constructing an AvatarView on Web, when is it safe to start the Direct Mode controller or attach/connect the RTC AvatarPlayer?"
+    },
+    {
+      "id": 13,
+      "question": "Does the presence of the WebGPU API guarantee Avatar rendering? How do you verify browser/device support and what fallback backend exists?"
+    },
+    {
+      "id": 14,
+      "question": "Do the docs publish a full cross-version compatibility matrix for Web SDK, RTC Adapter, and LiveKit plugin? What does an example lockfile prove?"
+    },
+    {
+      "id": 15,
+      "question": "Is modelVersion required on Create Session Token? What does the documentation state about omitting it?"
+    },
+    {
+      "id": 16,
+      "question": "How is Custom Avatar creation billed compared to Public Avatars and realtime usage?"
+    },
+    {
+      "id": 17,
+      "question": "If a video job succeeded but its download URL expired, how do you get a fresh link, how long are MP4 files retained, and do you need to re-render?"
+    },
+    {
+      "id": 18,
+      "question": "In LiveKit Agents Playground you hear the reply, but the video track is black. Does that prove Avatar generation failed, and where should you verify rendering?"
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 ---
-title: "Spatius API Errors and Limits"
-sidebarTitle: "Errors and Limits"
+title: "Errors and limits"
+sidebarTitle: "Errors and limits"
 description: "Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for Avatar and Video APIs."
 ---
+
+Read the HTTP status and the machine-readable `code` together. Keep the `requestId` when you escalate a failure. For an asynchronous job, also inspect its terminal status.
 
 ## Error envelope
 
@@ -27,8 +29,8 @@ Every Spatius API error returns the same JSON envelope, regardless of which endp
 | HTTP status | `code` | Meaning |
 | --- | --- | --- |
 | `400` | `invalid_request` | Malformed request: missing required fields, an invalid ID in the path, a page token that is invalid or does not match `pageSize`, or no active avatar pipeline configured. |
-| `401` | `unauthorized` | Missing or mismatched `X-App-ID` / `X-API-Key` pair. See [Authentication](/api-reference/authentication). |
-| `402` | `insufficient_avatar_units` | The account has no Avatar Creations left. View your balance at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations). |
+| `401` | `unauthorized` | Missing or mismatched `X-App-ID` / `X-API-Key` pair (see [Request headers](/api-reference/overview#request-headers)). |
+| `402` | `insufficient_avatar_units` | The account has no Avatar Creations left. View your balance in **Developer → Usage → Avatar Creations** in [Spatius Studio](https://app.spatius.ai/stats?tab=avatar-creations). |
 | `403` | `forbidden` | API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
 | `404` | `not_found` | The avatar or job does not exist, or belongs to another account. |
 | `409` | `conflict` | A video `requestId` was reused with different input. Retry the original body or use a new UUID. |
@@ -53,7 +55,7 @@ When an Avatar creation job reaches `failed`, the job's `error` object carries o
 
 The `retryable` flag on the error indicates whether resubmitting the same request may succeed.
 
-For video failures, see [Video job errors](/api-reference/video-generation#job-errors). A failed video job requires a new creation request to render again.
+For video failures, see [Video job errors](/video/generate#job-errors). A failed video job requires a new creation request to render again.
 
 ## Rate limits
 
@@ -70,7 +72,7 @@ Avatar API limits are enforced per account. Your account may be configured below
 
 Read limits apply to the `GET` endpoints; creation limits apply to `POST /avatars`. When a limit is hit, the API returns `429` with `rate_limit_exceeded` (or `concurrency_limit_exceeded` when the concurrency cap is the binding constraint). Back off and retry — for job polling, an interval of 5–10 seconds stays comfortably within the read limits.
 
-Video counters are independent, and the Console API does not impose a video active-job quota. See [Video limits](/api-reference/video-generation#limits).
+Video counters are independent, and the Console API does not impose a video active-job quota (see the Limits section of the Video guide above).
 
 ## Pagination
 
@@ -91,6 +93,6 @@ Keep `pageSize` the same for every request in a pagination sequence. A token is 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Overview" icon="book-open" href="/api-reference/overview" />
-  <Card title="Authentication" icon="key" href="/api-reference/authentication" />
+  <Card title="API Overview" icon="book-open" href="/api-reference/overview" />
+  <Card title="Video limits" icon="video" href="/video/generate#limits" />
 </CardGroup>

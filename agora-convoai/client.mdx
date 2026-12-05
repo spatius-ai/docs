@@ -2,11 +2,18 @@
 title: "Agora Convo AI Client"
 sidebarTitle: "Client"
 description: "Join the Agora channel and render the Avatar with a packaged AgoraProvider."
+hideFooterPagination: true
 ---
+
+import WebWasm from '/snippets/web-wasm.mdx';
 
 ## Before you start
 
-Start the Convo AI agent or TEN graph on your backend, then return this runtime configuration to the app:
+Confirm that your [voice agent answers in its channel](/agora-convoai/overview#before-you-start) before attaching the Avatar. Complete either the [Convo AI agent setup](/agora-convoai/convo-ai-agent) or the TEN graph on the server.
+
+### Get your credentials
+
+Use your [Agora credentials](/credentials#agora-console) to start the Convo AI agent or TEN graph on your backend. Return these values to the app:
 
 | Value | Source |
 | --- | --- |
@@ -18,6 +25,8 @@ Use a different Agora UID for the client, conversational agent, and avatar publi
 
 ## Connect the client
 
+Choose Web, iOS, or Android below. The support matrix lists the published provider coverage, including Flutter.
+
 <Tabs>
 <Tab title="Web">
 
@@ -27,11 +36,12 @@ Install AvatarKit, the Web RTC Adapter, and Agora's Web SDK:
 pnpm add @spatius/avatarkit @spatius/avatarkit-rtc agora-rtc-sdk-ng
 ```
 
-Configure the AvatarKit WebAssembly assets for [Vite or Next.js](/sdk-reference/web-sdk/toolchain), then connect:
+<WebWasm />
+
+Run this shared setup before either connection option:
 
 ```typescript
 import { AvatarManager, AvatarSDK, AvatarView, DrivingServiceMode } from '@spatius/avatarkit'
-import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
 
 await AvatarSDK.initialize(spatiusAppId, {
   drivingServiceMode: DrivingServiceMode.rtc,
@@ -42,6 +52,16 @@ const avatarView = new AvatarView(
   avatar,
   document.getElementById('avatar-container')!,
 )
+await new Promise<void>((resolve) => {
+  avatarView.onFirstRendering = resolve
+})
+```
+
+**Let the adapter own the channel.** Using the ready view above, create the player and connect from a user action:
+
+```typescript
+import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
+
 const player = new AvatarPlayer(new AgoraProvider(), avatarView, {
   logLevel: 'info',
 })
@@ -62,9 +82,9 @@ async function disconnectAvatar() {
 }
 ```
 
-Call the connect flow from a user action so the browser can request microphone permission.
+The browser requests microphone permission when you start publishing.
 
-The default `connect()` path lets `AgoraProvider` create and own the Agora client. If your app already owns one, attach the player to it before joining the channel instead. The client must use the H.264 codec. The two paths are mutually exclusive.
+**Use an existing Agora client.** If your app owns the channel, use the following block after the shared first-frame setup. Keep the host's existing microphone publication, or use the microphone lines shown here. [Agora microphone setup](https://docs.agora.io/en/ai/build/build-server-client) Supply an H.264 client, attach before joining, and let your app own audio playback. Choose one connection option per view.
 
 ```typescript
 import AgoraRTC from 'agora-rtc-sdk-ng'
@@ -84,8 +104,13 @@ client.on('user-published', async (user, mediaType) => {
 })
 
 await client.join(agoraAppId, channel, clientToken, clientUid)
+// A host that already publishes its microphone can keep that track.
+const mic = await AgoraRTC.createMicrophoneAudioTrack()
+await client.publish(mic)
 
 async function disconnectAvatar() {
+  mic.stop()
+  mic.close()
   await player.detach()
   await client.leave()
   avatarView.dispose()
@@ -116,7 +141,7 @@ pod 'AvatarKitRTC'
 
 Then run `pod install --repo-update`.
 
-Initialize AvatarKit in RTC mode, load the Avatar, and connect:
+Initialize AvatarKit in RTC mode and mount the Avatar in a visible UIKit container before connecting:
 
 ```swift
 import AvatarKit
@@ -129,6 +154,8 @@ AvatarSDK.initialize(
 
 let avatar = try await AvatarManager.shared.load(id: avatarID)
 let avatarView = AvatarView(avatar: avatar)
+avatarView.frame = container.bounds
+container.addSubview(avatarView)
 let player = AvatarPlayer(
     provider: AgoraProvider(),
     avatarView: avatarView,
@@ -199,7 +226,7 @@ implementation("io.agora.rtc:full-sdk:4.5.2")
 
 Use the latest stable release from [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc). The RTC package does not bring in Agora's SDK, so your app must declare it. Use Agora 4.5.2: Agora 4.6.x is not supported.
 
-Initialize AvatarKit in RTC mode, load the Avatar, then connect the player:
+Initialize AvatarKit in RTC mode, load the Avatar, add its view to a visible `ViewGroup` named `container`, then connect the player:
 
 ```kotlin
 import ai.spatius.avatarkit.AvatarSDK
@@ -225,6 +252,7 @@ AvatarManager.initialize(context)
 val avatar = AvatarManager.load(avatarId) ?: error("Avatar load failed")
 val avatarView = AvatarView(context)
 avatarView.init(avatar, lifecycleScope)
+container.addView(avatarView)
 
 val player = AvatarPlayer(
     provider = AgoraProvider(context),
@@ -352,10 +380,29 @@ player.subscribe { event ->
 </Tab>
 </Tabs>
 
+## Check it works
+
+1. **Channel joined.** Check that the client, conversational agent, and Avatar publisher are in the same channel with three distinct UIDs. If the client cannot join, [check the token](/resources/troubleshooting#my-token-is-rejected).
+2. **Reply audible.** Ask a question. If you hear no answer, check microphone permission, playback ownership, and the TTS rate.
+3. **Mouth follows speech.** Watch the reply in the app's Avatar view. If the Avatar stays still or the voice echoes, check audio and motion playback.
+
+## Troubleshooting
+
+| Symptom | Check and repair |
+| --- | --- |
+| A participant fails to join | Match its token to the channel and UID. Issue different tokens for the client, agent, and Avatar publisher. |
+| Nobody hears the user | Check microphone permission. On the adapter-owned path, start publishing. On the host-owned path, publish from the host. |
+| Agent replies but playback is silent or distorted | Match the avatar provider's sample rate to the agent's TTS output. For a host-owned channel, check the remote audio subscription and play the track once. |
+| Web view stays blank | Inspect the WASM response, wait for the first frame, and attach a host-owned H.264 client before joining. |
+
+## Before production
+
+Move token signing and agent startup to your authenticated backend. Keep the Agora App Certificate and Spatius API Key there. Assign distinct UIDs and issue tokens scoped to the production channel. For a native scenario demo, replace its development backend. Complete the [production checklist](/production/checklist).
+
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Scenario demo" icon="github" href="https://github.com/spatius-ai/spatius-scenario-demo" />
-  <Card title="Integration demo" icon="github" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/agora-demo" />
-  <Card title="Client lifecycle" icon="arrows-rotate" href="/concepts/lifecycle" />
+  <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
+  <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
+  <Card title="Provider support matrix" icon="book" href="/reference/sdk-capabilities#integration-support" />
 </CardGroup>

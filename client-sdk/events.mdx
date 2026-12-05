@@ -1,0 +1,166 @@
+---
+title: "Events"
+description: "Find the callbacks and events for connection, playback, rendering, and errors on each client."
+---
+
+Playback state describes the Avatar’s speech output. It does not tell you whether the visitor is speaking. Track [connection and playback separately](/concepts/lifecycle#state-and-events). In Direct mode the controller reports the Motion Server connection. With RTC, observe the provider for connectivity and the player for speech.
+
+## Web · AvatarKit
+
+Find the signatures in the [platform reference](/sdk-reference/web-sdk/reference).
+
+| Event or callback | When it fires | Data |
+| --- | --- | --- |
+| `onConnectionState` | The Direct Mode connection changes. | `ConnectionState` · `disconnected`, `connecting`, `connected`, `failed` |
+| `onConversationState` | Playback begins a transition. | `ConversationState` · `idle`, `playing`, `paused` |
+| `onAnimationState` | The animation type changes. | `AnimationType` · `idle`, `fallback` |
+| `onPlaybackStall` | Playback pauses or resumes as motion data runs out or returns in `strictSync` mode. | `stalled` · `true` when stalled, `false` on recovery |
+| `onError` | The controller reports an error. | `AvatarError` · `code`, `message` |
+| `onProgress` | Avatar assets are downloading, have loaded, or failed to load. | `LoadProgressInfo` · `type`, optional `progress` (0–1) and `error` |
+| `onFirstRendering` | The view renders its first frame. | No arguments |
+| `onFrameRateInfo` | The controller reports aggregated frame-rate metrics with monitoring enabled. | `FrameRateInfo` |
+| `AvatarSDK.onRenderQualityChanged` | Automatic adjustment changes the render quality tier. | `RenderQuality`, `RenderQualityChangeReason` |
+
+```typescript
+// Connection state changes
+controller.onConnectionState = (state: ConnectionState) => {
+  // 'disconnected' | 'connecting' | 'connected' | 'failed'
+}
+
+// Conversation state changes
+controller.onConversationState = (state: ConversationState) => {
+  // 'idle' | 'playing' | 'paused'
+}
+
+// Error events
+controller.onError = (error: AvatarError) => {
+  console.error('Error:', error.code, error.message)
+}
+
+// Animation type changes
+controller.onAnimationState = (type: AnimationType) => {
+  // 'idle' | 'fallback'
+}
+
+// Only fires when frameStarvationMode is FrameStarvationMode.strictSync
+controller.onPlaybackStall = (stalled: boolean) => {
+  console.log('Playback stalled:', stalled)
+}
+```
+
+## Web · RTC Adapter
+
+Find the signatures in the [platform reference](/sdk-reference/web-sdk/rtc-adapter).
+
+| Event or callback | When it fires | Data |
+| --- | --- | --- |
+| `connected` | A managed provider connects. | No arguments |
+| `disconnected` | A managed provider disconnects. | No arguments |
+| `error` | The provider reports an error. | `Error` |
+| `connection-state-changed` | The provider connection changes. | `disconnected`, `connecting`, `connected`, `reconnecting`, `failed` |
+| `stalled` | The motion data stream stalls and the Avatar returns to idle. | No arguments |
+| `conversation-state-changed` | The first frame of a response appears or the Avatar returns to idle. Fires once per change. | `RTCConversationState` · `idle`, `speaking` |
+
+```typescript
+const recover = () => {
+  void player.reconnect()
+}
+
+player.on('stalled', recover)
+player.off('stalled', recover)
+```
+
+## iOS
+
+Find the signatures in the [platform reference](/sdk-reference/ios-sdk/api-reference).
+
+| Event or callback | When it fires | Data |
+| --- | --- | --- |
+| `onConnectionState` | The Direct Mode connection changes. | `connecting`, `connected`, `disconnected`, `failed(Error)` |
+| `onConversationState` | The Avatar enters an idle, playing, or paused state. | `idle`, `playing`, `paused` |
+| `onError` | The controller reports an SDK error. | `AvatarError`, e.g. `renderBlankCanvas` |
+| `onProgress` | The Avatar manager reports loading progress. | Loading progress via the optional `ProgressHandler`. Its argument fields are unspecified. |
+| `onFirstRendering` | The Avatar view renders its first frame. | No arguments |
+| `AvatarSDK.onRenderQualityChanged` | Automatic adjustment changes the reported render quality tier. | `RenderQuality`, `RenderQualityChangeReason` |
+| [`.conversationStateChanged`](/agora-convoai/client#show-when-the-avatar-is-speaking) | In an Agora RTC session, the Avatar starts speaking on screen or returns to idle. | `.idle`, `.speaking` |
+
+```swift
+AvatarSDK.onRenderQualityChanged = { quality, reason in
+    print("Render quality: \(quality), \(reason)")
+}
+AvatarSDK.setAutoRenderQuality(enabled: true, options: AutoRenderQualityOptions(maxQuality: .high))
+```
+
+```swift
+player.subscribe { event in
+    if case .conversationStateChanged(let state) = event {
+        setSpeaking(state == .speaking)
+    }
+}
+
+// Current value: player.conversationState (.idle or .speaking)
+```
+
+## Android
+
+Find the signatures in the [platform reference](/sdk-reference/android-sdk/api-reference).
+
+| Event or callback | When it fires | Data |
+| --- | --- | --- |
+| `onConnectionState` | The Direct Mode connection changes. | `Connecting`, `Connected`, `Disconnected`, `Failed(Exception)` |
+| `onConversationState` | The Avatar enters an idle, playing, or paused state. | `Idle`, `Playing`, `Paused` |
+| `onError` | The controller reports an SDK error. | `AvatarError`, e.g. `RenderBlankCanvas` |
+| `onProgress` | The Avatar manager reports loading progress. | `LoadProgress` · `Downloading(Float)` (0–1), `Completed`, `Failed(Throwable)` |
+| `AvatarSDK.onRenderQualityChanged` | Automatic adjustment changes the reported render quality tier. | `RenderQuality`, `RenderQualityChangeReason` |
+| `AvatarPlayerEvent.ConversationStateChanged` | In an Agora RTC session, the Avatar starts speaking on screen or returns to idle. | `event.state` · `IDLE`, `SPEAKING` |
+
+```kotlin
+AvatarSDK.onRenderQualityChanged = { quality, reason ->
+    Log.i("Avatar", "Render quality: $quality, $reason")
+}
+AvatarSDK.setAutoRenderQuality(true, AutoRenderQualityOptions(maxQuality = RenderQuality.HIGH))
+```
+
+```kotlin
+import ai.spatius.avatarkit.rtc.AvatarPlayerEvent
+import ai.spatius.avatarkit.rtc.RTCConversationState
+
+player.subscribe { event ->
+    if (event is AvatarPlayerEvent.ConversationStateChanged) {
+        setSpeaking(event.state == RTCConversationState.SPEAKING)
+    }
+}
+
+// Current value: player.conversationState (IDLE or SPEAKING)
+```
+
+## Flutter
+
+Find the signatures in the [platform reference](/sdk-reference/flutter-sdk/api-reference).
+
+| Event or callback | When it fires | Data |
+| --- | --- | --- |
+| `onPlatformViewCreated` | The platform view is ready. | `AvatarController` |
+| `onConnectionState` | The Direct Mode connection changes. | `state`, `errorMessage` |
+| `onConversationState` | The Avatar’s playback state changes. | `state` |
+| `onError` | The controller reports an error. | `AvatarError`, e.g. `renderBlankCanvas` |
+| `onProgress` | The Avatar manager reports loading progress. | `progress` |
+| `AvatarSDK.onRenderQualityChanged` | Automatic adjustment changes the reported tier. | `quality`, `reason` (`autoDowngrade` or `autoUpgrade`) |
+
+```dart
+void onAvatarViewCreated(AvatarController controller) {
+  controller.onConnectionState = (state, errorMessage) {
+    // Observe Direct Mode connection state.
+  };
+
+  controller.onConversationState = (state) {
+    // Observe avatar playback state.
+  };
+
+  controller.onError = (error) {
+    // Log or surface AvatarError.
+  };
+}
+```
+
+During asset loading, `load` and `derive` throw `AvatarError` for known SDK failures and `PlatformException` for other failures.

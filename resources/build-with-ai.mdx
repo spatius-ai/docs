@@ -1,0 +1,79 @@
+---
+title: "Build with AI"
+description: "Install the Spatius skills, connect your assistant to the docs, and give it a first-conversation task with observable checks."
+---
+
+## What you'll build
+
+For a hosted conversation, give your assistant the [Persona quickstart](/persona/quickstart). Ask it to guide you from Studio through a visitor call. For a website, use the code Studio supplies in **Integrate → Embed**. Use the LiveKit task below when you want to operate your own agent. For video, ask for a playable MP4.
+
+## Before you start
+
+For the LiveKit starter, use a coding assistant with terminal access and Node.js 22.12 or newer. For a real conversation you'll need Python 3.11–3.14, uv, and the [Spatius and LiveKit credentials](/credentials) for your app. Enter secrets in the generator's terminal setup. Keep API keys out of chat, browser code, and version control.
+
+## Steps
+
+### Give the assistant the docs and starter skills
+
+For a local app, run these commands in your project environment:
+
+```sh
+npx skills add https://docs.spatius.ai
+npx skills add spatius-ai/create-spatius-app --skill create-spatius-app
+```
+
+The first skill covers integration and credentials. The second helps the assistant generate an app. Configure `https://docs.spatius.ai/mcp` as an HTTP MCP server in your assistant for documentation lookup. If your assistant can fetch URLs, give it the [AI index](https://docs.spatius.ai/llms.txt) for discovery. Read the [Spatius skill](https://docs.spatius.ai/skill.md) for route-specific checks.
+
+### Paste this task into your coding assistant
+
+**Hosted Persona**
+
+```text
+Guide me through the Studio quickstart at https://docs.spatius.ai/persona/quickstart.
+Help me publish a Persona and check its share link as a visitor. For my website,
+use the iframe code Studio supplies and test the actual permitted host.
+```
+
+**My own LiveKit agent**
+
+```text
+Build a local Web app where I can speak to a Spatius Avatar using LiveKit.
+Start from https://docs.spatius.ai/livekit-agents/quickstart (or the minimal
+LiveKit Inference worker and Web client in https://docs.spatius.ai/livekit-agents/server
+and https://docs.spatius.ai/livekit-agents/client).
+Keep all API keys and signing secrets on the server, bind local endpoints to
+127.0.0.1, and ask me to configure secrets locally instead of hardcoding them.
+Use explicit named dispatch for the Python worker, configure Vite or Next.js so
+AvatarKit WASM serves as application/wasm, and wait for onFirstRendering before
+creating or connecting AvatarPlayer.
+Show me how to run the app locally and verify the page, room join, worker job,
+first frame, and one spoken reply with synchronized lip movement.
+```
+
+### Apply the rules for the task you chose
+
+- **Avatar integration.** Motion Server produces motion data and AvatarKit renders locally. Your voice platform or app supplies the speech and conversation logic.
+- **RTC.** Use a provider token for the room or channel. Wait for the first frame before creating the Web player. Use the AvatarKit page to inspect the Avatar.
+- **Direct Mode.** Have your backend issue a regional Spatius Session Token. Supply the Avatar's reply audio in the configured format, and close the controller once a single turn finishes to stop billing.
+- **Asynchronous API.** With the relevant API access, submit a job from your backend, poll the `jobId`, and use the resulting `avatarId` or MP4 `videoUrl`. Read exact fields from the operation's `.md` page or its OpenAPI JSON. [Spatius API](/api-reference/overview)
+- **Existing app.** Ask the assistant to use your current provider, keep its token and microphone ownership, and identify its versions before changing dependencies. [Changelog](/resources/versions)
+
+## Check it works
+
+For a hosted Persona, check the published link or website as a visitor. For an Avatar integration, the assistant can find the correct guide and name which credential the browser receives. In the generated app, start a conversation and ask an original question. Check that the worker accepts the room and that the visible Avatar answers the question aloud in sync.
+
+## Troubleshooting
+
+| Symptom | Cause to check | How to fix it |
+| --- | --- | --- |
+| The assistant guesses a request field | It only read the aggregated docs. | Give it the endpoint's single-page Markdown or the linked OpenAPI JSON and ask it to quote the field path. |
+| The assistant asks for a Gemini key | It chose the separate Gemini integration demo. | Point it back to the pinned LiveKit starter in the prompt. |
+| The assistant reports success after creating files | It stopped before a real session. | Ask it to identify the last observed checkpoint and use the app to verify the remaining ones. |
+
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Your first Web conversation" icon="microphone" href="/livekit-agents/quickstart" />
+  <Card title="Troubleshoot by symptom" icon="wrench" href="/resources/troubleshooting" />
+</CardGroup>
