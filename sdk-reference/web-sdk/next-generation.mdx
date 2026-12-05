@@ -1,30 +1,30 @@
 ---
-title: "Web SDK next-generation beta"
-sidebarTitle: "Next-generation beta"
-description: "Install the Web beta and integrate next-generation avatars, listening, emotions, and RTC callbacks."
+title: "Web SDK next-generation alpha"
+sidebarTitle: "Next-generation alpha"
+description: "Install the Web alpha and integrate next-generation avatars, listening, emotions, and RTC callbacks."
 ---
 
 <Warning>
-This page covers the next-generation Web beta. The other Web reference pages describe the stable release. Upgrade both Web packages together; do not combine the beta RTC adapter with the stable core SDK. These beta APIs do not establish feature parity with iOS, Android, or Flutter.
+This page covers the next-generation Web alpha. The other Web reference pages describe the stable release. Upgrade both Web packages together; do not combine the alpha RTC adapter with the stable core SDK. These alpha APIs do not establish feature parity with iOS, Android, or Flutter.
 </Warning>
 
 ## Requirements and installation
 
-Use a browser with WebGPU available over HTTPS or localhost. This beta does not provide a WebGL fallback. Your avatar must have next-generation assets and access to the matching Motion Server. An existing avatar ID alone does not establish compatibility; confirm its asset and driving configuration with your Spatius contact.
+Use a browser with WebGPU available over HTTPS or localhost. This alpha does not provide a WebGL fallback. Your avatar must have next-generation assets and access to the matching Motion Server. An existing avatar ID alone does not establish compatibility; confirm its asset and driving configuration with your Spatius contact.
 
-For RTC, install both beta packages and the LiveKit client:
+For RTC, install both alpha packages and the LiveKit client:
 
 ```bash
-npm install @spatius/avatarkit@beta @spatius/avatarkit-rtc@beta livekit-client
+npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
 ```
 
-Keep a lockfile after testing. Check the published [RTC package peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when selecting provider versions. For Direct Mode Integration, install only `@spatius/avatarkit@beta`.
+Keep a lockfile after testing. Check the published [RTC package peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when selecting provider versions. For Direct Mode Integration, install only `@spatius/avatarkit@alpha`.
 
-The beta integration below uses LiveKit. Agora requires separate validation of compressed motion data reception with the selected Agora client. A patch applied in a demo is not included automatically in the published adapter.
+The alpha integration below uses LiveKit. Agora requires separate validation of compressed motion data reception with the selected Agora client. A patch applied in a demo is not included automatically in the published adapter.
 
 ### Build configuration
 
-For Vite, add the beta package's plugin to your existing plugins:
+For Vite, add the alpha package's plugin to your existing plugins:
 
 ```typescript title="vite.config.ts"
 import { defineConfig } from 'vite'
@@ -33,7 +33,7 @@ import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
 export default defineConfig({ plugins: [avatarkitVitePlugin()] })
 ```
 
-This beta embeds its renderer WebAssembly module. The stable toolchain page's instructions to copy two separate renderer WASM files do not apply to this package. Keep the plugin from the same installed beta package so its dependency handling matches the runtime.
+This alpha embeds its renderer WebAssembly module. The stable toolchain page's instructions to copy two separate renderer WASM files do not apply to this package. Keep the plugin from the same installed alpha package so its dependency handling matches the runtime.
 
 ## RTC setup
 
@@ -92,7 +92,7 @@ Microphone publishing is separate from connecting: use `await player.startPublis
 
 With the matching LiveKit server controls, the adapter applies `userSpeakStart`, `userSpeakEnd`, and `setExpression` to the avatar's listening and reply preparation. The application does not need to repeat those controls through `setListening()`. Without server controls, the client cannot infer when the user starts or stops speaking from the avatar's reply audio.
 
-`triggerReaction` is observable through `conversation-updated`, but this beta does not render that reaction. Do not use receipt of that event as confirmation that a reaction played.
+`triggerReaction` is observable through `conversation-updated`, but this alpha does not render that reaction. Do not use receipt of that event as confirmation that a reaction played.
 
 ### RTC callbacks
 
@@ -117,11 +117,11 @@ player.on('stalled', context => {
 
 `conversationId` identifies local playback and can be `null` before playback. For `emotion-changed` and `stalled`, `reqId` is the latest accepted control request ID and can also be `null`. These two IDs are independent: **they are not a verified mapping between a control request and a displayed frame**. Do not use their equality or simultaneous presence to associate billing or reply completion.
 
-Use `emotion-changed` for the beta's displayed `idle` / `speaking` state. Do not copy the stable adapter's `conversationState` getter or `conversation-state-changed` event into this beta integration. Connection events remain separate from displayed emotion events. Remove listeners with `player.off(event, handler)` using the same handler reference.
+Use `emotion-changed` for the alpha's displayed `idle` / `speaking` state. Do not copy the stable adapter's `conversationState` getter or `conversation-state-changed` event into this alpha integration. Connection events remain separate from displayed emotion events. Remove listeners with `player.off(event, handler)` using the same handler reference.
 
 ## Direct Mode additions
 
-The existing Direct Mode lifecycle still applies: configure the session token, initialize audio from a user gesture, start the controller, and wait for its connected state before sending audio. See [Direct Mode client setup](/direct-mode/client) for the lifecycle; install the beta package and use the following beta signatures.
+The existing Direct Mode lifecycle still applies: configure the session token, initialize audio from a user gesture, start the controller, and wait for its connected state before sending audio. See [Direct Mode client setup](/direct-mode/client) for the lifecycle; install the alpha package and use the following alpha signatures.
 
 ### Reply emotion
 
@@ -172,6 +172,6 @@ view.controller.onEmotionChange = (change, conversationId) => {
 
 `change` has `{ state: 'idle' | 'speaking', emotion: Emotion }`. It describes the displayed result rather than the requested target; transitions count as `idle`. Assigning the callback reports the current value when available. Repeated values for the same conversation are suppressed.
 
-The beta also supplies a second `conversationId: string | null` argument to `onConversationState`, `onAnimationState`, `onCustomAnimationState`, and `onPlaybackStall`. Keep the original first argument of each callback. A closing transition can retain its ending conversation ID; unassociated idle can report `null`.
+The alpha also supplies a second `conversationId: string | null` argument to `onConversationState`, `onAnimationState`, `onCustomAnimationState`, and `onPlaybackStall`. Keep the original first argument of each callback. A closing transition can retain its ending conversation ID; unassociated idle can report `null`.
 
 For RTC applications, subscribe to `player.on('emotion-changed', ...)`; you do not need to subscribe to both layers.
