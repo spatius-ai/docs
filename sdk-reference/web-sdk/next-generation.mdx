@@ -1,0 +1,177 @@
+---
+title: "Web SDK next-generation beta"
+sidebarTitle: "Next-generation beta"
+description: "Install the Web beta and integrate next-generation avatars, listening, emotions, and RTC callbacks."
+---
+
+<Warning>
+This page covers the next-generation Web beta. The other Web reference pages describe the stable release. Upgrade both Web packages together; do not combine the beta RTC adapter with the stable core SDK. These beta APIs do not establish feature parity with iOS, Android, or Flutter.
+</Warning>
+
+## Requirements and installation
+
+Use a browser with WebGPU available over HTTPS or localhost. This beta does not provide a WebGL fallback. Your avatar must have next-generation assets and access to the matching Motion Server. An existing avatar ID alone does not establish compatibility; confirm its asset and driving configuration with your Spatius contact.
+
+For RTC, install both beta packages and the LiveKit client:
+
+```bash
+npm install @spatius/avatarkit@beta @spatius/avatarkit-rtc@beta livekit-client
+```
+
+Keep a lockfile after testing. Check the published [RTC package peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when selecting provider versions. For Direct Mode Integration, install only `@spatius/avatarkit@beta`.
+
+The beta integration below uses LiveKit. Agora requires separate validation of compressed motion data reception with the selected Agora client. A patch applied in a demo is not included automatically in the published adapter.
+
+### Build configuration
+
+For Vite, add the beta package's plugin to your existing plugins:
+
+```typescript title="vite.config.ts"
+import { defineConfig } from 'vite'
+import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
+
+export default defineConfig({ plugins: [avatarkitVitePlugin()] })
+```
+
+This beta embeds its renderer WebAssembly module. The stable toolchain page's instructions to copy two separate renderer WASM files do not apply to this package. Keep the plugin from the same installed beta package so its dependency handling matches the runtime.
+
+## RTC setup
+
+The client lifecycle remains initialize, load, wait for rendering, then connect. Your server must start a matching next-generation avatar session and publish to the same room. Client and server must use the same avatar and region. The browser joins with its own participant identity and short-lived room token; it must not reuse the avatar publisher's identity.
+
+Provide a container with a nonzero size. Call this function from your application's connection flow and handle its rejection. Retain the returned cleanup function for page or component disposal.
+
+```typescript
+import {
+  AvatarManager, AvatarSDK, AvatarView, DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
+
+export async function connectAvatar(
+  container: HTMLElement,
+  appId: string,
+  avatarId: string,
+  connection: { url: string; token: string; roomName: string },
+) {
+  await AvatarSDK.initialize(appId, {
+    drivingServiceMode: DrivingServiceMode.rtc,
+  })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30000)
+      view.onFirstRendering = () => { clearTimeout(timeout); resolve() }
+      view.controller.onError = error => { clearTimeout(timeout); reject(error) }
+    })
+    view.controller.onError = error => console.error(error)
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('error', error => console.error(error))
+    player.on('emotion-changed', change => {
+      console.log(change.state, change.emotion, change.reqId, change.conversationId)
+    })
+    await player.connect(connection)
+    return async () => {
+      try { await player!.disconnect() } finally { view.dispose() }
+    }
+  } catch (error) {
+    try { await player?.disconnect() } finally { view.dispose() }
+    throw error
+  }
+}
+```
+
+Obtain `connection` from your backend. Keep Spatius API Keys and LiveKit signing secrets on the server. Choose the region during initialization as described in [Regions & Endpoints](/api-reference/regions).
+
+The adapter plays remote audio and delivers motion data to the renderer. Do not call `controller.start()` or `controller.send()` for this RTC path, or play a second copy of the remote audio. Follow the browser's user-gesture requirements for audio playback.
+
+Microphone publishing is separate from connecting: use `await player.startPublishing()` and `await player.stopPublishing()` only when your server subscribes to that microphone and processes user speech. Joining a room does not create a speech recognition or conversation service.
+
+### Listening and emotion signals in RTC
+
+With the matching LiveKit server controls, the adapter applies `userSpeakStart`, `userSpeakEnd`, and `setExpression` to the avatar's listening and reply preparation. The application does not need to repeat those controls through `setListening()`. Without server controls, the client cannot infer when the user starts or stops speaking from the avatar's reply audio.
+
+`triggerReaction` is observable through `conversation-updated`, but this beta does not render that reaction. Do not use receipt of that event as confirmation that a reaction played.
+
+### RTC callbacks
+
+```typescript
+player.on('emotion-changed', change => {
+  // state: 'idle' | 'speaking'; transitions are part of idle.
+  console.log(change.state, change.emotion, change.reqId, change.conversationId)
+})
+player.on('conversation-updated', update => {
+  console.log(update.event.type, update.reqId, update.connectionId, update.revision)
+})
+player.on('stalled', context => {
+  console.log(context.reqId, context.conversationId)
+})
+```
+
+| Event | Payload and meaning |
+| --- | --- |
+| `emotion-changed` | `{ state, emotion, reqId, conversationId }`. Reports the displayed emotion and state, including changes during idle. Registration also reports the current value when available. |
+| `conversation-updated` | `{ event, reqId, conversationId, connectionId, revision }`. An accepted LiveKit server control; `reqId` belongs to that control event. |
+| `stalled` | `{ reqId, conversationId }`. Motion data delivery has stalled. |
+
+`conversationId` identifies local playback and can be `null` before playback. For `emotion-changed` and `stalled`, `reqId` is the latest accepted control request ID and can also be `null`. These two IDs are independent: **they are not a verified mapping between a control request and a displayed frame**. Do not use their equality or simultaneous presence to associate billing or reply completion.
+
+Use `emotion-changed` for the beta's displayed `idle` / `speaking` state. Do not copy the stable adapter's `conversationState` getter or `conversation-state-changed` event into this beta integration. Connection events remain separate from displayed emotion events. Remove listeners with `player.off(event, handler)` using the same handler reference.
+
+## Direct Mode additions
+
+The existing Direct Mode lifecycle still applies: configure the session token, initialize audio from a user gesture, start the controller, and wait for its connected state before sending audio. See [Direct Mode client setup](/direct-mode/client) for the lifecycle; install the beta package and use the following beta signatures.
+
+### Reply emotion
+
+```typescript
+import { Emotion } from '@spatius/avatarkit'
+
+const conversationId = view.controller.send(audioData, false, {
+  emotion: Emotion.happy,
+})
+// Continue the same reply; end=true marks its final audio chunk.
+view.controller.send(lastAudioData, true)
+```
+
+```typescript
+send(audioData: ArrayBuffer, end?: boolean, emotionConfig?: EmotionConfig): string | null
+interface EmotionConfig { emotion: Emotion }
+```
+
+`end` defaults to `false`. The first accepted audio input selects the reply emotion and starts preparation; later chunks do not change that selection. Omit the configuration to use the avatar metadata's default emotion. There is no public strength parameter. The method returns the conversation ID, or `null` when it cannot accept the input. An invalid configuration throws `TypeError`; check `onError` for playback or connection errors.
+
+The enum values are `neutral`, `happy`, `sad`, `anger`, `disgust`, `surprise`, and `happy_exaggerated` (`Emotion.happyExaggerated`). Use an emotion supported by the loaded avatar's `availableEmotions`. The early request allows preparation before motion data arrives; it does not guarantee a fixed startup delay or eliminate the opening transition.
+
+### Default idle emotion
+
+```typescript
+view.controller.setDefaultEmotion(Emotion.happy)
+console.log(view.controller.defaultEmotion)
+```
+
+`setDefaultEmotion(emotion: Emotion): void` sets this controller's persistent idle target, initially `Emotion.neutral`. After a reply, the avatar gradually returns to that target. It does not replace the current reply's emotion or set the default for `send()`. Invalid enum values throw `TypeError`; unsupported non-neutral emotions throw `RangeError`.
+
+### Listening
+
+```typescript
+const accepted = view.setListening(true)
+view.setListening(false)
+```
+
+`setListening(active: boolean): boolean` tells the local generator whether the user is speaking. It returns `false` if no usable generator is available. It does not record the microphone, detect speech, or interrupt playback by itself. If your interaction means interrupting a reply, invoke the controller's interruption API separately. Clear listening when the user stops; reply preparation also clears it. Listening is an externally supplied signal, not an automatic stage required before every reply.
+
+### Core callbacks
+
+```typescript
+view.controller.onEmotionChange = (change, conversationId) => {
+  console.log(change.state, change.emotion, conversationId)
+}
+```
+
+`change` has `{ state: 'idle' | 'speaking', emotion: Emotion }`. It describes the displayed result rather than the requested target; transitions count as `idle`. Assigning the callback reports the current value when available. Repeated values for the same conversation are suppressed.
+
+The beta also supplies a second `conversationId: string | null` argument to `onConversationState`, `onAnimationState`, `onCustomAnimationState`, and `onPlaybackStall`. Keep the original first argument of each callback. A closing transition can retain its ending conversation ID; unassociated idle can report `null`.
+
+For RTC applications, subscribe to `player.on('emotion-changed', ...)`; you do not need to subscribe to both layers.
