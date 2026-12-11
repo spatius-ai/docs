@@ -74,11 +74,7 @@ Your business layer can supply the ID in LiveKit dispatch metadata (`ctx.job.met
 
 ## Use a Spectrum Avatar
 
-<Note>
-  The Spectrum examples below require the plugin changes in [Spatius plugin PR #8](https://github.com/spatius-ai/livekit-agents/pull/8). The published plugin does not yet expose these APIs. Upgrading the `spatius` dependency alone does not add them.
-</Note>
-
-`AvatarSession()` keeps using Prism. For a Spectrum Avatar, pass `model="spectrum"` and use its Avatar ID. If your worker calls `spatius.prewarm(proc)`, pass `model="spectrum"` there too.
+`AvatarSession()` uses Prism by default. For a Spectrum Avatar, pass `model="spectrum"` and use its Avatar ID. If your worker prewarms the session, use `spatius.prewarm(proc, model="spectrum")`.
 
 Spectrum follows the user's speaking state from `AgentSession`. The plugin sends speech start and end automatically. A short interjection during Avatar playback does not open a new turn unless LiveKit interrupts playback. Text-only turns need no speech events.
 
