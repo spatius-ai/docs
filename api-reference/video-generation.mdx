@@ -1,13 +1,13 @@
 ---
 title: "Generate a Video"
 sidebarTitle: "Overview"
-description: "Turn an existing Avatar and an audio URL into a downloadable MP4."
+description: "Turn an existing Avatar and audio or a script into a downloadable MP4."
 ---
 
-Submit an Avatar ID and an audio URL, poll the job, and download the MP4 when it is ready. You can also supply a background image and control the output size, framing, color, and idle time.
+Submit an Avatar ID and either an audio URL or a script, poll the job, and download the MP4 when it is ready. You can also supply a background image and control the output size, framing, color, and idle time.
 
 <Note>
-The Video API is in private beta and requires separate access from the Avatar API. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create). Use the same [App ID and API key](/api-reference/authentication) for both APIs once access is enabled.
+Use an [App ID and API key](/api-reference/authentication) from your account. Video API access is available by default, independently of Avatar creation access, subject to your plan, balance, and account restrictions. An administrator can suspend new video requests without removing access to existing jobs.
 </Note>
 
 | Endpoint | Purpose |
@@ -58,13 +58,13 @@ while true; do
 done
 ```
 
-Only `avatarId` and `audioUrl` are required. Add `backgroundUrl`, `name`, or `video` settings when needed. The [Create a Video reference](/api-reference/videos/create-a-video) lists every field and response.
+`avatarId` is required. Supply exactly one of `audioUrl` or `script`. Add `backgroundUrl`, `name`, or `video` settings when needed. The [Create a Video reference](/api-reference/videos/create-a-video) lists every field and response.
 
 ## Access and safe retries
 
 Use a public Avatar, an Avatar actively assigned to your account, or one explicitly allowed for your account. Spatius checks Avatar access when accepting the request and again before rendering.
 
-Apps owned by the same account share video jobs, retry keys, and limits. A job owned by another account returns `404`. Video access can allow reads while creation is paused; removing access also revokes reads.
+Apps owned by the same account share video jobs, retry keys, and limits. A job owned by another account returns `404`. Suspending video creation preserves reads and accepted jobs.
 
 | Creation request | Result |
 | --- | --- |
@@ -84,12 +84,12 @@ Requests accepted before the change to background-based sizing used fixed defaul
 
 | Input | Supported Content-Type | Maximum size | Maximum duration |
 | --- | --- | --- | --- |
-| Audio (WAV) | `audio/wav`, `audio/x-wav`, `audio/wave`, `audio/vnd.wave` | 500 MiB | 20 minutes |
+| Audio | WAV, MP3, M4A, AAC (ADTS), and Ogg Opus; see the Content-Type guidance below. | 500 MiB | 20 minutes |
 | Background image | `image/png`, `image/jpeg`, `image/webp` | 50 MiB | — |
 
 Use public HTTP(S) URLs, including signed URLs. Embedded usernames/passwords and private-network destinations are rejected. Authentication headers are not forwarded to source hosts. Each connection and redirect is checked.
 
-Keep source URLs accessible for the preparation window of up to **30 minutes**; each transfer has a **five-minute** deadline. Only WAV audio inputs up to **20 minutes** long are supported. Empty files and `application/octet-stream` are not supported. Audio decoding and duration checks happen asynchronously, so acceptance does not guarantee a successful render.
+Keep source URLs accessible for the preparation window of up to **30 minutes**; each transfer has a **five-minute** deadline. Supported audio Content-Types include `audio/wav`, `audio/mpeg`, `audio/mp4`, `audio/aac`, and `audio/ogg` or `audio/opus` for Opus. Ogg Vorbis is not supported. The documented production audio limit is **20 minutes**. Empty files and HTML pages are rejected. Generic or unknown Content-Types, including `application/octet-stream`, are checked against the file contents; they do not bypass format validation. Audio decoding and duration checks happen asynchronously, so acceptance does not guarantee a successful render.
 
 ## Presentation settings
 
@@ -99,7 +99,7 @@ Keep source URLs accessible for the preparation window of up to **30 minutes**; 
 | `fit` | `contain` when both dimensions are omitted and the background image's dimensions are available; otherwise `crop`. | `crop`, `contain` |
 | `backgroundColor` | `#000000` | Six-digit RGB hex color. |
 | `backgroundFit` | `cover` | `cover`, `contain`, `stretch` |
-| `leadInSeconds`, `leadOutSeconds` | 0 | Finite numbers from 0 to 60; additional idle time. |
+| `leadInSeconds`, `leadOutSeconds` | 0 | Finite numbers from 0 to 10; additional idle time. |
 
 ### Output sizing
 
@@ -110,7 +110,31 @@ Keep source URLs accessible for the preparation window of up to **30 minutes**; 
 
 An explicit `fit` always takes precedence. For example, a 1920 × 1080 background with `width`, `height`, and `fit` omitted produces a 1920 × 1080 video using `contain`. To request a fixed square output, send `video: {width: 1024, height: 1024, fit: "crop"}`.
 
-Opening and closing transitions are included even when additional idle time is zero. Output duration can therefore exceed audio duration, with timing rounded to video frames. Spatius manages encoding settings.
+Opening and closing transitions are included even when additional idle time is zero. Output duration can therefore exceed audio duration, with timing rounded to video frames. Fixed transitions are not billable; user-specified idle time is billable. Spatius manages encoding settings.
+
+### Free composition
+
+Set `video.avatarPosition` or `video.avatarScale` to position the Avatar freely; either field overrides `fit`. Position `x` and `y` are fractions from 0 to 1 measured from the frame's top-left corner. When only scale is supplied, the center is `(0.5, 0.5)`. Scale ranges from 0.2 to 3 and defaults to 1 when only position is supplied.
+
+The square Avatar layer has side length `min(width, height) × avatarScale`. Its center is `(x × width, y × height)`; content outside the frame is cropped. Omitting both fields preserves the existing `fit` behavior.
+
+```json
+{"video":{"width":1920,"height":1080,"avatarPosition":{"x":0.73,"y":0.5},"avatarScale":0.9}}
+```
+
+## Script input
+
+Instead of `audioUrl`, send `script.text` and `script.voiceId`. Text must be nonblank and at most 30,000 characters. Optional `language` selects the voice language; optional `speed` ranges from 0.6 to 1.5 and defaults to 1. Supply a valid voice ID available to the configured speech service. This API does not expose an API-key voice-list endpoint.
+
+```json
+{
+  "avatarId": "<your-avatar-id>",
+  "script": {"text": "Welcome to our product introduction.", "voiceId": "<your-voice-id>", "language": "en", "speed": 1.0},
+  "video": {"width": 1920, "height": 1080}
+}
+```
+
+Speech synthesis runs asynchronously. Provider availability, voice support, and decoded audio limits can cause a job to fail after acceptance. Synthesized audio is subject to the same 20-minute production audio limit. Audio URL input preserves the source voice.
 
 ## Progress and downloads
 
@@ -124,7 +148,7 @@ Opening and closing transitions are included even when additional idle time is z
 
 Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the [shared pagination rules](/api-reference/errors#pagination). List responses contain summaries without download links.
 
-Output is currently retained for **seven days after render submission**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
+Output is currently retained for **30 days after successful generation**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
 
 If a link refresh returns `503`, retry the detail request; the saved job remains successful. After output expiry, the job returns `expired` without a link, while history remains available. Refreshing a link does not extend retention.
 
@@ -134,8 +158,12 @@ Job failures appear under `job.error`, separately from [HTTP request errors](/ap
 
 | Code | Action |
 | --- | --- |
+| `invalid_source_url` | Use a public media URL; private destinations and unsafe redirects are rejected. |
 | `source_unavailable` | Check that the media URL remains publicly accessible. |
 | `unsupported_media_type`, `empty_media`, `media_too_large` | Fix the file or Content-Type. |
+| `tts_unavailable`, `tts_failed`, `tts_rejected` | Check the script and voice settings; retry only when appropriate. |
+| `insufficient_credits` | Add credits and submit a new job; the full task charge could not be applied. |
+| `pricing_unavailable`, `billing_unavailable`, `audio_duration_unavailable` | No task charge was applied. Retry later or contact support if the problem persists. |
 | `preparation_timeout` | Use a source that can finish within the preparation deadline. |
 | `app_access_revoked`, `avatar_forbidden` | Restore App or Avatar access. |
 | `session_token_expired`, `checksum_mismatch`, `render_failed` | Check `retryable`; submit a new job when appropriate. |
@@ -143,7 +171,7 @@ Job failures appear under `job.error`, separately from [HTTP request errors](/ap
 
 ## Limits
 
-Video access requires explicit account limits. Creation and read counters are independent of the Avatar API, and all Apps owned by one account share them. Accepted jobs count even if they later fail; repeated requests that return an existing job do not count again.
+Video requests use default account limits unless custom limits are configured. Creation and read counters are independent of the Avatar API, and all Apps owned by one account share them. Accepted jobs count even if they later fail; repeated requests that return an existing job do not count again.
 
 | Video limit | Hard ceiling; your configured limit may be lower |
 | --- | --- |
@@ -151,11 +179,15 @@ Video access requires explicit account limits. Creation and read counters are in
 | Reads per minute | 1,200 |
 | Reads per second / burst | 20 / 40 |
 
-The Console API checks video access and request rates. It does not impose an active-video-job quota; the video service manages execution concurrency. Back off after `429` responses.
+Queued and processing jobs share your plan’s active-video limit across all Apps and Studio projects. This is separate from realtime connection concurrency. At capacity, new submissions return HTTP `429` with `concurrency_limit_exceeded`; they are not queued to wait for an account slot. Wait for an existing job to finish. Replaying an accepted request with the same `requestId` and body still returns that job at capacity. The renderer also has a separate shared execution queue. Back off after `429` responses.
 
-The Video API does not reserve Avatar Creations. Video generation costs **300 credits per minute**. Spatius rounds the final video duration up to a whole second and charges 5 credits per second. See [Video Generation Pricing](/pricing/video-generation) for examples.
+The Video API does not reserve Avatar Creations. Video generation costs **300 credits per minute**. Spatius rounds decoded audio plus user-requested idle time up to a whole second and charges 5 credits per second. Fixed transitions are excluded. See [Video Generation Pricing](/pricing/video-generation) for examples.
 
-This version supports URL inputs and polling. Public uploads, developer callbacks, cancellation, text-to-speech, and permanent output storage are not available.
+This version supports URL inputs and polling. Public uploads, developer callbacks, cancellation, and permanent output storage are not available. Script synthesis is supported through `script`.
+
+## Billing records
+
+List and detail responses include `job.billedSeconds`, `job.credits`, and `job.billingStatus` when available. See [Video Generation Pricing](/pricing/video-generation) for the duration formula, refunds, and record-only accounts. Missing billing values on older jobs are unknown, not zero. A failed job alone does not confirm a completed refund.
 
 ## Next steps
 

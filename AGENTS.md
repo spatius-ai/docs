@@ -45,7 +45,7 @@ Top-level structure (Guides tab):
 Other tabs:
 
 - **SDK Reference** → all SDK/reference material: client SDKs, Session Token API pages, shared Regions & Endpoints, and Client Error Handling. This tab is the single place to look up exact classes, methods, enums, request fields, endpoint regions, and error codes.
-- **API Reference** → the public REST Spatius API for programmatic avatar creation and asynchronous video generation. Hand-written pages live in `api-reference/` (overview, authentication, errors); endpoint pages are auto-generated from `openapi/avatar-open-api.json` and `openapi/video-open-api.json` via group-level `openapi` keys in `docs.json`. The Video API guide is `api-reference/video-generation.mdx`; video access and rate counters are independent of Avatar access, and Console has no active-video-job quota.
+- **API Reference** → the public REST Spatius API for programmatic avatar creation and asynchronous video generation. Hand-written pages live in `api-reference/` (overview, authentication, errors); endpoint pages are auto-generated from `openapi/avatar-open-api.json` and `openapi/video-open-api.json` via group-level `openapi` keys in `docs.json`. The Video API guide is `api-reference/video-generation.mdx`; video access and rate counters are independent of Avatar access; queued and processing jobs share the account’s plan-based video concurrency limit.
 
 **Public integration boundary:** Guides expose exactly three integrations under one `Integrations` group: LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two carry the `Recommended` navigation tag. Do not add a fourth integration path or "your own transport" entries. The phrases "Realtime Platform Integrations," "Build with Spatius SDKs," and "Server-Side Integrations" are not user-facing navigation categories.
 
@@ -135,6 +135,10 @@ Do not invent synonyms (e.g. "drive data", "animation stream", "mocap stream", "
 ## Page-bottom CTA convention
 
 Pages that include a follow-up CTA use the heading `## Next steps`. Don't introduce variants like "Get Started", "Go next", "Examples", or "Beyond quickstarts". Each `## Next steps` block contains 1–3 title-only, self-closing `<Card>`s pointing to logical follow-ups; do not repeat destination descriptions inside the cards.
+
+## Video API contract checks
+
+Compare guides, pricing, authentication, shared errors, and the OpenAPI schema against the same published backend tag and renderer release. Runtime validation overrides stale proto comments (for example, idle time is capped at 10 seconds). Separate decoded audio plus requested idle time from final MP4 duration; fixed transitions are not billable. Verify billing field presence and JSON types, record-only usage, completed refunds, and legacy unknown values. For record-only tasks, distinguish usage reversal from returning credits to the balance. Do not expose an internal synthesis limit as an additional public allowance when the deployed renderer enforces a lower limit. Keep unreleased Studio workbench flows separate from released public API features.
 
 ## Source-of-truth for SDK behavior
 

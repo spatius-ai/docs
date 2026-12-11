@@ -28,12 +28,13 @@ Every Spatius API error returns the same JSON envelope, regardless of which endp
 | --- | --- | --- |
 | `400` | `invalid_request` | Malformed request: missing required fields, an invalid ID in the path, a page token that is invalid or does not match `pageSize`, or no active avatar pipeline configured. |
 | `401` | `unauthorized` | Missing or mismatched `X-App-ID` / `X-API-Key` pair. See [Authentication](/api-reference/authentication). |
+| `402` | `insufficient_credits` | Video API: prepaid balance is insufficient. Add credits before a new submission. |
 | `402` | `insufficient_avatar_units` | The account has no Avatar Creations left. View your balance at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations). |
-| `403` | `forbidden` | API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
+| `403` | `forbidden` | Avatar API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
 | `404` | `not_found` | The avatar or job does not exist, or belongs to another account. |
 | `409` | `conflict` | A video `requestId` was reused with different input. Retry the original body or use a new UUID. |
 | `429` | `rate_limit_exceeded` | A rate limit or the rolling 24-hour creation quota was exceeded. |
-| `429` | `concurrency_limit_exceeded` | Avatar API only: too many jobs are queued or processing at once. Wait for an active job to finish. |
+| `429` | `concurrency_limit_exceeded` | Too many jobs are queued or processing for the relevant API. Video and Avatar limits are independent. Wait for an active job to finish. |
 | `500` | `internal_error` | An unexpected server error. Retry with backoff; quote `requestId` if it persists. |
 | `501` | `unsupported_input` | The request uses an input that this API version does not support yet. |
 | `503` | `service_unavailable` | A transient backend failure, including a video download-link refresh failure. Retry the request; a failed link refresh preserves the successful video job. |
@@ -70,7 +71,7 @@ Avatar API limits are enforced per account. Your account may be configured below
 
 Read limits apply to the `GET` endpoints; creation limits apply to `POST /avatars`. When a limit is hit, the API returns `429` with `rate_limit_exceeded` (or `concurrency_limit_exceeded` when the concurrency cap is the binding constraint). Back off and retry — for job polling, an interval of 5–10 seconds stays comfortably within the read limits.
 
-Video counters are independent, and the Console API does not impose a video active-job quota. See [Video limits](/api-reference/video-generation#limits).
+Video rate counters are independent; queued and processing video jobs also count toward the account’s plan-based video concurrency limit. See [Video limits](/api-reference/video-generation#limits).
 
 ## Pagination
 
@@ -82,7 +83,7 @@ All list endpoints (`GET /avatars`, `GET /avatar-jobs`, and `GET /video-jobs`) p
 A `pageSize` above 99 does not return 99 items — it falls back to the default of 20. Request at most 99 to avoid receiving fewer items than you expect.
 </Warning>
 
-To page through results, pass the previous response's `pagination.nextPageToken` as `pagination.pageToken`. An empty `nextPageToken` means there are no more pages. Treat the token as opaque and pass back exactly what you received; do not construct or increment it yourself. An invalid page token is rejected with `400` and `invalid_request`.
+To page through results, pass the previous response's `pagination.nextPageToken` as `pagination.pageToken`. An empty `nextPageToken` means there are no more pages. Follow a nonempty token even when the current page is shorter than `pageSize`; do not derive the final page from `totalCount / pageSize`. Treat the token as opaque and pass back exactly what you received; do not construct or increment it yourself. An invalid page token is rejected with `400` and `invalid_request`.
 
 <Warning>
 Keep `pageSize` the same for every request in a pagination sequence. A token is only valid for the `pageSize` it was issued with, and reusing it with a different `pageSize` is rejected with `400` and `invalid_request`. To change the page size, start again from the first page with no `pageToken`.
