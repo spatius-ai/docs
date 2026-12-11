@@ -1,15 +1,18 @@
 {
   "name": "spatius-docs",
   "private": true,
+  "type": "module",
   "scripts": {
+    "build:preview": "bash scripts/build-preview.sh",
     "test": "node --test tests/*.test.mjs",
     "check": "pnpm run check:spell && pnpm run check:grammar && pnpm run check:links",
     "check:spell": "cspell --config ./cspell.config.yaml --no-progress --show-suggestions \"**/*.{md,mdx}\"",
-    "check:grammar": "vale sync && vale --glob='*.{md,mdx}' .",
+    "check:grammar": "node node_modules/@vvago/vale/index.js && node_modules/@vvago/vale/bin/vale --version && node_modules/@vvago/vale/bin/vale sync && node_modules/@vvago/vale/bin/vale --glob='*.{md,mdx}' .",
     "check:links": "mint broken-links"
   },
   "devDependencies": {
-    "@vvago/vale": "^3.12.0",
+    "@vvago/vale": "3.12.0",
+    "cf": "1.0.0-rc.7",
     "cspell": "^10.0.0",
     "mint": "^4.2.531"
   }

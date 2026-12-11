@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius Video API",
     "version": "1.0.0",
-    "description": "Generate an MP4 from an existing Avatar and an audio URL. Submit a job, poll its status, and download the result. Video API access requires separate account enablement. See the [Video generation guide](/api-reference/video-generation) and [Authentication](/api-reference/authentication)."
+    "description": "Generate an MP4 from an existing Avatar and audio or a script. Submit a job, poll its status, and download the result. Use App credentials; account restrictions, plan concurrency and billing apply. See the [Video generation guide](/api-reference/video-generation) and [Authentication](/api-reference/authentication)."
   },
   "servers": [
     {
@@ -35,7 +35,7 @@
         "tags": [
           "Videos"
         ],
-        "description": "Accepts an Avatar ID and public audio URL, saves a job, and immediately returns its ID. Media processing happens asynchronously; poll the job every 15 seconds until it succeeds, fails, or expires.\n\nVideo access must be enabled separately from Avatar creation. Apps owned by one account share video jobs, retry keys, and independent video rate limits. Accepted jobs count toward creation limits even if processing later fails. The Console API does not impose an active-video-job quota; the video service manages execution concurrency.\n\nUse requestId to retry uncertain submissions without creating another render. A retry returns the existing job's current state. Use a new requestId to render again after a terminal failure.",
+        "description": "Accepts an Avatar ID and exactly one of audioUrl or script. Media processing happens asynchronously; poll every 15 seconds. Queued and processing jobs share the account’s plan-based video concurrency across Apps and Studio projects, separately from realtime connections. New jobs at capacity return 429 concurrency_limit_exceeded. Reuse requestId and the unchanged body to retry uncertain submissions without creating another job or charge, including at capacity. Use a new requestId after a terminal failure. Task billing is applied before rendering; read billingStatus to confirm charges and refunds.",
         "requestBody": {
           "required": true,
           "content": {
@@ -92,6 +92,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientCredits"
           }
         }
       }
@@ -175,7 +178,7 @@
         "tags": [
           "Video Jobs"
         ],
-        "description": "Lists the authenticated account's jobs, newest first. Results contain summaries; use Get a Video Job for download links. Video reads remain available when creation is disabled, as long as video access remains configured.",
+        "description": "Lists the authenticated account's jobs, newest first. Results contain summaries; use Get a Video Job for download links. Video reads remain available when creation is disabled, including when video creation is suspended.",
         "parameters": [
           {
             "$ref": "#/components/parameters/PageSize"
@@ -351,25 +354,34 @@
             "type": "number",
             "format": "double",
             "minimum": 0,
-            "maximum": 60,
+            "maximum": 10,
             "default": 0,
-            "description": "Additional idle time before the opening transition. Must be finite."
+            "description": "Additional idle time before the opening transition. Must be finite. Included in billable duration."
           },
           "leadOutSeconds": {
             "type": "number",
             "format": "double",
             "minimum": 0,
-            "maximum": 60,
+            "maximum": 10,
             "default": 0,
-            "description": "Additional idle time after the closing transition. Must be finite."
+            "description": "Additional idle time after the closing transition. Must be finite. Included in billable duration."
+          },
+          "avatarPosition": {
+            "$ref": "#/components/schemas/AvatarPosition"
+          },
+          "avatarScale": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 3,
+            "default": 1,
+            "description": "Square Avatar layer size relative to the shorter output edge. Setting this or avatarPosition overrides fit. Position defaults to the center when omitted."
           }
         }
       },
       "CreateVideoRequest": {
         "type": "object",
         "required": [
-          "avatarId",
-          "audioUrl"
+          "avatarId"
         ],
         "properties": {
           "avatarId": {
@@ -379,7 +391,7 @@
           },
           "audioUrl": {
             "type": "string",
-            "description": "Audio source in WAV format only, at most 500 MiB and no longer than 20 minutes. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. The source must return a supported Content-Type; application/octet-stream is not supported. See [Media requirements](/api-reference/video-generation#media-requirements).",
+            "description": "Public HTTP(S) audio URL: WAV, MP3, M4A, AAC (ADTS), or Ogg Opus, up to 500 MiB. The documented production audio limit is 20 minutes. Use a direct file URL without embedded credentials. Keep signed URLs valid through preparation (up to 30 minutes); each transfer has a five-minute deadline. Generic Content-Types are checked against file contents; HTML and empty files are rejected. Private IP literals and localhost are rejected before job creation; DNS results and redirects are checked during download. Supply audioUrl or script, never both.",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -387,7 +399,7 @@
           },
           "backgroundUrl": {
             "type": "string",
-            "description": "Optional background image, at most 50 MiB. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. The source must return a supported Content-Type; application/octet-stream is not supported. See [Media requirements](/api-reference/video-generation#media-requirements). Its pixel dimensions determine omitted output dimensions according to the [Output sizing rules](/api-reference/video-generation#output-sizing).",
+            "description": "Optional background image, at most 50 MiB. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. Generic Content-Types are checked against file contents. HTML and empty files are rejected. See [Media requirements](/api-reference/video-generation#media-requirements). Its pixel dimensions determine omitted output dimensions according to the [Output sizing rules](/api-reference/video-generation#output-sizing).",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -406,8 +418,33 @@
           },
           "video": {
             "$ref": "#/components/schemas/VideoSettings"
+          },
+          "script": {
+            "$ref": "#/components/schemas/VideoScript"
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "audioUrl"
+            ],
+            "not": {
+              "required": [
+                "script"
+              ]
+            }
+          },
+          {
+            "required": [
+              "script"
+            ],
+            "not": {
+              "required": [
+                "audioUrl"
+              ]
+            }
+          }
+        ]
       },
       "CreateVideoResponse": {
         "type": "object",
@@ -469,20 +506,7 @@
         "properties": {
           "stage": {
             "type": "string",
-            "description": "Current progress stage. This is not a percentage or a completion-time estimate.",
-            "enum": [
-              "queued",
-              "downloading",
-              "uploading_assets",
-              "submitting",
-              "driving",
-              "rendering",
-              "encoding",
-              "uploading",
-              "completed",
-              "failed",
-              "expired"
-            ]
+            "description": "Current progress stage. This is not a percentage or a completion-time estimate. For example downloading, synthesizing, rendering, or completed. Handle other stage strings without failing."
           }
         }
       },
@@ -538,8 +562,38 @@
           },
           "expiresAt": {
             "type": "string",
-            "description": "Output retention deadline, when known. Currently seven days after render submission, rather than completion. Job history remains available after expiry.",
+            "description": "Output retention deadline. Successful output is retained for 30 days after completion; use this timestamp as authoritative. History remains available after expiry.",
             "format": "date-time"
+          },
+          "billedSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Decoded audio plus requested lead-in/out time, summed and rounded up to a whole second. Fixed transitions are excluded. Omitted when unknown."
+          },
+          "credits": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Stored whole-credit task amount, encoded as a decimal string. Present for record-only usage as well as balance charges. On refund, this remains the original amount; missing is unknown, not zero."
+          },
+          "billingStatus": {
+            "type": "string",
+            "enum": [
+              "",
+              "none",
+              "charged",
+              "refunded",
+              "recorded"
+            ],
+            "description": "none: no task charge; charged: applied and not marked refunded; refunded: refund confirmed; recorded: usage recorded without balance deduction (including postpaid/unlimited accounts). Empty or absent on legacy tasks means unknown. Generation failure alone is not proof of refund."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "api",
+              "studio"
+            ],
+            "description": "Job creation source. Account history can include jobs from either source."
           }
         }
       },
@@ -614,7 +668,9 @@
                   "conflict",
                   "rate_limit_exceeded",
                   "service_unavailable",
-                  "internal_error"
+                  "internal_error",
+                  "insufficient_credits",
+                  "concurrency_limit_exceeded"
                 ]
               },
               "message": {
@@ -626,6 +682,57 @@
                 "description": "Unique identifier for this request. Quote it when contacting support."
               }
             }
+          }
+        }
+      },
+      "AvatarPosition": {
+        "type": "object",
+        "description": "Avatar center as frame fractions measured from the top-left. Setting this overrides fit; omitted coordinates are zero.",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0
+          }
+        }
+      },
+      "VideoScript": {
+        "type": "object",
+        "required": [
+          "text",
+          "voiceId"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000,
+            "description": "Nonblank text to synthesize."
+          },
+          "voiceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A valid voice ID available to the configured speech service. No API-key voice-list endpoint is exposed."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 16,
+            "description": "Optional voice language, for example en. Defaults to the voice language."
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.6,
+            "maximum": 1.5,
+            "default": 1
           }
         }
       }
@@ -666,7 +773,7 @@
         }
       },
       "Forbidden": {
-        "description": "Video access is absent, creation is disabled, or Avatar access is denied. Disabling creation alone preserves reads.",
+        "description": "Video creation is suspended, or Avatar access is denied. Suspending creation preserves reads and accepted jobs.",
         "content": {
           "application/json": {
             "schema": {
@@ -675,7 +782,7 @@
             "example": {
               "error": {
                 "code": "forbidden",
-                "message": "Video API access is not configured.",
+                "message": "Video API access is suspended.",
                 "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
               }
             }
@@ -717,7 +824,7 @@
         }
       },
       "RateLimited": {
-        "description": "An independent video request limit was exceeded. Back off before retrying.",
+        "description": "A video request-rate limit (rate_limit_exceeded) or the account’s active-video limit (concurrency_limit_exceeded) was exceeded. Back off for rate limits; wait for an active job to finish for concurrency limits. Same-request replays do not create a new job.",
         "content": {
           "application/json": {
             "schema": {
@@ -761,6 +868,23 @@
               "error": {
                 "code": "internal_error",
                 "message": "An internal error occurred.",
+                "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+              }
+            }
+          }
+        }
+      },
+      "InsufficientCredits": {
+        "description": "Prepaid credit balance is insufficient. Add credits before creating a new job.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "insufficient_credits",
+                "message": "Insufficient credits",
                 "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
               }
             }

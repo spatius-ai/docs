@@ -45,7 +45,7 @@ Top-level structure (Guides tab):
 Other tabs:
 
 - **SDK Reference** → all SDK/reference material: client SDKs, Session Token API pages, shared Regions & Endpoints, and Client Error Handling. This tab is the single place to look up exact classes, methods, enums, request fields, endpoint regions, and error codes.
-- **API Reference** → the public REST Spatius API for programmatic avatar creation and asynchronous video generation. Hand-written pages live in `api-reference/` (overview, authentication, errors); endpoint pages are auto-generated from `openapi/avatar-open-api.json` and `openapi/video-open-api.json` via group-level `openapi` keys in `docs.json`. The Video API guide is `api-reference/video-generation.mdx`; video access and rate counters are independent of Avatar access, and Console has no active-video-job quota.
+- **API Reference** → the public REST Spatius API for programmatic avatar creation and asynchronous video generation. Hand-written pages live in `api-reference/` (overview, authentication, errors); endpoint pages are auto-generated from `openapi/avatar-open-api.json` and `openapi/video-open-api.json` via group-level `openapi` keys in `docs.json`. The Video API guide is `api-reference/video-generation.mdx`; video access and rate counters are independent of Avatar access; queued and processing jobs share the account’s plan-based video concurrency limit.
 
 **Public integration boundary:** Guides expose exactly three integrations under one `Integrations` group: LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two carry the `Recommended` navigation tag. Do not add a fourth integration path or "your own transport" entries. The phrases "Realtime Platform Integrations," "Build with Spatius SDKs," and "Server-Side Integrations" are not user-facing navigation categories.
 
@@ -136,8 +136,26 @@ Do not invent synonyms (e.g. "drive data", "animation stream", "mocap stream", "
 
 Pages that include a follow-up CTA use the heading `## Next steps`. Don't introduce variants like "Get Started", "Go next", "Examples", or "Beyond quickstarts". Each `## Next steps` block contains 1–3 title-only, self-closing `<Card>`s pointing to logical follow-ups; do not repeat destination descriptions inside the cards.
 
+## Video API contract checks
+
+Compare guides, pricing, authentication, shared errors, and the OpenAPI schema against the same published backend tag and renderer release. Runtime validation overrides stale proto comments (for example, idle time is capped at 10 seconds). Separate decoded audio plus requested idle time from final MP4 duration; fixed transitions are not billable. Verify billing field presence and JSON types, record-only usage, completed refunds, and legacy unknown values. Keep unreleased Studio workbench flows separate from released public API features.
+
 ## Source-of-truth for SDK behavior
 
 When documenting SDK behavior, the authoritative source is the published SDK source — not memory, not the existing docs. Verify method names and semantics against the SDK before asserting them in a concept page.
 
 Do not hardcode concrete SDK or package versions in user-facing documentation. Prefer unversioned package-manager commands, latest-release links, or a `<latest-version>` placeholder when manifest syntax requires a version. Link to published package metadata for compatibility ranges. API/protocol versions, toolchain requirements, and lockfile versions are not subject to this rule.
+
+## SDK release documentation scope
+
+Public SDK pages cover mainline GA releases only. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no beta suffix or is publicly downloadable.
+
+Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then check the changed versions, links and requirements against published mainline source. Search the diff for `compat`, `kt16`, `ios13`, `xcode15` and `特供` and review matches in context. Keep ordinary mainline toolchain requirements supported by mainline evidence. Record the mainline release and PR, or mark the documentation step not applicable for a special build.
+
+## Public SDK API coverage check
+
+For each newly published public API, compare the release-tag source and changelog against the relevant navigable API reference page. Record the method name, signature, defaults, return type, errors and lifecycle semantics, including platform differences such as asynchronous Flutter calls. Verify the exact method name appears in the page and the page is listed in `docs.json`. Record the source release tag and page in the PR; passing site checks alone does not establish API coverage.
+
+## Reproducible documentation checks
+
+Run the grammar check through `pnpm run check:grammar`, which installs and invokes the project-local Vale binary explicitly. Keep the Vale version and rule-package URLs pinned; upgrade and validate them together. When local and CI results differ, compare the actual executable versions and downloaded rules before changing content or disabling checks. Verify the latest PR commit's CI result before reporting that PR checks passed.

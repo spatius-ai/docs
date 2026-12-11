@@ -1,24 +1,21 @@
 ---
 title: "Video Generation Pricing"
 sidebarTitle: "Video Generation"
-description: "Estimate video generation usage at 250 credits per minute."
+description: "Video generation costs 300 credits per minute, billed in whole seconds."
 ---
 
-<Note>
-This page describes existing private-beta pricing, except for the explicitly marked [planned product pricing](#planned-product-pricing-not-released). The update is not released; existing customers should confirm their current terms with support.
-</Note>
-
-Video generation consumes **250 credits per minute**. It uses an existing Avatar and audio to produce a downloadable video.
+Video generation costs **300 credits per minute** (5 credits per second). To estimate the charge, add decoded audio duration, `leadInSeconds`, and `leadOutSeconds`, round the sum up to a whole second, then multiply by 5. Fixed opening and closing transitions are not charged. Use the returned billing record for the actual task amount, including any account-specific pricing.
 
 ## Credit estimates
 
-| Video duration | Credits |
+| Billable input duration (audio plus requested idle time) | Credits |
 | --- | --- |
-| 1 minute | 250 |
-| 10 minutes | 2,500 |
-| 20 minutes | 5,000 |
+| 1 minute | 300 |
+| 62.4 seconds | 315 (63 seconds × 5) |
+| 10 minutes | 3,000 |
+| 20 minutes | 6,000 |
 
-For budgeting, multiply the duration in minutes by 250. These examples illustrate the per-minute rate, not minimum charges or rounding rules. Input audio can be at most 20 minutes long.
+Input audio can be at most 20 minutes long. The final video can be longer than the billable duration because it also includes fixed transitions.
 
 See [Realtime Avatar Pricing](/pricing/realtime-avatar) for subscription prices and included credits. The realtime minute equivalents listed there are not video generation minute allowances.
 
@@ -28,23 +25,27 @@ Generating a video does not reserve an Avatar Creation. If you need a new custom
 
 ## Access and limits
 
-The Video API is in private beta and requires separate access from the Avatar API. A credit balance alone does not enable video generation. Request access through [Spatius Studio feedback](https://app.spatius.ai/feedback/create).
+Use an App ID and API key from your account. Video access is available by default and is independent of Avatar creation access. Your current plan determines active-video concurrency; account suspension, balance checks, and request limits still apply.
 
 Video API request limits are separate from credit consumption. See [Generate a Video](/api-reference/video-generation) for access requirements, request limits, and the create-and-download workflow.
 
-## Planned product pricing (not released)
+## Charges and refunds
 
-The planned rate is **5 credits per second**, or **300 credits per minute**, for Studio and API generation. Round the full output duration, including opening and closing idle time, up to a whole second: 62.4 seconds means `63 × 5 = 315 credits`. The realtime driving rate of 10 credits per minute applies only to realtime driving.
+The API checks prepaid balance when accepting a new job. Once decoded audio duration is known, it applies the full task charge before rendering. Insufficient balance at that stage fails the job without applying that charge. Reusing the same `requestId` and unchanged body does not create another job or charge.
 
-| Planned plan rules | Video concurrency | Output watermark | Credits |
-| --- | --- | --- | --- |
-| Free | 1 | Yes | Deducted |
-| Paid subscriptions | 10 | No | Deducted |
-| Enterprise | Configured per account | No | Recorded for monthly settlement; no balance deduction |
+Terminal generation failure, including an unresolved submission that expires without output, triggers a full task refund. Refund recovery may take time: use `billingStatus`, not generation status, to confirm completion. Successful output expiry does not refund a completed video.
 
-Normal accounts with fewer than 5 credits are intended to be rejected before job creation. Once audio duration is known, the full charge is applied before rendering; insufficient balance means failure without a charge. Terminal generation failure returns the full charge. Preview, uploads, copying, and editing have no separate charge; script synthesis is included. Deleting a completed project or reaching output expiry does not refund a successful video.
+| `billingStatus` | Meaning |
+| --- | --- |
+| `none` | No task charge has been applied. |
+| `charged` | The task charge was applied and has not been marked refunded. |
+| `refunded` | The task billing record confirms a refund. The `credits` field remains the original task amount. |
+| `recorded` | Usage is recorded without deducting the credit balance, such as postpaid or unlimited accounts. It does not mean usage was absent or that every such account has unlimited service. |
+| Missing or empty | Legacy or unavailable task billing information. Do not interpret it as zero or a refund. |
 
-These are launch targets, not current billing terms. Task billing, refunds, and recovery are implemented in the integrated backend; production rollout and validation remain required. Same-request retries must not duplicate charges; unknown charges and pending refunds must not be presented as settled. See the [planned product update](/api-reference/video-generation#planned-product-update-not-released).
+`billedSeconds` is an integer. `credits` is returned as a decimal string in JSON. Read these stored values rather than recalculating historical charges from today's price. A successful recorded task still has billable duration and usage credits even though the immediate balance deduction is zero.
+
+Free-plan output carries a watermark. Paid-plan output does not. Video generation does not consume realtime connection concurrency or an Avatar Creation.
 
 ## Next steps
 
