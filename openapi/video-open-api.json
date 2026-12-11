@@ -585,7 +585,7 @@
               "refunded",
               "recorded"
             ],
-            "description": "none: no task charge; charged: applied and not marked refunded; refunded: refund confirmed; recorded: usage recorded without balance deduction (including postpaid/unlimited accounts). Empty or absent on legacy tasks means unknown. Generation failure alone is not proof of refund."
+            "description": "none: no task charge; charged: applied and not marked refunded; refunded: balance refund or record-only usage reversal confirmed; recorded: usage recorded without balance deduction (including postpaid/unlimited accounts). Empty or absent on legacy tasks means unknown. Generation failure alone is not proof of refund."
           },
           "source": {
             "type": "string",

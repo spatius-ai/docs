@@ -33,13 +33,13 @@ Video API request limits are separate from credit consumption. See [Generate a V
 
 The API checks prepaid balance when accepting a new job. Once decoded audio duration is known, it applies the full task charge before rendering. Insufficient balance at that stage fails the job without applying that charge. Reusing the same `requestId` and unchanged body does not create another job or charge.
 
-Terminal generation failure, including an unresolved submission that expires without output, triggers a full task refund. Refund recovery may take time: use `billingStatus`, not generation status, to confirm completion. Successful output expiry does not refund a completed video.
+If a task charge was applied, terminal generation failure, including an unresolved submission that expires without output, triggers a full task refund. For record-only accounts, this reverses the usage entry without adding credits to the balance. Refund recovery may take time: use `billingStatus`, not generation status, to confirm completion. Successful output expiry does not refund a completed video.
 
 | `billingStatus` | Meaning |
 | --- | --- |
 | `none` | No task charge has been applied. |
 | `charged` | The task charge was applied and has not been marked refunded. |
-| `refunded` | The task billing record confirms a refund. The `credits` field remains the original task amount. |
+| `refunded` | The task billing record confirms a refund or reversal of record-only usage. The `credits` field remains the original task amount. |
 | `recorded` | Usage is recorded without deducting the credit balance, such as postpaid or unlimited accounts. It does not mean usage was absent or that every such account has unlimited service. |
 | Missing or empty | Legacy or unavailable task billing information. Do not interpret it as zero or a refund. |
 

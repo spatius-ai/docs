@@ -134,7 +134,7 @@ Instead of `audioUrl`, send `script.text` and `script.voiceId`. Text must be non
 }
 ```
 
-Speech synthesis runs asynchronously. Provider availability, voice support, and decoded audio limits can cause a job to fail after acceptance. Synthesis itself permits up to 30 minutes; the deployed renderer's audio limit still applies. The existing production audio limit documented here is 20 minutes. Audio URL input preserves the source voice.
+Speech synthesis runs asynchronously. Provider availability, voice support, and decoded audio limits can cause a job to fail after acceptance. Synthesized audio is subject to the same 20-minute production audio limit. Audio URL input preserves the source voice.
 
 ## Progress and downloads
 

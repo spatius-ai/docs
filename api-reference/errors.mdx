@@ -30,7 +30,7 @@ Every Spatius API error returns the same JSON envelope, regardless of which endp
 | `401` | `unauthorized` | Missing or mismatched `X-App-ID` / `X-API-Key` pair. See [Authentication](/api-reference/authentication). |
 | `402` | `insufficient_credits` | Video API: prepaid balance is insufficient. Add credits before a new submission. |
 | `402` | `insufficient_avatar_units` | The account has no Avatar Creations left. View your balance at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations). |
-| `403` | `forbidden` | API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
+| `403` | `forbidden` | Avatar API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
 | `404` | `not_found` | The avatar or job does not exist, or belongs to another account. |
 | `409` | `conflict` | A video `requestId` was reused with different input. Retry the original body or use a new UUID. |
 | `429` | `rate_limit_exceeded` | A rate limit or the rolling 24-hour creation quota was exceeded. |
