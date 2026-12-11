@@ -72,6 +72,57 @@ avatar = AvatarSession(avatar_id=validated_avatar_id)
 
 Your business layer can supply the ID in LiveKit dispatch metadata (`ctx.job.metadata`). Parse and validate your application's metadata contract before creating the avatar session. In that flow, omit `SPATIUS_AVATAR_ID` from the worker environment; `SPATIUS_APP_ID` and `SPATIUS_API_KEY` remain worker configuration. The plugin does not require a particular metadata schema.
 
+## Use a Spectrum Avatar
+
+<Note>
+  The Spectrum examples below require the plugin changes in [Spatius plugin PR #8](https://github.com/spatius-ai/livekit-agents/pull/8). The published plugin does not yet expose these APIs. Upgrading the `spatius` dependency alone does not add them.
+</Note>
+
+`AvatarSession()` keeps using Prism. For a Spectrum Avatar, pass `model="spectrum"` and use its Avatar ID. If your worker calls `spatius.prewarm(proc)`, pass `model="spectrum"` there too.
+
+Spectrum follows the user's speaking state from `AgentSession`. The plugin sends speech start and end automatically. A short interjection during Avatar playback does not open a new turn unless LiveKit interrupts playback. Text-only turns need no speech events.
+
+### Let the agent choose a reply expression
+
+Spectrum uses the Avatar's default expression unless you select another one for a reply. To let the LLM choose, add `avatar.expression_tool()` to your agent's tools **after** `avatar.start()`. The tool offers the exact labels in `avatar.available_emotions`, so you do not need to copy an emotion list into your prompt.
+
+Use this helper **instead of** `start_avatar_session` above. If your agent already has tools, keep them and add the expression tool alongside them.
+
+```python
+from livekit.agents import Agent, AgentSession, JobContext
+from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins.spatius import AvatarSession
+
+
+async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
+    await ctx.connect()
+    avatar = AvatarSession(model="spectrum")
+    await avatar.start(session, room=ctx.room)
+
+    concierge = Agent(
+        instructions="You are a hotel concierge. Give guests short, practical answers.",
+        tools=[avatar.expression_tool()],
+    )
+    await session.start(
+        agent=concierge,
+        room=ctx.room,
+        room_options=RoomOptions(audio_output=False),
+    )
+```
+
+### Set an expression for a scripted reply
+
+Your code can also choose a label from `avatar.available_emotions`. For example, after starting the session, check that the Avatar supports the label you want before using it:
+
+```python
+speech = session.say("Welcome back! Your room is ready.")
+if "happy" in avatar.available_emotions:
+    avatar.set_reply_expression("happy", speech_handle=speech)
+await speech
+```
+
+Set the expression before awaiting the speech handle. Once the plugin receives the first audio frame for that reply, it rejects changes. A selection belongs only to that reply: if LiveKit cancels it before it speaks, the next reply does not inherit the expression.
+
 ## Run locally
 
 With dependencies installed and your environment configured, run the current [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) from the Python agent project directory:
