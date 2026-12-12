@@ -14,7 +14,7 @@ import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
 ## Runtime boundary
 
-Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
+Your Python or Node.js worker runs the voice agent. The Spatius plugin sends the agent's speech audio to Motion Server. The Web client joins the same room, where AvatarKit renders the Avatar locally from synchronized audio and motion data.
 
 ## Next steps
 

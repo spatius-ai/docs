@@ -1,7 +1,7 @@
 ---
 title: "Set Up LiveKit Agents Integration"
 sidebarTitle: "Agent setup"
-description: "Add livekit-plugins-spatius to a LiveKit Agents worker."
+description: "Add a Spatius Avatar to a Python or Node.js LiveKit Agents worker."
 ---
 
 ## Before you start
@@ -10,9 +10,19 @@ Use an existing LiveKit Agents worker and a room that your client can join. Keep
 
 ## Install
 
-```bash
+<Note>
+  The [Node.js plugin](https://github.com/livekit/agents-js/pull/3207) is under review. The npm command below will work after the package is published.
+</Note>
+
+<CodeGroup>
+```bash Python
 pip install livekit-plugins-spatius
 ```
+
+```bash Node.js
+npm install @livekit/agents-plugin-spatius
+```
+</CodeGroup>
 
 ## Configure
 
@@ -36,7 +46,8 @@ Connect the worker to the LiveKit room, start `AvatarSession`, then start the ag
 
 Call this helper from your existing LiveKit Agents entrypoint with your configured `AgentSession` and `Agent`. It preserves your choice of STT, LLM, and TTS.
 
-```python
+<CodeGroup>
+```python Python
 from livekit.agents import Agent, AgentSession, JobContext
 from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins.spatius import AvatarSession
@@ -58,29 +69,137 @@ async def start_avatar_session(
     )
 ```
 
+```typescript Node.js
+import type { Agent, AgentSession, JobContext } from '@livekit/agents';
+import * as spatius from '@livekit/agents-plugin-spatius';
+
+async function startAvatarSession(ctx: JobContext, session: AgentSession, agent: Agent) {
+  await ctx.connect();
+  const avatar = new spatius.AvatarSession();
+  await avatar.start(session, ctx.room);
+  await session.start({ agent, room: ctx.room, outputOptions: { audioEnabled: false } });
+}
+```
+</CodeGroup>
+
 Merge this sequence into your entrypoint rather than adding a second `session.start()` call. If you already connect to the room, keep that connection before avatar startup.
 
-The plugin sends the agent's speech audio to Motion Server and publishes synchronized audio and motion data into the room. `audio_output=False` disables the agent's direct room audio output so the avatar provides playback. Keep any existing input or text settings when merging `RoomOptions`.
+The Avatar provides playback. Disable the agent's direct room audio with `audio_output=False` in Python or `outputOptions: { audioEnabled: false }` in Node.js to avoid hearing the agent twice. Keep your existing input and text settings.
 
 ### Choose the avatar per session
 
 `SPATIUS_AVATAR_ID` is a convenient default for a fixed-avatar worker. To choose an avatar per conversation, pass the ID explicitly instead:
 
-```python
+<CodeGroup>
+```python Python
 avatar = AvatarSession(avatar_id=validated_avatar_id)
 ```
 
+```typescript Node.js
+const avatar = new spatius.AvatarSession({ avatarId: validatedAvatarId });
+```
+</CodeGroup>
+
 Your business layer can supply the ID in LiveKit dispatch metadata (`ctx.job.metadata`). Parse and validate your application's metadata contract before creating the avatar session. In that flow, omit `SPATIUS_AVATAR_ID` from the worker environment; `SPATIUS_APP_ID` and `SPATIUS_API_KEY` remain worker configuration. The plugin does not require a particular metadata schema.
+
+## Use a Spectrum Avatar
+
+Both plugins default to Prism. For Spectrum, use a Spectrum Avatar ID and select the same model at startup and in your optional prewarm hook.
+
+<CodeGroup>
+```python Python
+from livekit.plugins import spatius
+
+spatius.prewarm(proc, model="spectrum")
+```
+
+```typescript Node.js
+import * as spatius from '@livekit/agents-plugin-spatius';
+
+await spatius.prewarm({ model: 'spectrum' });
+```
+</CodeGroup>
+
+Spectrum follows the user's speaking state from `AgentSession`. The plugin sends speech start and end automatically. A short interjection during Avatar playback does not open a new turn unless LiveKit interrupts playback. Text-only turns need no speech events.
+
+### Let the agent choose a reply expression
+
+Spectrum uses the Avatar's default expression unless you select another one. Add the expression tool **after** `avatar.start()` so it can offer the LLM the exact labels for this Avatar.
+
+Use this helper **instead of** the startup helper above. Keep any other tools your agent needs.
+
+<CodeGroup>
+```python Python
+from livekit.agents import Agent, AgentSession, JobContext
+from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins.spatius import AvatarSession
+
+
+async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
+    await ctx.connect()
+    avatar = AvatarSession(model="spectrum")
+    await avatar.start(session, room=ctx.room)
+
+    concierge = Agent(
+        instructions="You are a hotel concierge. Give guests short, practical answers.",
+        tools=[avatar.expression_tool()],
+    )
+    await session.start(
+        agent=concierge,
+        room=ctx.room,
+        room_options=RoomOptions(audio_output=False),
+    )
+```
+
+```typescript Node.js
+import { Agent, type AgentSession, type JobContext } from '@livekit/agents';
+import * as spatius from '@livekit/agents-plugin-spatius';
+
+async function startConcierge(ctx: JobContext, session: AgentSession) {
+  await ctx.connect();
+  const avatar = new spatius.AvatarSession({ model: 'spectrum' });
+  await avatar.start(session, ctx.room);
+  const agent = Agent.create({
+    instructions: 'You are a hotel concierge. Give guests short, practical answers.',
+    tools: [avatar.expressionTool()],
+  });
+  await session.start({ agent, room: ctx.room, outputOptions: { audioEnabled: false } });
+}
+```
+</CodeGroup>
+
+### Set an expression for a scripted reply
+
+After `session.start()`, check that the Avatar supports the label you want. Set it immediately after `session.say()`, before waiting for playback.
+
+<CodeGroup>
+```python Python
+speech = session.say("Welcome back! Your room is ready.")
+if "happy" in avatar.available_emotions:
+    avatar.set_reply_expression("happy", speech_handle=speech)
+await speech
+```
+
+```typescript Node.js
+const speech = session.say('Welcome back! Your room is ready.');
+if (avatar.availableEmotions.includes('happy')) {
+  avatar.setReplyExpression('happy', speech);
+}
+await speech.waitForPlayout();
+```
+</CodeGroup>
+
+Each selection applies once, to the next audio segment on that speech handle. You can't change the expression mid-segment. Once “Let me check” ends, the agent can select a new expression for “Your room is ready” on the same handle. If LiveKit cancels a reply, its expression never carries over to another reply.
 
 ## Run locally
 
-With dependencies installed and your environment configured, run the current [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) from the Python agent project directory:
+With dependencies installed and your environment configured, run the current [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) from your agent project directory:
 
 ```bash
 lk agent dev
 ```
 
-The CLI detects `agent.py` or `src/agent.py` and reloads the worker when files change. For another entrypoint, pass its path, for example `lk agent dev worker.py`. See [Agent commands](https://docs.livekit.io/reference/developer-tools/livekit-cli/agent/#dev).
+The CLI detects `agent.py` or `src/agent.py` for Python and `src/main.ts` for the Node.js starter. It reloads the worker when files change. For another entrypoint, pass its path, for example `lk agent dev worker.py`. See [Agent commands](https://docs.livekit.io/reference/developer-tools/livekit-cli/agent/#dev).
 
 The Python CLI's `dev` mode is deprecated and no longer provides in-process hot reload. Use `lk agent dev` instead of `python agent.py dev`.
 
@@ -94,5 +213,5 @@ The Python CLI's `dev` mode is deprecated and no longer provides in-process hot 
 <CardGroup cols={3}>
   <Card title="Client" icon="globe" href="/livekit-agents/client" />
   <Card title="Integration demo" icon="github" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo" />
-  <Card title="Plugin API" icon="book" href="https://docs.livekit.io/reference/python/livekit/plugins/spatius/" />
+  <Card title="Python plugin API" icon="book" href="https://docs.livekit.io/reference/python/livekit/plugins/spatius/" />
 </CardGroup>
