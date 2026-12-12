@@ -1,7 +1,7 @@
 ---
 title: "Spatius API"
 sidebarTitle: "Overview"
-description: "Access and manage resources in Spatius Studio programmatically."
+description: "Create custom avatars and generate downloadable MP4 videos with the Spatius API."
 ---
 
 The Spatius API lets your backend create and manage avatars, and generate downloadable videos from an existing Avatar and audio or a script.
@@ -18,6 +18,18 @@ https://console.spatius.ai/v1/open
 <Warning>
 Avatar creation access requires enrollment through [Studio feedback](https://app.spatius.ai/feedback/create). Video API access is available by default with your App credentials, subject to plan limits, balance checks, and account restrictions. Video access does not grant Avatar creation access.
 </Warning>
+
+## Generate a video
+
+Use an existing Avatar ID with either an audio URL or a script. Each request creates an asynchronous job.
+
+| Endpoint | When to use it |
+| --- | --- |
+| [`POST /videos`](/api-reference/videos/create-a-video) | Submit the job and save the returned `jobId`. |
+| [`GET /video-jobs/{jobId}`](/api-reference/video-jobs/get-a-video-job) | Poll every 15 seconds and retrieve the download link when the video is ready. |
+| [`GET /video-jobs`](/api-reference/video-jobs/list-video-jobs) | List the account's jobs and filter by status. |
+
+See the [generation guide](/api-reference/video-generation) for a runnable example and [video pricing](/pricing/video-generation) for billable duration and refunds.
 
 ## How avatar creation works
 
@@ -44,7 +56,7 @@ Avatar creation is asynchronous. A single `POST /avatars` call accepts the job; 
 | `succeeded` | The avatar is ready with `avatarId` available. |
 | `failed` | The job ended with an error. See `error.code`. |
 
-## Source image requirements
+### Source image requirements
 
 The source image is validated asynchronously, after the job is accepted. A job whose image fails validation ends in `failed` with a specific error code, so submit images that already meet these rules:
 
@@ -54,7 +66,7 @@ The source image is validated asynchronously, after the job is accepted. A job w
 - PNG images must be fully opaque
 - Exactly one clearly visible face
 
-## Billing
+### Avatar creation billing
 
 Each Avatar creation job reserves one Avatar Creation when it is accepted. The reservation is captured when preprocessing completes, and released if the job fails before that point. When the balance is insufficient, `POST /avatars` is rejected with `402` and code `insufficient_avatar_units`.
 

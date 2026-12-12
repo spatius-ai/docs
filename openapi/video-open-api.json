@@ -139,7 +139,11 @@
                     "createdAt": "2026-09-12T09:00:00Z",
                     "updatedAt": "2026-09-12T09:01:00Z",
                     "completedAt": "2026-09-12T09:01:00Z",
-                    "expiresAt": "2026-09-19T09:00:05Z"
+                    "expiresAt": "2026-10-12T09:01:00Z",
+                    "source": "api",
+                    "billedSeconds": 10,
+                    "credits": "50",
+                    "billingStatus": "charged"
                   },
                   "videoUrl": "https://example.com/output/video.mp4?signature=example",
                   "videoUrlExpiresAt": "2026-09-12T09:16:00Z"
@@ -222,7 +226,11 @@
                       "createdAt": "2026-09-12T09:00:00Z",
                       "updatedAt": "2026-09-12T09:01:00Z",
                       "completedAt": "2026-09-12T09:01:00Z",
-                      "expiresAt": "2026-09-19T09:00:05Z"
+                      "expiresAt": "2026-10-12T09:01:00Z",
+                      "source": "api",
+                      "billedSeconds": 10,
+                      "credits": "50",
+                      "billingStatus": "charged"
                     }
                   ],
                   "pagination": {
@@ -288,7 +296,7 @@
         "name": "pagination.pageToken",
         "in": "query",
         "required": false,
-        "description": "Opaque token from the previous page's `nextPageToken`. Omit for the first page. Pass back exactly what the previous response returned rather than constructing a value. A token is only valid for the `pagination.pageSize` it was issued with; keep that value stable while paging, or start again from the first page.",
+        "description": "Opaque token from the previous page's `nextPageToken`. Omit for the first page. Pass back exactly what the previous response returned rather than constructing a value. Keep the page size and filters unchanged when following the token. To change them, start again from the first page.",
         "schema": {
           "type": "string"
         }
@@ -608,7 +616,7 @@
           },
           "videoUrl": {
             "type": "string",
-            "description": "Fresh signed MP4 download URL, returned only for succeeded, unexpired output. Download without App authentication headers. The current link lifetime is 15 minutes, capped by job.expiresAt.",
+            "description": "Fresh signed MP4 download URL, returned only for succeeded, unexpired output. Download without App authentication headers. Use videoUrlExpiresAt for this link. Its lifetime is at most 15 minutes and ends no later than job.expiresAt.",
             "format": "uri"
           },
           "videoUrlExpiresAt": {

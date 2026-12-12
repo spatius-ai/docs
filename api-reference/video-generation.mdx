@@ -148,7 +148,7 @@ Speech synthesis runs asynchronously. Provider availability, voice support, and 
 
 Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the [shared pagination rules](/api-reference/errors#pagination). List responses contain summaries without download links.
 
-Output is currently retained for **30 days after successful generation**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, currently valid for **15 minutes**, capped by that deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
+Output is currently retained for **30 days after successful generation**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, valid for **up to 15 minutes**. Use `videoUrlExpiresAt` for the individual link; it can expire earlier than the retention deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
 
 If a link refresh returns `503`, retry the detail request; the saved job remains successful. After output expiry, the job returns `expired` without a link, while history remains available. Refreshing a link does not extend retention.
 
@@ -161,13 +161,18 @@ Job failures appear under `job.error`, separately from [HTTP request errors](/ap
 | `invalid_source_url` | Use a public media URL; private destinations and unsafe redirects are rejected. |
 | `source_unavailable` | Check that the media URL remains publicly accessible. |
 | `unsupported_media_type`, `empty_media`, `media_too_large` | Fix the file or Content-Type. |
+| `invalid_audio`, `audio_too_long` | Check that the audio decodes in a supported format and fits the duration limit. Shorten the audio or script if needed. |
+| `payload_too_large`, `empty_body` | Check that the source contains media within the size limit before submitting again. |
 | `tts_unavailable`, `tts_failed`, `tts_rejected` | Check the script and voice settings; retry only when appropriate. |
 | `insufficient_credits` | Add credits and submit a new job; the full task charge could not be applied. |
 | `pricing_unavailable`, `billing_unavailable`, `audio_duration_unavailable` | No task charge was applied. Retry later or contact support if the problem persists. |
 | `preparation_timeout` | Use a source that can finish within the preparation deadline. |
 | `app_access_revoked`, `avatar_forbidden` | Restore App or Avatar access. |
 | `session_token_expired`, `checksum_mismatch`, `render_failed` | Check `retryable`; submit a new job when appropriate. |
+| `renderer_unavailable` | Check the job message and retry guidance before submitting again. |
 | `renderer_rejected`, `invalid_manifest` | Check the request; contact support with the job ID if it persists. |
+
+Other renderer errors can appear. For an unfamiliar code, use the job message and `retryable` flag, and keep the job ID for support.
 
 ## Limits
 
@@ -187,7 +192,7 @@ This version supports URL inputs and polling. Public uploads, developer callback
 
 ## Billing records
 
-List and detail responses include `job.billedSeconds`, `job.credits`, and `job.billingStatus` when available. See [Video Generation Pricing](/pricing/video-generation) for the duration formula, refunds, and record-only accounts. Missing billing values on older jobs are unknown, not zero. A failed job alone does not confirm a completed refund.
+Read `billedSeconds`, `credits`, and `billingStatus` from `job` in the detail response or each item in `jobs` in the list response. The `source` field identifies jobs submitted through the API (`api`) or Studio (`studio`). See [Video Generation Pricing](/pricing/video-generation) for the duration formula, refunds, and record-only accounts. Missing billing values on older jobs are unknown, not zero. A failed job alone does not confirm a completed refund.
 
 ## Next steps
 

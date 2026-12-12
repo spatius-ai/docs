@@ -86,7 +86,7 @@ A `pageSize` above 99 does not return 99 items — it falls back to the default 
 To page through results, pass the previous response's `pagination.nextPageToken` as `pagination.pageToken`. An empty `nextPageToken` means there are no more pages. Follow a nonempty token even when the current page is shorter than `pageSize`; do not derive the final page from `totalCount / pageSize`. Treat the token as opaque and pass back exactly what you received; do not construct or increment it yourself. An invalid page token is rejected with `400` and `invalid_request`.
 
 <Warning>
-Keep `pageSize` the same for every request in a pagination sequence. A token is only valid for the `pageSize` it was issued with, and reusing it with a different `pageSize` is rejected with `400` and `invalid_request`. To change the page size, start again from the first page with no `pageToken`.
+Keep `pageSize` the same for every request in a pagination sequence. Changing the page size can invalidate the token and return `400` with `invalid_request`. To change the page size or filters, start from the first page without a token.
 </Warning>
 
 ## Next steps
