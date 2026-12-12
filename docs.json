@@ -176,7 +176,6 @@
           {
             "group": "Video API",
             "icon": "video",
-            "tag": "Experimental",
             "pages": [
               "api-reference/video-generation",
               {
