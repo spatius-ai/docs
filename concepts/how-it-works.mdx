@@ -4,7 +4,7 @@ sidebarTitle: "How It Works"
 description: "Spatius architecture: Motion Server receives avatar speech audio, returns motion data, and AvatarKit renders locally."
 ---
 
-Spatius does not stream finished Avatar video to the client. Instead, it **renders the Avatar locally on the client**. Motion Server returns motion data rather than video; delivery depends on the selected integration.
+In realtime integrations, Motion Server returns motion data and AvatarKit renders the Avatar on the client. The flow below describes live playback. For asynchronous rendering and MP4 downloads, see the [Video API guide](/api-reference/video-generation).
 
 ## Overall Flow
 

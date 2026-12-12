@@ -1,6 +1,6 @@
 # Video API documentation release review
 
-Documentation status: Pending release. Update the existing docs PR #56; merging to main publishes through Mintlify. The Studio workbench is a separate, unreleased UI change and is not advertised here.
+The Video API reference update merged in [docs PR #56](https://github.com/spatius-ai/docs/pull/56). The updated generation guide is available on the public site. The Studio workbench is a separate, unreleased UI change and is not advertised here.
 
 ## Verified source boundary
 
@@ -15,4 +15,4 @@ Validate guides and endpoint schemas together, including navigation, local refer
 
 ## Publication follow-up
 
-The public API has been deployed; this documentation update is not yet published. After merge, verify the live pages and UTC publication time, then update and deploy the growth dashboard release event. Do not mark the Studio workbench as released with this API documentation.
+Use the production deployment timestamp when recording the documentation release on the growth dashboard. Do not mark the Studio workbench as released with this API documentation.
