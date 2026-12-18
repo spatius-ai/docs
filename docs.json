@@ -194,7 +194,7 @@
   "logo": {
     "light": "/images/spatius-logo-wordmark-black.png",
     "dark": "/images/spatius-logo-wordmark-white.png",
-    "href": "https://docs.spatius.ai/getting-started"
+    "href": "/getting-started"
   },
   "navbar": {
     "links": [
