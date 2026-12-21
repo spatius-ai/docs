@@ -1,14 +1,14 @@
 ---
 title: "Spatius API"
 sidebarTitle: "Overview"
-description: "Create custom avatars, generate downloadable MP4 videos, and query your account's subscription with the Spatius API."
+description: "Discover public Avatars, create custom avatars, generate MP4 videos, and query your account's subscription with the Spatius API."
 ---
 
-The Spatius API lets your backend create and manage avatars, generate downloadable videos from an existing Avatar and audio or a script, and query your account's current plan and entitlements.
+The Spatius API lets your backend discover public Avatars, create and manage custom avatars, generate downloadable videos from an existing Avatar and audio or a script, and query your account's current plan and entitlements.
 
 | API group | Input | Result |
 | --- | --- | --- |
-| Avatar API | Source image URL | A custom Avatar for SDK integrations. |
+| Avatar API | App credentials for discovery; source image URL for creation | Discoverable public Avatars or a custom Avatar for SDK integrations. |
 | [Video API](/api-reference/video-generation) | Avatar ID and audio URL or script | An asynchronous job and a downloadable MP4. |
 | [Subscription API](/api-reference/subscription/get-account-subscription) | App credentials | Current plan, subscription status, entitlements, and pending cancellation or downgrade. |
 
@@ -19,6 +19,26 @@ https://console.spatius.ai/v1/open
 <Warning>
 Avatar creation access requires enrollment through [Studio feedback](https://app.spatius.ai/feedback/create). Video API access is available by default with your App credentials, subject to plan limits, balance checks, and account restrictions. Video access does not grant Avatar creation access.
 </Warning>
+
+## Discover public Avatars
+
+`GET /public-avatars` lists the discoverable public catalog shown in Studio. This endpoint is pending release. It uses your App credentials without requiring Avatar creation enrollment or a paid subscription. `GET /avatars` remains the separate list of Avatars owned by your account.
+
+The public catalog omits the same entries Studio hides, before counting and pagination. This discovery rule does not revoke use of an Avatar ID in an existing integration; normal access, status, and billing checks still apply.
+
+By default, the list returns Prism Avatars. Repeat `avatarModels` to include both model families:
+
+```bash
+curl --fail-with-body --silent --show-error --get \
+  'https://console.spatius.ai/v1/open/public-avatars' \
+  --header 'X-App-ID: <your-app-id>' \
+  --header 'X-API-Key: <your-api-key>' \
+  --data-urlencode 'avatarModels=prism' \
+  --data-urlencode 'avatarModels=spectrum' \
+  --data-urlencode 'pagination.pageSize=20'
+```
+
+Run this on your backend with a matching credential pair. See [List Public Avatars](/api-reference/avatars/list-public-avatars) for optional exclusions, pagination, and response fields. This endpoint accepts up to 100 entries per page and rejects larger sizes, unlike the other list endpoints.
 
 ## Query your subscription
 

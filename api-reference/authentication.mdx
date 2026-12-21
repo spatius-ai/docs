@@ -15,6 +15,8 @@ Both values come from your application in [Spatius Studio](https://app.spatius.a
 
 The [Subscription API](/api-reference/subscription/get-account-subscription) uses the same header pair and returns the App owner's account-wide subscription. It does not require Avatar creation enrollment, a Studio login session, or a user ID parameter. Reading a subscription does not grant creation access.
 
+Public Avatar discovery through [`GET /public-avatars`](/api-reference/avatars/list-public-avatars) also requires only a valid App credential pair. It does not require creation enrollment or a paid subscription, and remains readable when Avatar creation is disabled. It shares the account's read limits without creating an access policy. This does not change access requirements for owned-avatar or job endpoints.
+
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.
 </Warning>
@@ -37,7 +39,7 @@ curl --request POST 'https://console.spatius.ai/v1/open/avatars' \
 | Situation | HTTP status | Error code | Message |
 | --- | --- | --- | --- |
 | Either header missing, the pair does not match, or the owner account is inactive | `401` | `unauthorized` | — |
-| Avatar API access is not configured for the account | `403` | `forbidden` | `Open API access is not configured` |
+| Avatar API access is not configured for the account (excludes public discovery) | `403` | `forbidden` | `Open API access is not configured` |
 | Video creation is suspended, or the Avatar is not allowed | `403` | `forbidden` | See [Video access](/api-reference/video-generation#access-and-safe-retries). |
 | Avatar creation is disabled for the account (creation endpoint only) | `403` | `forbidden` | `API Avatar creation is disabled` |
 

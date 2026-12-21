@@ -30,7 +30,7 @@ Every Spatius API error returns the same JSON envelope, regardless of which endp
 | `401` | `unauthorized` | Missing or mismatched `X-App-ID` / `X-API-Key` pair. See [Authentication](/api-reference/authentication). |
 | `402` | `insufficient_credits` | Video API: prepaid balance is insufficient. Add credits before a new submission. |
 | `402` | `insufficient_avatar_units` | The account has no Avatar Creations left. View your balance at [app.spatius.ai/avatars/creations](https://app.spatius.ai/avatars/creations). |
-| `403` | `forbidden` | Avatar API access is not configured (`Open API access is not configured`), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
+| `403` | `forbidden` | Avatar API access is not configured (`Open API access is not configured`, excluding public discovery), creation is disabled for the requested API, or the account cannot access the selected Avatar. |
 | `404` | `not_found` | The avatar or job does not exist, or belongs to another account. |
 | `409` | `conflict` | A video `requestId` was reused with different input. Retry the original body or use a new UUID. |
 | `429` | `rate_limit_exceeded` | A rate limit or the rolling 24-hour creation quota was exceeded. |
@@ -73,11 +73,15 @@ Read limits apply to the `GET` endpoints; creation limits apply to `POST /avatar
 
 `GET /subscription` shares the account's Avatar read counters across all its Apps. Without a custom policy, its limits are 1,200 reads per minute and a token bucket refilling at 20 reads per second with a burst capacity of 40. Subscription queries can return `401`, `429`, `500`, or `503` using the same error envelope. Do not interpret a failed query as a Free plan or an expired subscription.
 
+`GET /public-avatars` uses those same account-level read counters. A configured policy's read limits apply even when creation is disabled; accounts without a policy use the defaults above. Invalid filters or pagination return `400` with `invalid_request`. Discovery does not require creation enrollment and does not create an access policy.
+
 Video rate counters are independent; queued and processing video jobs also count toward the account’s plan-based video concurrency limit. See [Video limits](/api-reference/video-generation#limits).
 
 ## Pagination
 
-All list endpoints (`GET /avatars`, `GET /avatar-jobs`, and `GET /video-jobs`) paginate the same way. They accept `pagination.pageSize` and `pagination.pageToken`, and return `pagination.nextPageToken` and `pagination.totalCount`.
+### Owned resources and jobs
+
+The account-owned list endpoints (`GET /avatars`, `GET /avatar-jobs`, and `GET /video-jobs`) paginate the same way. They accept `pagination.pageSize` and `pagination.pageToken`, and return `pagination.nextPageToken` and `pagination.totalCount`.
 
 `pageSize` defaults to 20 and has a maximum of 99.
 
@@ -90,6 +94,12 @@ To page through results, pass the previous response's `pagination.nextPageToken`
 <Warning>
 Keep `pageSize` the same for every request in a pagination sequence. Changing the page size can invalidate the token and return `400` with `invalid_request`. To change the page size or filters, start from the first page without a token.
 </Warning>
+
+### Public Avatar discovery
+
+[`GET /public-avatars`](/api-reference/avatars/list-public-avatars) uses its own pagination rules. `pagination.pageSize` defaults to 20 when omitted or zero; values from 1 through 100 are valid. Negative, malformed, or larger values return `400` with `invalid_request` rather than falling back to 20.
+
+Omit `pagination.pageToken` on the first request, then pass the previous `nextPageToken` unchanged. Invalid, negative, or overflowing tokens return `400`. A token beyond the current results returns an empty final page. Keep model and exclusion filters unchanged, and do not reuse tokens from other endpoints. Catalog changes can shift later pages; restart from the first page to refresh the catalog. Visibility and filters apply before `totalCount` and pagination, and an empty `nextPageToken` marks the end.
 
 ## Next steps
 

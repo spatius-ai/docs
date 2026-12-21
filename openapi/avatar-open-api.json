@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius API",
     "version": "1.0.0",
-    "description": "The Spatius API lets you create and manage avatars programmatically. Submit a source image, poll the asynchronous creation job, and use the resulting avatar ID anywhere an avatar ID is accepted in your SDK integration.\n\nAll endpoints require the `X-App-ID` and `X-API-Key` headers. See [Authentication](/api-reference/authentication) and [Errors and Limits](/api-reference/errors)."
+    "description": "Discover public Avatars or create and manage your own Avatars programmatically. For custom Avatars, submit a source image, poll the asynchronous creation job, and use the resulting Avatar ID in your SDK integration.\n\nAll endpoints require the `X-App-ID` and `X-API-Key` headers. See [Authentication](/api-reference/authentication) and [Errors and Limits](/api-reference/errors)."
   },
   "servers": [
     {
@@ -20,7 +20,7 @@
   "tags": [
     {
       "name": "Avatars",
-      "description": "Create Avatars and read the canonical Studio Avatar resources owned by your account."
+      "description": "Discover public Avatars, create custom Avatars, and read the Studio Avatar resources owned by your account."
     },
     {
       "name": "Avatar Jobs",
@@ -28,6 +28,167 @@
     }
   ],
   "paths": {
+    "/public-avatars": {
+      "get": {
+        "operationId": "listPublicAvatars",
+        "summary": "List Public Avatars",
+        "description": "This endpoint is pending release. Confirm availability in your environment before integrating.\n\nLists the discoverable public Avatars shown in Studio, separately from the account-owned resources returned by `GET /avatars`. Use a matching `X-App-ID` and `X-API-Key` pair for an active App and owner account. No Avatar creation enrollment, paid subscription, or creation balance is required. Reading the catalog does not grant creation access.\n\nThe catalog applies the same visibility exclusions as Studio before counting or paginating. An Avatar's absence from discovery does not revoke access through an existing integration using its ID; normal access, status, and billing checks still apply. This endpoint does not change the existing Studio list or account-owned Avatar APIs. There is no option to include hidden entries.\n\nOmitting `avatarModels` selects `prism`. Repeat the parameter to request both `prism` and `spectrum`. Optional `excludeAvatarIds` values further narrow the results. Only active public catalog entries ready for use are returned. Spectrum entries sort before Prism; within each model, newer entries sort first, with ID ascending to break creation-time ties.\n\nKeep model and exclusion filters unchanged while paging. Pass `pagination.nextPageToken` back unchanged; tokens from other endpoints are not interchangeable. Catalog edits can shift later pages, so restart from the first page to refresh the catalog. An empty `nextPageToken` marks the final page, including when a token is beyond the current results.\n\nReads share the account's Avatar and subscription read limits across all its Apps. Without a custom policy, limits are 1,200 reads per minute and a token bucket refilling at 20 reads per second with burst capacity 40. Custom read limits still apply when creation is disabled. Example IDs, names, and media URLs below are illustrative.",
+        "tags": ["Avatars"],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "BASE_URL='https://console.spatius.ai/v1/open'\n\ncurl --request GET --get \\\n  --url \"$BASE_URL/public-avatars\" \\\n  --header 'X-App-ID: <your-app-id>' \\\n  --header 'X-API-Key: <your-api-key>' \\\n  --data-urlencode 'avatarModels=prism' \\\n  --data-urlencode 'avatarModels=spectrum' \\\n  --data-urlencode 'pagination.pageSize=20'"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "avatarModels",
+            "in": "query",
+            "description": "Repeat this parameter to select prism, spectrum, or both. Omission selects prism. Unknown or empty values return HTTP 400.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["prism", "spectrum"]
+              }
+            },
+            "example": ["prism", "spectrum"]
+          },
+          {
+            "name": "excludeAvatarIds",
+            "in": "query",
+            "description": "Optional repeated Avatar UUIDs to exclude from the visible catalog. Invalid UUIDs return HTTP 400.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "pagination.pageSize",
+            "in": "query",
+            "description": "Number of items per page. Omitted or zero selects 20. Values from 1 through 100 are accepted. Negative values, values above 100, and malformed integers return HTTP 400. This differs from the other Avatar list endpoints.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "pagination.pageToken",
+            "in": "query",
+            "description": "Omit for the first page, then pass the preceding response's nextPageToken unchanged. Invalid, negative, or overflowing tokens return HTTP 400. A token beyond the current results returns an empty final page. Keep model and exclusion filters unchanged.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching visible public Avatars after all filters. The array is empty when no entries match. totalCount counts all matching visible entries, independently of page size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPublicAvatarsResponse"
+                },
+                "examples": {
+                  "publicAvatar": {
+                    "summary": "Public catalog entry",
+                    "value": {
+                      "publicAvatars": [
+                        {
+                          "id": "01234567-89ab-4cde-8fab-0123456789ab",
+                          "name": "Example Avatar",
+                          "description": "Example description",
+                          "coverUrl": "https://example.com/cover.png",
+                          "backgroundImageUrl": "https://example.com/bg.png",
+                          "avatarModel": "spectrum",
+                          "createdAt": "2026-12-01T00:00:00Z",
+                          "updatedAt": "2026-12-02T00:00:00Z"
+                        }
+                      ],
+                      "pagination": {
+                        "nextPageToken": "",
+                        "totalCount": 1
+                      }
+                    }
+                  },
+                  "empty": {
+                    "summary": "No matching entries",
+                    "value": {
+                      "publicAvatars": [],
+                      "pagination": {
+                        "nextPageToken": "",
+                        "totalCount": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid model filter, exclusion UUID, page size, or page token. Correct the query before retrying.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "Invalid pagination.pageSize",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "description": "The account's shared read limit was exceeded. Reduce request frequency and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "rate_limit_exceeded",
+                    "message": "Open API rate limit exceeded",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "A temporary service failure. Retry with backoff rather than treating the failure as an empty catalog.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "service_unavailable",
+                    "message": "Service temporarily unavailable",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/avatars": {
       "post": {
         "operationId": "createAvatar",
@@ -574,6 +735,71 @@
           },
           "pagination": {
             "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "PublicAvatar": {
+        "type": "object",
+        "description": "A discoverable public Avatar. All fields are strings; backgroundImageUrl is omitted when unset.",
+        "required": ["id", "name", "description", "coverUrl", "avatarModel", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Public Avatar ID to use in your SDK integration. Discovery does not assign ownership to your account."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "description": "Public Avatar cover image URL."
+          },
+          "backgroundImageUrl": {
+            "type": "string",
+            "description": "Default background image URL. Omitted when unset."
+          },
+          "avatarModel": {
+            "type": "string",
+            "enum": ["prism", "spectrum"],
+            "description": "Avatar model family."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ListPublicAvatarsResponse": {
+        "type": "object",
+        "required": ["publicAvatars", "pagination"],
+        "properties": {
+          "publicAvatars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAvatar"
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "required": ["nextPageToken", "totalCount"],
+            "properties": {
+              "nextPageToken": {
+                "type": "string",
+                "description": "Pass back unchanged to fetch the next page. Empty on the final page."
+              },
+              "totalCount": {
+                "type": "integer",
+                "description": "Number of visible public Avatars matching all filters, before pagination."
+              }
+            }
           }
         }
       },
