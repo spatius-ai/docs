@@ -1,19 +1,20 @@
 # Documentation Evaluation Suite (`eval/`)
 
-Every pull request that modifies Spatius documentation must satisfy two non-negotiable iteration gates:
+Every pull request that modifies Spatius documentation must satisfy three non-negotiable iteration gates:
 
 1. **Stay within the information architecture (IA) framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`), maintain `docs.json`, `llms.txt`, and `skill.md` in sync, keep zero orphan pages and zero link-stuffed paragraphs, and pass `pnpm test && pnpm check`.
-2. **Pass evaluation with zero regression:** verify that AI coding agents and human-facing guides meet or exceed the frozen metrics in `eval/baseline.json` with zero hallucinations and zero security vetoes.
+2. **Keep core guides scannable for humans without dropping facts for AI:** keep visible top-level paragraphs concise (`≤55` words max, `≤26` words average on core guides) and place the first runnable code block within the first `250` visible words, moving deep edge cases into `<AccordionGroup>` blocks (enforced by `pnpm test`).
+3. **Pass evaluation with zero regression:** verify that AI coding agents and human-facing guides meet or exceed the frozen metrics in `eval/baseline.json` with zero hallucinations and zero security vetoes.
 
 ## Two-layer evaluation design
 
 ### Layer 1 — Zero-credit repository checks (every PR)
 
-- **Deterministic framework gate (`pnpm test`):** runs analytics consent tests and `tests/docs-quality.test.mjs` (navigation-to-`llms.txt` sync, zero orphan pages, zero paragraphs with four or more inline links, non-chained redirects, forbidden-term checks, and `eval/` schema validation).
+- **Deterministic framework & readability gate (`pnpm test`):** runs analytics consent tests and `tests/docs-quality.test.mjs` (navigation-to-`llms.txt` sync, zero orphan pages, zero paragraphs with four or more inline links, non-chained redirects, 5-emotion runtime allowlist, human readability thresholds, adversarial `gradeT6` fault-injection checks, and `eval/` schema validation).
 - **Closed-book QA and ambiguous-intent suites (`eval/tasks/`):**
   - `T0` (`e2e-specs.json`): credentials preparation guide across LiveKit, Direct Mode, and Video API.
-  - `T5` (`t5-facts.json`): 18 factual and boundary questions covering billing, regions, audio format, retries, and rendering prerequisites.
-  - `T6` (`t6-routing.json`): ambiguous, natural-language developer requests that test route selection and anti-hallucination traps across LiveKit, Direct Mode, Video API, native RTC boundaries, security rules, and hosted Persona embedding.
+  - `T5` (`t5-facts.json`): 21 factual and boundary questions covering billing, regions, audio format, retries, Persona, Spectrum, and rendering prerequisites.
+  - `T6` (`t6-routing.json`): 13 ambiguous, natural-language developer requests (`S1–S6`, `P1–P2`, `SP1–SP5`) that test route selection, runtime emotion strings, preview package installs, and anti-hallucination traps across Prism, Spectrum RTC, Direct Mode, Video API, native RTC boundaries, security rules, and hosted Persona embedding.
   - `TP_EMBED` (`e2e-specs.json`): hosted Persona iframe integration check confirming `allow="microphone; autoplay"`, exact Origin rules, and zero fabricated SDK or `postMessage` APIs.
 
 ### Layer 2 — Private isolated end-to-end harness (before major releases)

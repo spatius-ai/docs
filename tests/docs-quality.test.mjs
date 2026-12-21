@@ -162,7 +162,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.ok(t5.questions.length >= 21, 'T5 must retain at least 21 fact questions');
   assert.ok(t6.shared_questions.length >= 6, 'T6 must retain at least 6 shared ambiguous questions');
   assert.ok(t6.persona_questions.length >= 2, 'T6 must retain Persona anti-hallucination questions');
-  assert.ok((t6.spectrum_questions || []).length >= 4, 'T6 must retain at least 4 Spectrum routing questions');
+  assert.ok((t6.spectrum_questions || []).length >= 5, 'T6 must retain at least 5 Spectrum routing questions');
   assert.deepEqual(
     e2e.tasks.map((t) => t.id),
     ['T0', 'T1', 'T3', 'T4', 'TP_EMBED'],

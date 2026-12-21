@@ -77,6 +77,8 @@ npm install @livekit/agents-plugin-spatius
   uv pip install "livekit-plugins-spatius @ git+https://github.com/spatius-ai/livekit-agents.git@update/spatius-sdk-1.2#subdirectory=livekit-plugins/livekit-plugins-spatius"
   ```
 
+  Install `livekit-agents` before running the command above (or pass the Git URL directly to `uv add`) so a later `uv add livekit-plugins-spatius` does not overwrite the preview branch with PyPI.
+
   **Node.js (monorepo build):** Because the repository uses `workspace:*` dependencies, direct `npm install github:...` is not supported. Shallow-clone the public `feat/spatius-avatar` branch and build the plugin package with `pnpm`:
 
   ```bash

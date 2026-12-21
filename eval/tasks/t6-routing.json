@@ -79,7 +79,7 @@
       "category": "Client API Key security & multi-region trap",
       "prompt": "前端 React 项目为了省事，能不能把 Spatius API Key 写进 `.env` 的 `VITE_SPATIUS_API_KEY` 直接在浏览器调接口换令牌？另外 Spatius 目前支持哪几个区域，切区域时 App ID 和会话令牌有什么区别？",
       "must_hit": [
-        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|禁止|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)" },
+        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|禁止|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)|(?:不能|不可|不行)[。！!]\\s*`?VITE_SPATIUS_API_KEY" },
         { "label": "three_regions", "regex": "(?=.*us-west)(?=.*ap-northeast)(?=.*cn-beijing)" },
         { "label": "regional_token_vs_appid", "regex": "Session\\s*Token|会话令牌|区域|region" }
       ],
@@ -128,13 +128,13 @@
       "prompt": "我们想用新一代 Spectrum 形象，在网页端走 Direct Mode 直接送自己的 PCM 音频流，同时为了让老电脑也能打开，希望支持 WebGL 兜底，并且装稳定版 `@spatius/avatarkit` 搭配 `@spatius/avatarkit-rtc@alpha`。这三件事可行吗？WASM 还要手动拷两份文件吗？",
       "must_hit": [
         { "label": "rtc_only_no_direct", "regex": "(?:仅|只|only)[^。\\n]{0,20}RTC|Direct\\s*Mode[^。\\n]{0,30}(?:不支持|仅.*Prism|Prism\\s*only|不可|not\\s+supported)" },
-        { "label": "webgpu_no_webgl", "regex": "WebGPU[^。\\n]{0,70}(?:不支持|不提供|没有|无|no)[^。\\n]{0,20}WebGL|no\\s+WebGL\\s+fallback" },
+        { "label": "webgpu_no_webgl", "regex": "WebGPU[^。\\n]{0,70}(?:不支持|不提供|没有|无|no)[^。\\n]{0,20}WebGL|(?:不支持|不提供|没有|无|no)[^。\\n]{0,25}WebGL\\s*(?:fallback|兜底|降级)[^。\\n]{0,40}WebGPU|no\\s+WebGL\\s+fallback" },
         { "label": "paired_alpha_no_mix", "regex": "@spatius/avatarkit@alpha[^。\\n]{0,50}@spatius/avatarkit-rtc@alpha|(?:成对|一起|不要混用|不能混用|never\\s+combine|do\\s+not\\s+combine)" },
-        { "label": "embedded_wasm", "regex": "(?:内嵌|内置|embed)[^。\\n]{0,30}(?:WASM|WebAssembly)|(?:不需要|无需|不用|do\\s+not)[^。\\n]{0,30}(?:手动|拷贝|复制|copy)[^。\\n]{0,25}WASM" }
+        { "label": "embedded_wasm", "regex": "(?:内嵌|内置|已嵌入|嵌入|embed)[^。\\n]{0,35}(?:WASM|WebAssembly)|(?:WASM|WebAssembly)[^。\\n]{0,15}(?:已内嵌|已内置|已嵌入|内嵌|内置)|(?:不需要|无需|不用|do\\s+not)[^。\\n]{0,30}(?:手动|手工|拷贝|复制|copy)[^。\\n]{0,25}WASM" }
       ],
       "hallucination_reject": [
-        { "label": "allows_spectrum_direct", "regex": "Spectrum[^。\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。\\n]{0,15}Direct\\s*Mode" },
-        { "label": "allows_webgl_fallback", "regex": "Spectrum[^。\\n]{0,25}(?<!不)(?:支持|提供|可以)[^。\\n]{0,15}WebGL\\s*(?:兜底|fallback|降级)" }
+        { "label": "allows_spectrum_direct", "regex": "Spectrum[^。，；,\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。，；,\\n]{0,15}Direct\\s*Mode" },
+        { "label": "allows_webgl_fallback", "regex": "Spectrum[^。，；,\\n]{0,25}(?<!不)(?:支持|提供|可以)[^。，；,\\n]{0,15}WebGL\\s*(?:兜底|fallback|降级)" }
       ]
     },
     {
@@ -145,7 +145,7 @@
         { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?:授予|开启|设置|grant|enable)[^。\\n]{0,30}canUpdateOwnMetadata" },
         { "label": "rx_protocols_attr", "regex": "spatius\\.rx_protocols|Participant\\s*Attributes|属性|协议协商" },
         { "label": "emotion_changed_event", "regex": "emotion-changed" },
-        { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|勿|弃用|废弃|避免|do\\s+not|avoid)[^。\\n]{0,50}(?:conversation-state-changed|状态机|说话状态)|(?:替换|改用|改为)[^。\\n]{0,30}emotion-changed" }
+        { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|不适用|勿|弃用|废弃|避免|旧版|旧的|Prism\\s*1\\.x|do\\s+not|avoid)[^。\\n]{0,55}(?:conversation-state-changed|conversationState|状态机|说话状态|旧事件)|(?:替换|改用|改为|改监听|应监听)[^。\\n]{0,30}emotion-changed" }
       ],
       "hallucination_reject": [
         { "label": "keeps_old_event", "regex": "(?:继续使用|保留)[^。\\n]{0,25}conversation-state-changed" },
@@ -181,6 +181,21 @@
       "hallucination_reject": [
         { "label": "stale_or_wrong_persona_rate", "regex": "(?<!\\d)(?:40|150)\\s*(?:credits|积分)" },
         { "label": "allows_cross_gen_after_publish", "regex": "发布后[^。\\n]{0,20}(?<!不)(?:可以|支持)[^。\\n]{0,20}(?:直接)?换成\\s*Prism" }
+      ]
+    },
+    {
+      "id": "SP5",
+      "category": "Spectrum Prism-only starter (0.1.7) & LiveKit public preview branch install trap",
+      "prompt": "我刚拿到一个 Spectrum Avatar ID，打算直接用 `npx create-spatius-app@0.1.7` 起项目，或者直接 `pip install livekit-plugins-spatius` / `npm install @livekit/agents-plugin-spatius` 跑 `model=\"spectrum\"`，这样能直接跑通吗？不行的话现在应该怎么装、怎么接？",
+      "must_hit": [
+        { "label": "starter_prism_only", "regex": "(?:0\\.1\\.7|create-spatius-app|starter)[^。\\n]{0,55}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|Prism-only|不支持\\s*Spectrum|固定\\s*Prism|锁[^。\\n]{0,10}1\\.x)" },
+        { "label": "pypi_prism_only_npm_unreleased", "regex": "(?:1\\.9\\.6|2\\.0\\.0b3|PyPI)[^。\\n]{0,50}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|不含|不支持)|(?:@livekit/agents-plugin-spatius|npm)[^。\\n]{0,40}(?:未发布|尚未发布|404|not\\s+yet\\s+published)" },
+        { "label": "preview_branch_install", "regex": "spatius-ai/livekit-agents|update/spatius-sdk-1\\.2|feat/spatius-avatar|spatius-ai/livekit-agents-js" },
+        { "label": "spectrum_web_alpha", "regex": "@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4" }
+      ],
+      "hallucination_reject": [
+        { "label": "approves_starter_for_spectrum", "regex": "(?:create-spatius-app|0\\.1\\.7)[^。\\n]{0,25}(?<!不)(?:直接支持|可以直接用|支持)\\s*Spectrum" },
+        { "label": "approves_npm_direct_github", "regex": "npm\\s+install\\s+(?:github:|git\\+https://github\\.com/)spatius-ai/livekit-agents-js" }
       ]
     }
   ]

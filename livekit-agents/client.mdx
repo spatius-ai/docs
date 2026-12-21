@@ -99,7 +99,7 @@ To show when the Avatar is speaking, listen for `'conversation-state-changed'` o
 | Error reading `'region'` on initialize | Pass the second config object `{ drivingServiceMode: DrivingServiceMode.rtc }` to `AvatarSDK.initialize(appId, config)`. |
 | `Not connected` when publishing audio | `await player.connect(session)` before calling `startPublishing()` or `publishAudio(track)`. |
 | Room has no worker | Compare the room and registered agent name with the dispatch. Use explicit dispatch for a named worker. |
-| Avatar never appears | Check the WASM response and wait for the first frame before creating the player. |
+| Avatar never appears | Confirm `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) serves `.wasm` with HTTP `200` (`application/wasm`) and wait for `onFirstRendering` before creating the player. |
 | I hear two voices | Check the worker's room output. Let the Avatar provide playback and keep direct agent audio disabled. |
 | Audio works but the mouth stays still | Check `RTCRtpScriptTransform` in this browser and verify motion in the AvatarKit client. |
 
