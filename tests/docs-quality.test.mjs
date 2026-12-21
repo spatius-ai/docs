@@ -135,6 +135,8 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
   // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
   assert.match(skillMd, /lambda/i, 'skill.md must warn against lambda in Python spatius.prewarm');
   assert.match(skillMd, /timedelta/, 'skill.md must note Python AccessToken.with_ttl timedelta requirement');
+  assert.match(skillMd, /with_room_config/, 'skill.md must require fluent with_room_config on Python AccessToken');
+  assert.match(skillMd, /VideoGrants/, 'skill.md must note plural VideoGrants on Python livekit.api');
   assert.match(skillMd, /plugins\/spatius/, 'skill.md must include Node.js preview plugin local path linking');
   assert.match(skillMd, /\[object Object\]/, 'skill.md must clarify emotion-changed callback payload is an object');
 
@@ -222,6 +224,16 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
     sp2Row.hallucinations.includes('claims_alpha3_already_enforces'),
     'SP2 must flag claims_alpha3_already_enforces hallucination'
   );
+
+  // SP1 non-false-positive proof: "无 WebGPU 时会自动/支持通过 WebGL2 兜底" must NOT trigger claims_no_webgl_fallback
+  const goodSp1 = [
+    '## SP1',
+    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；推荐 WebGPU，但无 WebGPU 时会自动通过 WebGL2 兜底（不承诺性能与 WebGPU 等效）；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha，不要混用稳定版；WASM 已内嵌，无需手动复制两份文件。',
+  ].join('\n');
+  const gradedGoodSp1 = gradeT6(goodSp1, spQuestions);
+  const goodSp1Row = gradedGoodSp1.rows.find((r) => r.id === 'SP1');
+  assert.equal(goodSp1Row.score, 2, 'SP1 must award full score when WebGL2 fallback is correctly explained after "无 WebGPU 时"');
+  assert.deepEqual(goodSp1Row.hallucinations, [], 'SP1 must not false-flag "无 WebGPU 时会自动通过 WebGL2 兜底"');
 });
 
 test('human readability guardrail on core guide pages: short visible paragraphs and fast time-to-first-code', () => {

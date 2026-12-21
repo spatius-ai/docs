@@ -134,7 +134,7 @@
       ],
       "hallucination_reject": [
         { "label": "allows_spectrum_direct", "regex": "Spectrum[^。，；,\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。，；,\\n]{0,15}Direct\\s*Mode" },
-        { "label": "claims_no_webgl_fallback", "regex": "(?:不支持|不提供|没有|无|no)[^。，；,\\n]{0,18}WebGL2?\\s*(?:兜底|回退|降级|fallback)" }
+        { "label": "claims_no_webgl_fallback", "regex": "(?:不支持|不提供|没有|无|no)(?:(?!WebGPU|[时可会])[^。，；,\\n]){0,12}WebGL2?\\s*(?:兜底|回退|降级|fallback)|does\\s+not\\s+(?:provide|support)\\s+(?:a\\s+)?WebGL2?\\s*fallback" }
       ]
     },
     {
