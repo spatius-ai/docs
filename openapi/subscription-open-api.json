@@ -1,0 +1,330 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Spatius Subscription API",
+    "version": "1.0.0",
+    "description": "Read the App owner's current plan, subscription status, entitlements, and pending cancellation or downgrade. This read-only API does not return remaining credits or usage history. See [Authentication](/api-reference/authentication) and [Errors and Limits](/api-reference/errors)."
+  },
+  "servers": [
+    {
+      "url": "https://console.spatius.ai/v1/open",
+      "description": "Spatius Console API (global)"
+    }
+  ],
+  "security": [
+    {
+      "AppId": [],
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Subscription",
+      "description": "Read account-wide subscription information with App credentials."
+    }
+  ],
+  "paths": {
+    "/subscription": {
+      "get": {
+        "operationId": "getAccountSubscription",
+        "summary": "Get Account Subscription",
+        "tags": ["Subscription"],
+        "description": "This endpoint is pending release. Confirm availability in your environment before integrating.\n\nReturns the current plan and subscription for the account that owns the authenticated App. All Apps owned by one account receive the same result. No path parameters, query parameters, or request body are required. Valid App credentials are sufficient; Avatar creation enrollment is not required. Keep the API key on your backend.\n\nThe response reads locally synchronized subscription data; payment-provider updates can take time to appear. A pending cancellation or downgrade does not change the current plan or entitlements before it takes effect. Manage subscriptions and purchases in [Spatius Studio](https://app.spatius.ai).\n\nFree accounts return `Free`, `free`, and `active`, without billing-period dates or a scheduled change. An account without a subscription record uses the configured Free plan. Once a paid subscription has actually switched to Free, the response describes Free rather than the previous paid subscription's status.\n\nRead limits are shared across the account's Apps and with Avatar API reads. Without a custom policy, limits are 1,200 requests per minute and a token bucket refilling at 20 requests per second with a burst capacity of 40. Querying does not create a subscription, initialize a credit balance, grant Avatar creation access, or spend credits.\n\nAll examples use illustrative plan names, dates, and allowances, not guaranteed product pricing. `monthlyCredits` is a decimal int64 string, not a remaining balance. Preserve it as a string or parse it with an integer type that supports its full range.",
+        "responses": {
+          "200": {
+            "description": "The account's current subscription. Optional fields are omitted when unavailable or inapplicable; required fields remain present even when zero or false. All timestamps are RFC 3339 UTC strings.",
+            "headers": {
+              "Cache-Control": {
+                "description": "The response must not be stored in caches.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["no-store"]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountSubscriptionResponse"
+                },
+                "examples": {
+                  "scheduledDowngrade": {
+                    "summary": "Scheduled downgrade",
+                    "value": {
+                      "subscription": {
+                        "planName": "Pro",
+                        "billingPeriod": "yearly",
+                        "status": "active",
+                        "currentPeriodStart": "2026-01-01T00:00:00Z",
+                        "currentPeriodEnd": "2027-01-01T00:00:00Z",
+                        "entitlements": {
+                          "monthlyCredits": "10000",
+                          "maxConcurrentConnections": 5,
+                          "maxSessionDurationMinutes": 60,
+                          "isUnlimited": false
+                        },
+                        "scheduledChange": {
+                          "type": "downgrade",
+                          "targetPlanName": "Starter",
+                          "targetBillingPeriod": "monthly",
+                          "effectiveAt": "2027-01-01T00:00:00Z"
+                        }
+                      }
+                    }
+                  },
+                  "scheduledCancellation": {
+                    "summary": "Pending cancellation",
+                    "value": {
+                      "subscription": {
+                        "planName": "Pro",
+                        "billingPeriod": "monthly",
+                        "status": "active",
+                        "currentPeriodStart": "2026-12-01T00:00:00Z",
+                        "currentPeriodEnd": "2027-01-01T00:00:00Z",
+                        "entitlements": {
+                          "monthlyCredits": "10000",
+                          "maxConcurrentConnections": 5,
+                          "maxSessionDurationMinutes": 60,
+                          "isUnlimited": false
+                        },
+                        "scheduledChange": {
+                          "type": "cancel",
+                          "targetPlanName": "Free",
+                          "targetBillingPeriod": "free",
+                          "effectiveAt": "2027-01-01T00:00:00Z",
+                          "cancelRequestedAt": "2026-12-20T08:00:00Z"
+                        }
+                      }
+                    }
+                  },
+                  "free": {
+                    "summary": "Free account",
+                    "value": {
+                      "subscription": {
+                        "planName": "Free",
+                        "billingPeriod": "free",
+                        "status": "active",
+                        "entitlements": {
+                          "monthlyCredits": "500",
+                          "maxConcurrentConnections": 1,
+                          "maxSessionDurationMinutes": 5,
+                          "isUnlimited": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or mismatched App credentials, or an inactive App owner. Verify both credentials in Studio before retrying.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "unauthorized",
+                    "message": "The requested resources require authentication",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The account's shared read quota was exceeded. Reduce request frequency and retry with exponential backoff.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "rate_limit_exceeded",
+                    "message": "Open API rate limit exceeded",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal or configuration error. Retry with backoff and quote requestId if it persists. Do not treat a failed query as a Free or expired subscription.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "internal_error",
+                    "message": "An unexpected error occurred",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service is temporarily unavailable. Retry with backoff; a failed query does not imply a plan or status change.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "service_unavailable",
+                    "message": "Service unavailable",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AppId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-App-ID",
+        "description": "Your Spatius App ID."
+      },
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "The API key bound to the App ID. Use only on your backend."
+      }
+    },
+    "schemas": {
+      "GetAccountSubscriptionResponse": {
+        "type": "object",
+        "required": ["subscription"],
+        "properties": {
+          "subscription": {
+            "$ref": "#/components/schemas/Subscription"
+          }
+        }
+      },
+      "Subscription": {
+        "type": "object",
+        "required": ["planName", "billingPeriod", "status", "entitlements"],
+        "properties": {
+          "planName": {
+            "type": "string",
+            "description": "The current plan's display name, as shown in Studio. Names are not a fixed enum. Free accounts always return Free."
+          },
+          "billingPeriod": {
+            "type": "string",
+            "enum": ["free", "monthly", "yearly"],
+            "description": "The current plan's billing interval."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "trialing", "past_due", "canceled", "expired", "incomplete", "paused"],
+            "description": "active: current subscription is active, including Free. trialing: in a trial. past_due: subscription payment is overdue. canceled: cancellation has taken effect. expired: subscription has expired. incomplete: initial payment has not completed. paused: subscription is paused. Requesting a future cancellation does not itself change this status."
+          },
+          "currentPeriodStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Current billing-period start in UTC. Omitted for Free or when the date is unavailable."
+          },
+          "currentPeriodEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Current billing-period end in UTC. This is not necessarily the subscription's termination date. Omitted for Free or when the date is unavailable."
+          },
+          "entitlements": {
+            "$ref": "#/components/schemas/SubscriptionEntitlements"
+          },
+          "scheduledChange": {
+            "$ref": "#/components/schemas/ScheduledChange"
+          }
+        }
+      },
+      "SubscriptionEntitlements": {
+        "type": "object",
+        "description": "The current plan's allowances, not those of a future scheduled plan.",
+        "required": ["monthlyCredits", "maxConcurrentConnections", "maxSessionDurationMinutes", "isUnlimited"],
+        "properties": {
+          "monthlyCredits": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$",
+            "description": "Monthly credit allocation, including on yearly plans, as a decimal int64 string. Not the remaining balance or consumed usage. Returned even when zero (\"0\"). Do not parse through a JavaScript Number: values can exceed its safe integer range."
+          },
+          "maxConcurrentConnections": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum concurrent realtime connections shared by all Apps in the account. This is not the Video API job concurrency limit."
+          },
+          "maxSessionDurationMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum duration of a single realtime session, in minutes."
+          },
+          "isUnlimited": {
+            "type": "boolean",
+            "description": "Whether credits are unlimited. Connection and session-duration limits still apply independently."
+          }
+        }
+      },
+      "ScheduledChange": {
+        "type": "object",
+        "description": "The next pending cancellation or downgrade. Omitted when no change is pending, it was withdrawn, its effective time has passed, or the current subscription is Free, canceled, or expired. A pending cancellation takes precedence over a downgrade. Current entitlements remain unchanged until the transition takes effect.",
+        "required": ["type", "targetPlanName", "targetBillingPeriod", "effectiveAt"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["cancel", "downgrade"],
+            "description": "cancel ends the paid subscription at the period boundary; downgrade schedules a change to another plan."
+          },
+          "targetPlanName": {
+            "type": "string",
+            "description": "Target plan's display name. Always Free for cancellation."
+          },
+          "targetBillingPeriod": {
+            "type": "string",
+            "enum": ["free", "monthly", "yearly"],
+            "description": "Target billing interval. Always free for cancellation."
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the change takes effect, in UTC. Use this for end-of-entitlement reminders."
+          },
+          "cancelRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When cancellation was requested, in UTC. Present only for type cancel. This is not when paid entitlements end."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "requestId"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": ["unauthorized", "rate_limit_exceeded", "internal_error", "service_unavailable"],
+                "description": "Stable machine-readable error code."
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation. Do not program against its wording."
+              },
+              "requestId": {
+                "type": "string",
+                "description": "Request identifier to quote when contacting support."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
