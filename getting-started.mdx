@@ -9,14 +9,24 @@ Spatius turns speech into synchronized Avatar movements on the user’s device. 
 ## What do you already have?
 
 <CardGroup cols={3}>
-  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart">**No code · ready in minutes.** Start with a Studio account and a face. Spatius runs the conversation—publish a link or iframe embed.</Card>
-  <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">**SDK + backend token.** Bring your own voice agent or speech audio and an Avatar ID. Choose LiveKit, Agora, or Direct.</Card>
-  <Card title="Generate a video" icon="film" href="/video/generate">**Studio workbench or REST API.** Turn recorded audio or a script into a downloadable MP4—no client SDK required.</Card>
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart">**No code · ready in minutes.** Start with a Studio account and a Spectrum or Prism Avatar. Spatius runs the conversation—publish a link or iframe embed.</Card>
+  <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">**SDK + backend token.** Bring your own voice agent or speech audio and an Avatar ID. Spectrum supports RTC Mode; Prism supports LiveKit, Agora, and Direct.</Card>
+  <Card title="Generate a video" icon="film" href="/video/generate">**REST Video API.** Turn an audio URL or script into a downloadable MP4—no client SDK required.</Card>
 </CardGroup>
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Architecture** | Hybrid cloud-and-client 3D Gaussian rendering: Motion Server streams compact motion vectors (under 200 parameters per frame) and AvatarKit renders locally for low compute cost, ultra-low bandwidth, and lifelike visual detail. |
+| **Avatar generations** | **[Spectrum](/avatars/generations)** (5 official emotions, 10+ idle/listening animations, WebGPU RTC Mode) and **Prism** (Web, iOS, Android, Flutter; RTC and Direct Mode). |
+| **Emotions & listening** | `neutral`, `happy`, `sad`, `angry`, `surprised`, plus automatic listening nods and natural idle presence on Spectrum Avatars. Preview them in [Emotions and listening](/persona/emotions-and-listening). |
+| **Integrations** | Hosted Persona (share link & iframe), LiveKit Agents (Python & Node.js), Agora Convo AI / TEN, Direct Mode (Prism), and REST Video API. |
+| **Pricing** | Start free with **1,000 monthly credits** (no card required): **50 credits/min** for hosted Persona (launch rate), **10 credits/min** for realtime Avatar, **300 credits/min** for Video API. |
 
 ## Before you start
 
-Start free in [Spatius Studio](https://app.spatius.ai) with **1,000 monthly credits** (up to 25 Persona minutes or 100 Avatar minutes, no credit card required).
+Start free in [Spatius Studio](https://app.spatius.ai) with **1,000 monthly credits** (up to 20 Persona minutes or 100 Avatar minutes, no credit card required).
 
 A hosted Persona uses its published configuration. If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
 

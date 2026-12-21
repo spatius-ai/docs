@@ -1,7 +1,7 @@
 {
-  "version": "2.0.0",
-  "frozen_date": "2026-12-02",
-  "baseline_docs_ref": "docs/n3-persona-launch",
+  "version": "2.1.0",
+  "frozen_date": "2026-12-21",
+  "baseline_docs_ref": "feat/spectrum",
   "policy": "Every documentation iteration must satisfy both non-negotiable gates: (1) stay within the IA and linking framework enforced by pnpm test && pnpm check, and (2) meet or exceed the evaluation baseline with zero hallucinations and zero security vetoes.",
   "thresholds": {
     "static_ci": {
@@ -14,6 +14,7 @@
     "t6_ambiguous_routing": {
       "shared_pct_min": 100.0,
       "persona_pct_min": 100.0,
+      "spectrum_pct_min": 100.0,
       "hallucinations_max": 0,
       "verified_models": [
         "weak-tier coding agent (low reasoning)",

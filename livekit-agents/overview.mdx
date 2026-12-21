@@ -32,7 +32,7 @@ Use the existing-agent route only after you hear the agent answer a new question
 
 ## Runtime boundary
 
-Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
+Your Python or Node.js worker runs the voice agent. The Spatius plugin sends the agent's speech audio to Motion Server, supporting both Prism (default) and [Spectrum](/avatars/generations) Avatars with automatic listening and five official emotions. The Web client joins the same room, where AvatarKit renders the Avatar locally from synchronized audio and motion data.
 
 ## Steps
 

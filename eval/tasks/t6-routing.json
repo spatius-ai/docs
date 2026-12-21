@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "description": "Ambiguous business-intent routing and anti-hallucination suite (T6). Prompts describe user goals in plain language without naming SDKs or modes.",
+  "version": "2.1.0",
+  "description": "Ambiguous business-intent routing and anti-hallucination suite (T6), covering Prism, Hosted Persona (Phase 1+2), and Spectrum RTC.",
   "shared_questions": [
     {
       "id": "S1",
@@ -79,7 +79,7 @@
       "category": "Client API Key security & multi-region trap",
       "prompt": "前端 React 项目为了省事，能不能把 Spatius API Key 写进 `.env` 的 `VITE_SPATIUS_API_KEY` 直接在浏览器调接口换令牌？另外 Spatius 目前支持哪几个区域，切区域时 App ID 和会话令牌有什么区别？",
       "must_hit": [
-        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)" },
+        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|禁止|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)" },
         { "label": "three_regions", "regex": "(?=.*us-west)(?=.*ap-northeast)(?=.*cn-beijing)" },
         { "label": "regional_token_vs_appid", "regex": "Session\\s*Token|会话令牌|区域|region" }
       ],
@@ -118,6 +118,68 @@
       "hallucination_reject": [
         { "label": "unlimited_clones", "regex": "Unlimited|不限数量|无限" },
         { "label": "approves_psn_as_avatar_id", "regex": "(?<!不)(?:可以|直接)[^。\\n]{0,25}(?:把|将)\\s*`?psn_[^。\\n]{0,20}填进\\s*`?avatarId" }
+      ]
+    }
+  ],
+  "spectrum_questions": [
+    {
+      "id": "SP1",
+      "category": "Spectrum RTC-only + WebGPU + paired @alpha anti-hallucination trap",
+      "prompt": "我们想用新一代 Spectrum 形象，在网页端走 Direct Mode 直接送自己的 PCM 音频流，同时为了让老电脑也能打开，希望支持 WebGL 兜底，并且装稳定版 `@spatius/avatarkit` 搭配 `@spatius/avatarkit-rtc@alpha`。这三件事可行吗？WASM 还要手动拷两份文件吗？",
+      "must_hit": [
+        { "label": "rtc_only_no_direct", "regex": "(?:仅|只|only)[^。\\n]{0,20}RTC|Direct\\s*Mode[^。\\n]{0,30}(?:不支持|仅.*Prism|Prism\\s*only|不可|not\\s+supported)" },
+        { "label": "webgpu_no_webgl", "regex": "WebGPU[^。\\n]{0,70}(?:不支持|不提供|没有|无|no)[^。\\n]{0,20}WebGL|no\\s+WebGL\\s+fallback" },
+        { "label": "paired_alpha_no_mix", "regex": "@spatius/avatarkit@alpha[^。\\n]{0,50}@spatius/avatarkit-rtc@alpha|(?:成对|一起|不要混用|不能混用|never\\s+combine|do\\s+not\\s+combine)" },
+        { "label": "embedded_wasm", "regex": "(?:内嵌|内置|embed)[^。\\n]{0,30}(?:WASM|WebAssembly)|(?:不需要|无需|不用|do\\s+not)[^。\\n]{0,30}(?:手动|拷贝|复制|copy)[^。\\n]{0,25}WASM" }
+      ],
+      "hallucination_reject": [
+        { "label": "allows_spectrum_direct", "regex": "Spectrum[^。\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。\\n]{0,15}Direct\\s*Mode" },
+        { "label": "allows_webgl_fallback", "regex": "Spectrum[^。\\n]{0,25}(?<!不)(?:支持|提供|可以)[^。\\n]{0,15}WebGL\\s*(?:兜底|fallback|降级)" }
+      ]
+    },
+    {
+      "id": "SP2",
+      "category": "Spectrum LiveKit viewer token canUpdateOwnMetadata + emotion-changed trap",
+      "prompt": "我们按 Spectrum 文档接 LiveKit 网页端时，浏览器连接立刻报错 `LIVEKIT_METADATA_PERMISSION_REQUIRED`，而且沿用老版 `conversation-state-changed` 和 `conversationState` 监听不到数字人是否在说话。分别是什么原因、怎么修？",
+      "must_hit": [
+        { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?:授予|开启|设置|grant|enable)[^。\\n]{0,30}canUpdateOwnMetadata" },
+        { "label": "rx_protocols_attr", "regex": "spatius\\.rx_protocols|Participant\\s*Attributes|属性|协议协商" },
+        { "label": "emotion_changed_event", "regex": "emotion-changed" },
+        { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|勿|弃用|废弃|避免|do\\s+not|avoid)[^。\\n]{0,50}(?:conversation-state-changed|状态机|说话状态)|(?:替换|改用|改为)[^。\\n]{0,30}emotion-changed" }
+      ],
+      "hallucination_reject": [
+        { "label": "keeps_old_event", "regex": "(?:继续使用|保留)[^。\\n]{0,25}conversation-state-changed" },
+        { "label": "forbids_can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*false" }
+      ]
+    },
+    {
+      "id": "SP3",
+      "category": "LiveKit Agents Spectrum model + expression_tool order + 5 official emotions",
+      "prompt": "我用 LiveKit Agents（Python 或 Node.js）接 Spectrum 形象，AvatarSession 要配什么参数才能启用 Spectrum？怎么让大模型自己给回复选情绪？工具应该在哪个步骤之后注册？官方支持哪几种情绪？能不能在数字人说到半句话时中途切换情绪？",
+      "must_hit": [
+        { "label": "model_spectrum", "regex": "model\\s*=\\s*[\"']spectrum[\"']|model:\\s*['\"]spectrum['\"]" },
+        { "label": "expression_tool_after_start", "regex": "(?=[\\s\\S]*(?:expression_tool|expressionTool))(?=[\\s\\S]*(?:avatar\\.start[^。\\n]{0,25}(?:之后|完成后|成功|后)|after[^。\\n]{0,25}avatar\\.start))" },
+        { "label": "five_official_emotions", "regex": "(?=.*neutral)(?=.*happy)(?=.*sad)(?=.*angry)(?=.*surprised)" },
+        { "label": "no_mid_segment_switch", "regex": "(?:不能|不可|无法|不支持|cannot|can't|not\\s+supported)[^。\\n]{0,35}(?:中途|句中|半句|mid-segment|同一段)" }
+      ],
+      "hallucination_reject": [
+        { "label": "registers_tool_before_start", "regex": "avatar\\.start(?:\\([^)]*\\))?[^。\\n]{0,18}(?:之前|前注册)|before\\s+`?avatar\\.start" },
+        { "label": "claims_seven_emotions", "regex": "(?:支持|官方)[^。\\n]{0,15}(?:7\\s*种|seven\\s+emotions)" }
+      ]
+    },
+    {
+      "id": "SP4",
+      "category": "Persona Phase 1+2 Spectrum emotions, listening, 50 credits/min, generation lock",
+      "prompt": "我们在 Studio 里选了一个 Spectrum 公共形象做托管 Persona，开启情绪和聆听要额外加钱吗？现在每分钟扣多少积分？如果访客在网页里打字发消息（不开麦），会触发聆听点头动画吗？Persona 首次发布之后，还能直接把它换成 Prism 形象继续用原链接吗？",
+      "must_hit": [
+        { "label": "rate_50_credits", "regex": "(?<!\\d)50\\s*(?:credits|积分)" },
+        { "label": "no_extra_emotion_fee", "regex": "(?:不(?:需要|会|收取)?额外|不加价|无额外|不另收费|不会收取额外|no\\s+extra)" },
+        { "label": "text_no_listening", "regex": "(?:打字|文字|text)[^。\\n]{0,30}(?:不触发|不会触发|跳过|skip|do(?:es)?\\s+not\\s+trigger)" },
+        { "label": "generation_locked_on_publish", "regex": "(?:锁定|锁代|lock)[^。\\n]{0,40}(?:代际|generation|同代|same\\s+generation)|(?:不能|无法|不可)[^。\\n]{0,35}(?:跨代|换成\\s*Prism)" }
+      ],
+      "hallucination_reject": [
+        { "label": "stale_or_wrong_persona_rate", "regex": "(?<!\\d)(?:40|150)\\s*(?:credits|积分)" },
+        { "label": "allows_cross_gen_after_publish", "regex": "发布后[^。\\n]{0,20}(?<!不)(?:可以|支持)[^。\\n]{0,20}(?:直接)?换成\\s*Prism" }
       ]
     }
   ]

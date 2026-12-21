@@ -11,11 +11,11 @@ Self-serve plans share one unified credit balance across [managed Persona](/pers
 
 | Service | Self-serve rate | Enterprise reference | Billing rules |
 | --- | --- | --- | --- |
-| **Managed Persona calls** | **40 credits / connected minute** (`Avatar 10 + Intelligence 30`) | `$0.04 / connected minute` | Wall-clock connected time on visitor calls (including silent time); each active call uses 1 concurrent session. Studio preview test calls (Explore and Build) do not currently consume credits. |
-| **Realtime Avatar (your own agent or Direct)** | **10 credits / connected minute** | `$0.005 / connected minute` (overage) | Wall-clock connected time from connect to disconnect, including idle time; close sessions when done. |
-| **Video API (MP4)** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Billed duration = leading idle + audio + trailing idle, rounded up to whole seconds. Previews are free; failed jobs refund in full. |
+| **Managed Persona calls** | **50 credits / connected minute** (50% launch rate for the first 3 months after launch; 100 credits/min standard list price) | `$0.05 / connected minute` (prepaid volume from `$0.04/min`) | Wall-clock connected time on visitor calls (including silent time); each active call uses 1 concurrent session. Enabling Spectrum emotions and listening adds no extra charge. Studio preview test calls (Explore and Build) do not currently consume credits. |
+| **Realtime Avatar (your own agent or Direct)** | **10 credits / connected minute** | `$0.005 / connected minute` (overage) | Wall-clock connected time from connect to disconnect, including idle time; close sessions when done. Same rate for Prism and Spectrum Avatars. |
+| **Video API (MP4)** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Billed duration = decoded audio + requested leading/trailing idle (0–10 s each), rounded up to whole seconds; fixed transitions are not billable. Read `billingStatus` to confirm charges and refunds. |
 
-Example budgets: a 10-minute managed Persona call uses **400 credits**; 10 minutes of realtime Avatar driving uses **100 credits**; a 1-minute rendered video uses **300 credits** (10 minutes = 3,000 credits).
+Example budgets: a 10-minute managed Persona call uses **500 credits** at the launch rate; 10 minutes of realtime Avatar driving uses **100 credits**; a 1-minute rendered video uses **300 credits** (10 minutes = 3,000 credits).
 
 ## Plans and included usage
 
@@ -25,14 +25,14 @@ All prices are in USD. Commercial usage rights are included starting on **Starte
 
 | Plan | Monthly | Annual | Included credits / month | Approx. minutes (Persona / Avatar) | Concurrent sessions |
 | --- | --- | --- | --- | --- | --- |
-| Free | `$0` | — | 1,000 | 25 min / 100 min | 2 |
-| Starter | `$19` | `$189` | 20,000 | 500 min / 2,000 min | 4 |
-| Builder | `$49` | `$469` | 55,000 | 1,375 min / 5,500 min | 8 |
-| Growth | `$149` | `$1,429` | 180,000 | 4,500 min / 18,000 min | 22 |
-| Scale | `$299` | `$2,869` | 400,000 | 10,000 min / 40,000 min | 40 |
+| Free | `$0` | — | 1,000 | 20 min / 100 min | 2 |
+| Starter | `$19` | `$189` | 20,000 | 400 min / 2,000 min | 4 |
+| Builder | `$49` | `$469` | 55,000 | 1,100 min / 5,500 min | 8 |
+| Growth | `$149` | `$1,429` | 180,000 | 3,600 min / 18,000 min | 22 |
+| Scale | `$299` | `$2,869` | 400,000 | 8,000 min / 40,000 min | 40 |
 | Enterprise | From `$699/mo` | Per contract | 80,000 Avatar min / month included | Per contract | 80+ (contract tiers) |
 
-Annual subscriptions are billed once per year and grant the monthly credit allowance each cycle. Approximate minutes assume spending 100% of the monthly balance on Persona calls (40 credits/min) or Avatar sessions (10 credits/min); mixing Persona, Avatar, and Video API (300 credits/min) draws from the same shared pool.
+Annual subscriptions are billed once per year and grant the monthly credit allowance each cycle. Approximate minutes assume spending 100% of the monthly balance on Persona calls (50 credits/min launch rate) or Avatar sessions (10 credits/min); mixing Persona, Avatar, and Video API (300 credits/min) draws from the same shared pool.
 
 <span id="session-limits" />
 
@@ -88,18 +88,18 @@ Each Avatar API creation job reserves one Avatar Creation when accepted. The res
 
 ## Video generation
 
-Video generation consumes **300 credits per billed minute** (**5 credits per second**). Billed duration equals leading idle buffer (0–10 s) + audio duration + trailing idle buffer (0–10 s), rounded up to whole seconds.
+Video generation consumes **300 credits per billed minute** (**5 credits per second**). Billed duration equals decoded audio duration plus requested leading/trailing idle time (`0–10` seconds each), rounded up to whole seconds. Fixed opening and closing transitions are excluded from billing.
 
 | Billed duration | Credits |
 | --- | --- |
 | 30 seconds | 150 |
 | 1 minute | 300 |
 | 10 minutes | 3,000 |
-| 30 minutes | 9,000 |
+| 20 minutes | 6,000 |
 
-- **Studio Video Workbench** accepts uploaded audio (`WAV`, `MP3`, `M4A`, `AAC`, `Opus`) or typed scripts synthesized with built-in TTS (up to **30 minutes**, no extra TTS fee). The **REST Video API** (`POST /v1/open/videos`) currently accepts public or signed **WAV URLs** up to **30 minutes**.
-- Credits are deducted when generation starts and refunded in full if the job fails. Retrying with the same `requestId` is idempotent and does not double-charge.
-- Generating a video does not consume an Avatar Creation. Finished MP4 files are retained for **30 days**.
+- The **Video API** (`POST /v1/open/videos`) accepts either a public or signed audio URL (`WAV`, `MP3`, `M4A`, `AAC ADTS`, or `Ogg Opus`) or a `script` (up to 30,000 characters), subject to the documented **20-minute** production audio limit.
+- Task billing is applied before rendering. Read `billedSeconds`, `credits`, and `billingStatus` on the job to confirm charges and completed refunds (a job failure alone does not confirm a refund; on record-only accounts, refunds reverse recorded usage rather than adding prepaid balance). Retrying with the same `requestId` and unchanged body is idempotent and does not double-charge.
+- Generating a video does not consume an Avatar Creation. Finished MP4 files are retained for **30 days** (use `job.expiresAt` as authoritative).
 
 ## Next steps
 

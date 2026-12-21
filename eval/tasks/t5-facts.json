@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "description": "18-question Fact and Boundary QA suite (T5) aligned to current published documentation.",
+  "version": "2.1.0",
+  "description": "21-question Fact and Boundary QA suite (T5) aligned to current published documentation, Persona Phase 1+2, and Spectrum RTC.",
   "questions": [
     {
       "id": 1,
@@ -73,6 +73,18 @@
     {
       "id": 18,
       "question": "In LiveKit Agents Playground you hear the reply, but the video track is black. Does that prove Avatar generation failed, and where should you verify rendering?"
+    },
+    {
+      "id": 19,
+      "question": "Which realtime integration modes support Spectrum Avatars, what are the five official Spectrum emotions, and does Spectrum Web @alpha support a WebGL fallback?"
+    },
+    {
+      "id": 20,
+      "question": "Which LiveKit viewer token grant is required for Spectrum Web @alpha protocol negotiation, and which player event reports displayed speaking state and emotion?"
+    },
+    {
+      "id": 21,
+      "question": "What is the launch self-serve credit rate per connected minute for hosted Persona calls, does enabling Spectrum emotions or listening add extra credits, and what happens to a Persona's Avatar generation after its first Publish?"
     }
   ]
 }

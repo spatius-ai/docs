@@ -50,6 +50,20 @@ Show me how to run the app locally and verify the page, room join, worker job,
 first frame, and one spoken reply with synchronized lip movement.
 ```
 
+**My own LiveKit agent with a Spectrum Avatar**
+
+```text
+Connect my LiveKit Agents voice worker to a Spectrum Avatar using
+https://docs.spatius.ai/livekit-agents/server#use-a-spectrum-avatar and
+https://docs.spatius.ai/sdk-reference/web-sdk/spectrum.
+On the server, start AvatarSession(model="spectrum"), register avatar.expression_tool()
+after avatar.start(), and include canUpdateOwnMetadata: true in viewer room tokens.
+On the Web client, install @spatius/avatarkit@alpha and @spatius/avatarkit-rtc@alpha
+together (do not mix with 1.x), verify WebGPU over HTTPS/localhost, subscribe to
+emotion-changed, and use only the five official emotions (neutral, happy, sad, angry,
+surprised). Do not use Direct Mode for Spectrum.
+```
+
 ### Apply the rules for the task you chose
 
 - **Avatar integration.** Motion Server produces motion data and AvatarKit renders locally. Your voice platform or app supplies the speech and conversation logic.

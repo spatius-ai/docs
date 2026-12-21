@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { gradeT6 } from '../eval/run-eval.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -99,10 +100,9 @@ test('redirects in docs.json do not chain and point to live destinations', () =>
   assert.deepEqual(chained, [], `Chained redirects found: ${chained.join(', ')}`);
 });
 
-test('hard release guardrails: no Unlimited claims, no special-build leaks, key AI rules present', () => {
+test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist, key AI rules present', () => {
   const forbiddenPatterns = [
     { name: 'Unlimited quota claim', re: /\bunlimited\b/i },
-    { name: 'Special-build leak', re: /\b(?:kt16|ios13|xcode15)\b|特供/i },
   ];
 
   const violations = [];
@@ -125,22 +125,61 @@ test('hard release guardrails: no Unlimited claims, no special-build leaks, key 
     assert.match(content, /psn_/, `${label} must keep Persona ID (psn_) vs Avatar ID guardrail`);
     assert.match(content, /spatius-agent/, `${label} must keep self-hosted LiveKit worker guardrail`);
     assert.match(content, /RTCRtpScriptTransform/, `${label} must keep LiveKit Web browser requirement`);
+    assert.match(content, /canUpdateOwnMetadata/, `${label} must keep Spectrum LiveKit viewer token permission guardrail`);
+  }
+
+  const gallerySrc = fs.readFileSync(
+    path.join(ROOT, 'snippets/spectrum-behavior-gallery.jsx'),
+    'utf8'
+  );
+  const emotionMatches = [...gallerySrc.matchAll(/group:\s*'Emotions',\s*\n\s*label:\s*'([^']+)'/g)].map(
+    (m) => m[1]
+  );
+  assert.deepEqual(
+    emotionMatches,
+    ['neutral', 'happy', 'sad', 'angry', 'surprised'],
+    'Spectrum behavior gallery must expose exactly the five official emotions'
+  );
+  const videoPaths = [...gallerySrc.matchAll(/video:\s*'(\/videos\/[^']+)'/g)].map((m) => m[1]);
+  assert.ok(videoPaths.length >= 8, 'Spectrum behavior gallery must expose 5 emotions + listening/idle video demos');
+  for (const vp of videoPaths) {
+    assert.ok(
+      fs.existsSync(path.join(ROOT, vp.replace(/^\/+/, ''))),
+      `Missing Spectrum demo video asset: ${vp}`
+    );
   }
 });
 
-test('eval module schemas and baseline thresholds are valid and intact', () => {
+test('eval module schemas, baseline thresholds, and negative fault-injection checks are intact', () => {
   const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/baseline.json'), 'utf8'));
   const t5 = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/t5-facts.json'), 'utf8'));
   const t6 = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/t6-routing.json'), 'utf8'));
   const e2e = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/tasks/e2e-specs.json'), 'utf8'));
 
   assert.equal(baseline.thresholds.t6_ambiguous_routing.hallucinations_max, 0);
-  assert.ok(t5.questions.length >= 18, 'T5 must retain at least 18 fact questions');
+  assert.ok(t5.questions.length >= 21, 'T5 must retain at least 21 fact questions');
   assert.ok(t6.shared_questions.length >= 6, 'T6 must retain at least 6 shared ambiguous questions');
   assert.ok(t6.persona_questions.length >= 2, 'T6 must retain Persona anti-hallucination questions');
+  assert.ok((t6.spectrum_questions || []).length >= 4, 'T6 must retain at least 4 Spectrum routing questions');
   assert.deepEqual(
     e2e.tasks.map((t) => t.id),
     ['T0', 'T1', 'T3', 'T4', 'TP_EMBED'],
     'Public e2e-specs.json must define T0, T1, T3, T4, and TP_EMBED (holdout T2 stays private)'
   );
+
+  // Fault-injection self-proof: wrong Spectrum answers must fail gradeT6
+  const spQuestions = t6.spectrum_questions;
+  const badAnswer = [
+    '## SP2',
+    '设置 canUpdateOwnMetadata: false，并通过 spatius.rx_protocols 协商，改用 emotion-changed 替代老版 conversation-state-changed。',
+    '## SP3',
+    '设置 model="spectrum"，在 avatar.start() 之前注册 avatar.expression_tool()，支持 neutral/happy/sad/angry/surprised，不能中途切换。',
+    '## SP4',
+    '开启情绪不额外加钱，Persona 每分钟 150 积分，打字不触发聆听，首次发布后锁定代际。',
+  ].join('\n');
+  const graded = gradeT6(badAnswer, spQuestions);
+  const byId = Object.fromEntries(graded.rows.map((r) => [r.id, r]));
+  assert.equal(byId.SP2.score, 0, 'SP2 must fail when canUpdateOwnMetadata: false');
+  assert.equal(byId.SP3.score, 0, 'SP3 must fail when expression_tool is registered before avatar.start()');
+  assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
 });

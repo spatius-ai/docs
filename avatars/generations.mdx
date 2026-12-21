@@ -1,0 +1,45 @@
+---
+title: "Spectrum and Prism"
+sidebarTitle: "Spectrum vs Prism"
+description: "Compare Spectrum and Prism Avatar generations, supported integration routes, client requirements, and generation locking rules."
+---
+
+Spatius renders both **Spectrum** and **Prism** Avatars locally on the user's device using a hybrid cloud-and-client 3D Gaussian architecture. Motion Server streams compact motion vectors (under 200 parameters per frame) instead of full video streams, delivering lifelike facial detail at low compute cost and minimal bandwidth.
+
+Choose **Spectrum** for expressive Web conversations with emotions and listening reactions. Choose **Prism** when you need Direct Mode or native iOS, Android, or Flutter clients.
+
+## Compare generations
+
+| Capability | Spectrum | Prism |
+| --- | --- | --- |
+| **Visual realism & expressions** | Upgraded realism, **5 official emotions** (`neutral`, `happy`, `sad`, `angry`, `surprised`), and **10+ automatic idle and listening animations**. | Natural lip sync and neutral presence. |
+| **Hosted Persona (Studio)** | Supported on Web (share link and iframe), including per-emotion toggles and listening switch. | Supported on Web (share link and iframe); emotion and listening controls stay hidden. |
+| **Avatar integration routes** | **RTC Mode only** (LiveKit Agents recommended; Agora Spectrum validation in progress). Direct Mode is not supported. | **RTC Mode** (LiveKit Agents, Agora Convo AI) and **Direct Mode**. |
+| **Client SDK & platform support** | Web preview via `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`. Requires **WebGPU** over HTTPS or localhost (no WebGL fallback). Native iOS/Android/Flutter parity is not yet available. | Stable GA packages on Web (WebGPU or WebGL2), iOS, Android, and Flutter. |
+| **Avatar availability** | Select official Spectrum Public Avatars in Studio. | Full Public Avatar library and Custom Avatar creation. |
+| **Realtime billing rate** | **50 credits / min** for hosted Persona (50% launch rate); **10 credits / min** for Avatar RTC integration. | Same rates (**50 credits / min** hosted Persona; **10 credits / min** Avatar integration). |
+
+<Note>
+**No in-place upgrade between generations:** Prism and Spectrum use different asset formats and rendering pipelines. An existing Prism Avatar ID cannot be switched to Spectrum in place, and the Web `@alpha` packages cannot be mixed with stable `1.x` packages.
+</Note>
+
+## Generation locking in Personas
+
+- **Draft Personas** can freely switch between Prism and Spectrum Avatars in **Build → Avatar**. Switching from Spectrum to Prism hides the emotion and listening controls while preserving your saved settings.
+- **Published Personas lock their generation on first Publish.** After publishing, you can replace the Avatar with another Avatar of the **same generation** without breaking the share link or embed URL. To move a published Persona to the other generation, create a new Persona.
+
+## Which integration route should I pick?
+
+| Goal | Recommended starting point |
+| --- | --- |
+| **Zero backend code** with Spectrum emotions and listening | Start with the [Persona quickstart](/persona/quickstart) and configure [Emotions and listening](/persona/emotions-and-listening). |
+| **Your own LiveKit voice agent** with a Spectrum Avatar | Follow [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar) and the [Spectrum Web SDK alpha guide](/sdk-reference/web-sdk/spectrum). |
+| **Direct Mode, Agora on mobile, or WebGL fallback** | Use a Prism Avatar and compare routes in [Choose how to integrate](/integrations/overview). |
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Emotions and listening" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Web SDK Spectrum (@alpha)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
+</CardGroup>

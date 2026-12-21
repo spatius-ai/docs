@@ -250,7 +250,7 @@ Returns the server-confirmed connection ID for this controller in Direct Mode. U
 Future<String?> getConnectionId()
 ```
 
-Before server confirmation, after a failed or closed connection, and in Backend Mode, the result is `null`. A successful reconnection receives a new ID.
+Before server confirmation, after a failed or closed connection, or outside Direct Mode, the result is `null`. A successful reconnection receives a new ID.
 Call it after observing the connected state. The call is asynchronous and reads the native connection state when it is handled, so it can return `null` if the connection closes before the read completes.
 
 ```dart

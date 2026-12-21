@@ -33,6 +33,7 @@
                 "group": "Avatar",
                 "pages": [
                   "concepts/avatar",
+                  "avatars/generations",
                   "avatars/public",
                   "custom-avatar"
                 ]
@@ -43,6 +44,7 @@
                   "persona/intelligence",
                   "persona/llm-and-prompt",
                   "persona/voice",
+                  "persona/emotions-and-listening",
                   "persona/knowledge-and-tools",
                   "persona/conversation-history"
                 ]
@@ -103,6 +105,7 @@
                       "concepts/avatar-background",
                       "sdk-reference/web-sdk/rtc-adapter",
                       "sdk-reference/web-sdk/reference",
+                      "sdk-reference/web-sdk/spectrum",
                       "sdk-reference/ios-sdk/api-reference",
                       "sdk-reference/android-sdk/api-reference",
                       "sdk-reference/flutter-sdk/api-reference",
@@ -149,54 +152,21 @@
             ]
           },
           {
-            "group": "Avatars",
+            "group": "Avatar API",
             "openapi": {
               "source": "/openapi/avatar-open-api.json",
               "directory": "api-reference"
             },
             "expanded": true,
-            "tag": "Beta",
-            "pages": [
-              "POST /avatars",
-              "GET /avatars",
-              "GET /avatars/{avatarId}"
-            ]
+            "tag": "Beta"
           },
           {
-            "group": "Avatar jobs",
-            "openapi": {
-              "source": "/openapi/avatar-open-api.json",
-              "directory": "api-reference"
-            },
-            "expanded": true,
-            "tag": "Beta",
-            "pages": [
-              "GET /avatar-jobs",
-              "GET /avatar-jobs/{jobId}"
-            ]
-          },
-          {
-            "group": "Videos",
+            "group": "Video API",
             "openapi": {
               "source": "/openapi/video-open-api.json",
               "directory": "api-reference"
             },
-            "expanded": true,
-            "pages": [
-              "POST /videos"
-            ]
-          },
-          {
-            "group": "Video jobs",
-            "openapi": {
-              "source": "/openapi/video-open-api.json",
-              "directory": "api-reference"
-            },
-            "expanded": true,
-            "pages": [
-              "GET /video-jobs",
-              "GET /video-jobs/{jobId}"
-            ]
+            "expanded": true
           },
           {
             "group": "Session tokens",
@@ -240,6 +210,16 @@
     }
   },
   "redirects": [
+    {
+      "source": "/sdk-reference/web-sdk/next-generation",
+      "destination": "/sdk-reference/web-sdk/spectrum",
+      "permanent": true
+    },
+    {
+      "source": "/sdk-reference/web-sdk/next-generation.md",
+      "destination": "/sdk-reference/web-sdk/spectrum.md",
+      "permanent": true
+    },
     {
       "source": "/backend-mode/server-sdk",
       "destination": "/integrations/overview",

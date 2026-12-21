@@ -177,9 +177,9 @@ Date release snapshots, link to published packages, and distinguish current rele
 
 ## SDK release documentation scope
 
-Public SDK pages cover mainline GA releases by default. The Spectrum Web preview (`@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`) is documented separately at `sdk-reference/web-sdk/spectrum.mdx` for RTC Mode only. Keep stable Prism 1.x API contracts on their existing pages; do not extend Web alpha claims to native SDKs. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no alpha suffix or is publicly downloadable.
+Public SDK pages cover mainline GA releases by default. The Spectrum Web preview (`@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`) is documented separately at `sdk-reference/web-sdk/spectrum.mdx` for RTC Mode only. Keep stable Prism 1.x API contracts on their existing pages; do not extend Web alpha claims to native SDKs. Customer-specific and legacy-compatibility builds belong in their branch README, CHANGELOG, release notes, or private delivery documentation—never add customer-specific compatibility suffixes, download links, or custom build requirements to this public site.
 
-Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then check the changed versions, links and requirements against published mainline source. Search the diff for `compat`, `kt16`, `ios13`, `xcode15` and `特供` and review matches in context. Keep ordinary mainline toolchain requirements supported by mainline evidence. Record the mainline release and PR, or mark the documentation step not applicable for a special build.
+Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then verify the changed versions, links, and requirements against published mainline packages. Keep ordinary mainline toolchain requirements supported by published package evidence, and record the mainline release tag and PR in your submission.
 
 ## Public SDK API coverage check
 

@@ -428,7 +428,7 @@ Returns the server-confirmed connection ID for this controller in Direct Mode. U
 func getConnectionId() -> String?
 ```
 
-Before server confirmation, after a failed or closed connection, and in Backend Mode, the result is `nil`. A successful reconnection receives a new ID.
+Before server confirmation, after a failed or closed connection, or outside Direct Mode, the result is `nil`. A successful reconnection receives a new ID.
 The ID is available inside the connected-state callback.
 
 ```swift

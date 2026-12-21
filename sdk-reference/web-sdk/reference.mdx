@@ -4,6 +4,10 @@ description: "Complete API reference for @spatius/avatarkit (Web)."
 sidebarTitle: "Web SDK reference"
 ---
 
+<Note>
+Using a **Spectrum** Avatar? See the [Web SDK Spectrum (@alpha) reference](/sdk-reference/web-sdk/spectrum) instead of this stable Prism `1.x` reference.
+</Note>
+
 ## Quick Reference
 
 | Class | Purpose | Key methods |
@@ -492,7 +496,7 @@ Returns the server-confirmed connection ID for this controller in Direct Mode. U
 getConnectionId(): string | null
 ```
 
-Before server confirmation, after a failed or closed connection, and in Backend Mode, the result is `null`. A successful reconnection receives a new ID.
+Before server confirmation, after a failed or closed connection, or outside Direct Mode, the result is `null`. A successful reconnection receives a new ID.
 The ID is available inside the connected-state callback.
 
 ```typescript

@@ -15,9 +15,11 @@ In Studio, open **[Personas](https://app.spatius.ai/personas)** and click **`+ N
   <PersonaArchitectureDiagram />
 </Frame>
 
-## Phase 1 capabilities and boundaries
+## Capabilities and boundaries
 
 - **Interactive web calls.** Visitors can talk by voice or type messages, and can interrupt the Persona mid-reply by speaking or clicking the interrupt control.
+- **Spectrum emotions and listening.** Pair a Persona with a [Spectrum Avatar](/avatars/generations) to enable five official emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`) and automatic listening reactions in **Build → Intelligence** (see [Emotions and listening](/persona/emotions-and-listening)). Prism Avatars keep emotion and listening switches hidden while preserving saved preferences.
+- **Generation locking.** Draft Personas can switch freely between Prism and Spectrum Avatars. **First Publish locks the Persona's generation**; later Avatar replacements on that published Persona must use the same generation.
 - **Single-session context.** Context is maintained within one call (earlier turns are trimmed in long sessions) and cleared on disconnect; cross-session memory is not stored.
 - **Hosted web channels.** Publish in Studio to enable a share link (`/p/{share_token}`) or an iframe embed (`/embed/{persona_id}`). Neither channel requires AvatarKit or a backend token service. Floating widgets, a dedicated Persona SDK, Persona Open API, and Webhooks are not included in this release.
 

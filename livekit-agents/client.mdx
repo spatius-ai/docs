@@ -23,7 +23,11 @@ See [LiveKit credentials](/credentials#livekit-cloud) for the server settings.
 
 This packaged LiveKit client path is currently available on Web. The native RTC SDKs expose an `RTCProvider` extension point, but do not bundle a native `LiveKitProvider`.
 
-## Install
+<Note>
+**Using a Spectrum Avatar?** Install `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together, verify **WebGPU** over HTTPS/localhost, grant `canUpdateOwnMetadata: true` on the viewer LiveKit token, and subscribe to `emotion-changed` instead of `conversation-state-changed`. Follow the [Web SDK Spectrum (@alpha) guide](/sdk-reference/web-sdk/spectrum) for the complete Spectrum client setup.
+</Note>
+
+## Install (Prism 1.x)
 
 ```bash
 npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client

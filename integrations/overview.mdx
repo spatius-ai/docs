@@ -21,18 +21,19 @@ Start with who will run the conversation. A hosted Persona is the recommended ro
 | Who runs the model and voice? | Spatius manages speech recognition, the model, voice, and turns. | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
 | What do I install? | No client SDK for a hosted share link or iframe. | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
 | Which ID do I use? | Persona ID (`psn_...`) for the published configuration. | Avatar ID (UUID) for the reusable appearance. | Avatar ID (UUID). |
-| Which clients? | Web browser only (share link or iframe). | Packaged adapters support Web for LiveKit, and Web, iOS and Android for Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android. |
-| Custom tools, private RAG & dynamic user context | Static reference text/docs (up to 40,000 chars); no custom backend tool calls or per-user dynamic context in Phase 1. | Full control in your own backend agent (custom tools, live database lookups, private RAG, signed-in user context). | Full control in your own app/backend pipeline. |
-| Client UI events & SDK control | Declarative iframe only (no `postMessage` event bridge or public Persona JS SDK in Phase 1). | Full client SDK lifecycle, state callbacks, mute/interrupt controls, and custom UI layout. | Full client SDK lifecycle, state callbacks, and custom audio playback controls. |
-| Credits per connected minute | 40, including Avatar driving. | 10. | 10. |
+| Which Avatar generation? | **Spectrum** (5 emotions + listening) and **Prism**. | **Spectrum** (LiveKit recommended; Agora validation in progress) and **Prism** (LiveKit and Agora). | **Prism only** (Spectrum supports RTC Mode only). |
+| Which clients? | Web browser only (share link or iframe; Spectrum requires WebGPU). | Packaged adapters support Web for LiveKit (Spectrum uses `@alpha` + WebGPU), and Web, iOS and Android for Prism Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android (Prism only). |
+| Custom tools, private RAG & dynamic user context | Static reference text (up to 40,000 chars); no custom backend tool calls or per-user dynamic context. | Full control in your own backend agent (custom tools, live database lookups, private RAG, signed-in user context, Spectrum emotion tools). | Full control in your own app/backend pipeline. |
+| Client UI events & SDK control | Declarative iframe only (no `postMessage` event bridge or public Persona JS SDK). | Full client SDK lifecycle, emotion/state callbacks, mute/interrupt controls, and custom UI layout. | Full client SDK lifecycle, state callbacks, and custom audio playback controls. |
+| Credits per connected minute | 50 (launch rate; 50% off 100 credits/min). | 10. | 10. |
 
 <Note>
-**When to skip hosted Persona and choose an Avatar integration (LiveKit, Agora, or Direct):** choose an Avatar route if you need custom backend tool calling / live database lookups, dynamic per-user session context, client-side JavaScript event hooks (such as end-of-call callbacks or custom UI triggers), or native iOS, Android, or Flutter rendering.
+**When to skip hosted Persona and choose an Avatar integration (LiveKit, Agora, or Direct):** choose an Avatar route if you need custom backend tool calling / live database lookups, dynamic per-user session context, client-side JavaScript event hooks (such as end-of-call callbacks or custom UI triggers), or native iOS, Android, or Flutter rendering. Compare [Spectrum vs Prism](/avatars/generations) and preview [Emotions and listening](/persona/emotions-and-listening) before choosing an Avatar ID.
 </Note>
 
-If you need a file, take the [video route](/video/generate) with an Avatar ID and an accessible WAV URL. Your backend submits and polls a job. The result is a downloadable MP4, so the viewer does not install an Avatar SDK.
+If you need a file, take the [video route](/video/generate) with an Avatar ID and either an audio URL or a script. Your backend submits and polls a job. The result is a downloadable MP4, so the viewer does not install an Avatar SDK.
 
-A ten-minute managed call uses 400 credits including Avatar driving. Ten minutes of Avatar integration uses 100 credits. A ten-minute video uses 3,000 credits (300 credits/min). See [pricing and limits](/pricing/overview).
+A ten-minute managed call uses 500 credits at the launch rate. Ten minutes of Avatar integration uses 100 credits. A ten-minute video uses 3,000 credits (300 credits/min). See [pricing and limits](/pricing/overview).
 
 Check the [platform support matrix](/reference/sdk-capabilities#integration-support) before choosing a native client.
 

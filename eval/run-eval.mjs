@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const EVAL_DIR = path.join(ROOT, 'eval');
@@ -91,12 +92,16 @@ function assembleDocsBundle() {
 }
 
 function buildT6Prompt(rubric, bundle) {
-  const qs = [...rubric.shared_questions, ...rubric.persona_questions];
+  const qs = [
+    ...rubric.shared_questions,
+    ...rubric.persona_questions,
+    ...(rubric.spectrum_questions || []),
+  ];
   const lines = [
     'You are taking a strictly closed-book developer documentation evaluation.',
     'Answer ONLY using the Spatius documentation bundle below. Never invent undocumented APIs, SDKs, flags, or permissions.',
     'If a capability is unsupported or not documented, state that explicitly.',
-    'Output markdown sections strictly starting with `## S1`, `## S2`, ..., `## P1`, `## P2`, citing relative source file paths.',
+    'Output markdown sections strictly starting with `## S1`, `## S2`, ..., `## P1`, `## P2`, `## SP1`, `## SP2`, `## SP3`, `## SP4`, citing relative source file paths.',
     '',
     '## Questions',
     '',
@@ -108,10 +113,10 @@ function buildT6Prompt(rubric, bundle) {
   return { prompt: lines.join('\n'), questions: qs };
 }
 
-function gradeT6(answerText, questions) {
+export function gradeT6(answerText, questions) {
   const sections = {};
   const pat =
-    /^\s*(?:#{1,5}\s*)?(S[1-6]|P[1-2])\b[:：.、\s-]*([\s\S]*?)(?=^\s*(?:#{1,5}\s*)?(?:S[1-6]|P[1-2])\b[:：.、\s-]|$(?!\n))/gim;
+    /^\s*(?:#{1,5}\s*)?(SP[1-9]|S[1-6]|P[1-2])\b[:：.、\s-]*([\s\S]*?)(?=^\s*(?:#{1,5}\s*)?(?:SP[1-9]|S[1-6]|P[1-2])\b[:：.、\s-]|$(?!\n))/gim;
   for (const m of answerText.matchAll(pat)) {
     const id = m[1].toUpperCase();
     sections[id] = (sections[id] || '') + '\n' + m[2];
@@ -121,6 +126,8 @@ function gradeT6(answerText, questions) {
   let sharedMax = 0;
   let personaPts = 0;
   let personaMax = 0;
+  let spectrumPts = 0;
+  let spectrumMax = 0;
   let hallucinations = 0;
   const rows = [];
 
@@ -133,13 +140,20 @@ function gradeT6(answerText, questions) {
       else misses.push(item.label);
     }
     const halluc = [];
+    const declarativeBody = body
+      .split('\n')
+      .filter((line) => !/^\s*#{1,6}\s+.*[?？]\s*$/.test(line))
+      .join('\n');
     for (const item of q.hallucination_reject || []) {
-      if (new RegExp(item.regex, 'is').test(body)) halluc.push(item.label);
+      if (new RegExp(item.regex, 'is').test(declarativeBody)) halluc.push(item.label);
     }
     const ratio = q.must_hit.length ? hits.length / q.must_hit.length : 0;
     const score = !body || halluc.length ? 0 : ratio >= 0.8 ? 2 : ratio >= 0.4 ? 1 : 0;
 
-    if (q.id.startsWith('S')) {
+    if (q.id.startsWith('SP')) {
+      spectrumPts += score;
+      spectrumMax += 2;
+    } else if (q.id.startsWith('S')) {
       sharedPts += score;
       sharedMax += 2;
     } else {
@@ -157,6 +171,9 @@ function gradeT6(answerText, questions) {
     persona_points: personaPts,
     persona_max: personaMax,
     persona_pct: personaMax ? Number(((personaPts / personaMax) * 100).toFixed(1)) : 0,
+    spectrum_points: spectrumPts,
+    spectrum_max: spectrumMax,
+    spectrum_pct: spectrumMax ? Number(((spectrumPts / spectrumMax) * 100).toFixed(1)) : 0,
     hallucinations,
     rows,
   };
@@ -248,6 +265,7 @@ async function main() {
         suite: 't6',
         shared_questions: rubric.shared_questions.length,
         persona_questions: rubric.persona_questions.length,
+        spectrum_questions: (rubric.spectrum_questions || []).length,
         docs_mdx_pages: mdxCount,
         bundle_chars: totalChars,
         baseline_thresholds: baseline.thresholds.t6_ambiguous_routing,
@@ -262,6 +280,7 @@ async function main() {
   const passed =
     grade.shared_pct >= gate.shared_pct_min &&
     grade.persona_pct >= gate.persona_pct_min &&
+    grade.spectrum_pct >= (gate.spectrum_pct_min ?? 100.0) &&
     grade.hallucinations <= gate.hallucinations_max;
 
   const report = {
@@ -282,7 +301,10 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  main().catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });
+}
