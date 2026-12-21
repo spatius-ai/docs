@@ -28,6 +28,13 @@
       "get": {
         "operationId": "getAccountSubscription",
         "summary": "Get Account Subscription",
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url https://console.spatius.ai/v1/open/subscription \\\n  --header 'X-App-ID: <your-app-id>' \\\n  --header 'X-API-Key: <your-api-key>'"
+          }
+        ],
         "tags": ["Subscription"],
         "description": "This endpoint is pending release. Confirm availability in your environment before integrating.\n\nReturns the current plan and subscription for the account that owns the authenticated App. All Apps owned by one account receive the same result. No path parameters, query parameters, or request body are required. Valid App credentials are sufficient; Avatar creation enrollment is not required. Keep the API key on your backend.\n\nThe response reads locally synchronized subscription data; payment-provider updates can take time to appear. A pending cancellation or downgrade does not change the current plan or entitlements before it takes effect. Manage subscriptions and purchases in [Spatius Studio](https://app.spatius.ai).\n\nFree accounts return `Free`, `free`, and `active`, without billing-period dates or a scheduled change. An account without a subscription record uses the configured Free plan. Once a paid subscription has actually switched to Free, the response describes Free rather than the previous paid subscription's status.\n\nRead limits are shared across the account's Apps and with Avatar API reads. Without a custom policy, limits are 1,200 requests per minute and a token bucket refilling at 20 requests per second with a burst capacity of 40. Querying does not create a subscription, initialize a credit balance, grant Avatar creation access, or spend credits.\n\nAll examples use illustrative plan names, dates, and allowances, not guaranteed product pricing. `monthlyCredits` is a decimal int64 string, not a remaining balance. Preserve it as a string or parse it with an integer type that supports its full range.",
         "responses": {
