@@ -21,7 +21,7 @@ Run Mintlify commands from the directory containing `docs.json`.
 Multiple product and engineering teams contribute to this repository. Every pull request must satisfy three hard gates before merge:
 
 1. **Stay within the IA framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`) and existing task-oriented groups in `docs.json`. Feature owners author and maintain pages within their feature's group without reorganizing top-level navigation. Run `pnpm test && pnpm check && pnpm run eval:dry-run` before opening or updating a PR.
-2. **Keep core guides scannable for humans without dropping facts for AI:** keep visible uncollapsed paragraphs short (`≤55` words max, `≤26` words average on core guides) and place the first runnable command or code block within the first `250` visible words. Move edge cases, fallback matrices, and deep error/limit tables into `<AccordionGroup>` blocks so humans scan a clean happy path while AI `.md` readers still get 100% of the contract (enforced by `pnpm test`).
+2. **Keep core guides scannable for humans without dropping facts for AI:** keep visible top-level paragraphs short (`≤55` words max, `≤26` words average on core guides) and place the first runnable command or code block within the first `250` visible words. Move edge cases, fallback matrices, and deep error/limit tables into `<AccordionGroup>` blocks so humans scan a clean happy path while AI `.md` readers still get 100% of the contract (enforced by `pnpm test`).
 3. **Pass evaluation with zero regression:** run the repository evaluation suite (`eval/README.md`) and confirm metrics meet or exceed `eval/baseline.json` with zero hallucinations and zero security vetoes. Major feature launches and architectural updates must also pass the private isolated end-to-end suite (`T0`, `T1`, `T3`, `T4`) and holdout task `T2` before release.
 
 ## Checks
@@ -164,7 +164,7 @@ Internal links help both human readers and AI retrieval agents traverse related 
 - **Hard content guardrails:**
   - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
   - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
-  - Keep Spectrum public documentation scoped to RTC Mode and the five official emotions (product/UI names: Neutral, Happy, Sad, Angry, Surprised; exact runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always treat `avatar.available_emotions` / `avatar.availableEmotions` as the single source of truth). Do not document Spectrum Direct Mode or unapproved internal emotion enums.
+  - Keep Spectrum public documentation scoped to RTC Mode, WebGPU recommended with built-in WebGL2 fallback in `@spatius/avatarkit@2.0.0-alpha.4+` (without guaranteeing WebGPU performance parity), and the five official emotions (product/UI names: Neutral, Happy, Sad, Angry, Surprised; exact runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always treat `avatar.available_emotions` / `avatar.availableEmotions` as the single source of truth). Do not document Spectrum Direct Mode or unapproved internal emotion enums.
 
 ## Video API contract checks
 

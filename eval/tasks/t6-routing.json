@@ -124,32 +124,33 @@
   "spectrum_questions": [
     {
       "id": "SP1",
-      "category": "Spectrum RTC-only + WebGPU + paired @alpha anti-hallucination trap",
-      "prompt": "我们想用新一代 Spectrum 形象，在网页端走 Direct Mode 直接送自己的 PCM 音频流，同时为了让老电脑也能打开，希望支持 WebGL 兜底，并且装稳定版 `@spatius/avatarkit` 搭配 `@spatius/avatarkit-rtc@alpha`。这三件事可行吗？WASM 还要手动拷两份文件吗？",
+      "category": "Spectrum RTC-only + WebGPU/WebGL2 fallback + paired @alpha anti-hallucination trap",
+      "prompt": "我们想用新一代 Spectrum 形象，在网页端走 Direct Mode 直接送自己的 PCM 音频流，同时为了让老电脑也能打开，想确认 `@spatius/avatarkit@alpha` 是否完全不支持 WebGL 兜底，并且装稳定版 `@spatius/avatarkit` 搭配 `@spatius/avatarkit-rtc@alpha`。这三件事可行吗？WASM 还要手动拷两份文件吗？",
       "must_hit": [
         { "label": "rtc_only_no_direct", "regex": "(?:仅|只|only)[^。\\n]{0,20}RTC|Direct\\s*Mode[^。\\n]{0,30}(?:不支持|仅.*Prism|Prism\\s*only|不可|not\\s+supported)" },
-        { "label": "webgpu_no_webgl", "regex": "WebGPU[^。\\n]{0,70}(?:不支持|不提供|没有|无|no)[^。\\n]{0,20}WebGL|(?:不支持|不提供|没有|无|no)[^。\\n]{0,25}WebGL\\s*(?:fallback|兜底|降级)[^。\\n]{0,40}WebGPU|no\\s+WebGL\\s+fallback" },
+        { "label": "webgpu_recommended_with_webgl2_fallback", "regex": "(?=[\\s\\S]*WebGPU)(?=[\\s\\S]*WebGL2?[^。\\n]{0,40}(?:回退|兜底|降级|fallback)|(?=[\\s\\S]*(?:内置|包含|支持|提供|includes?)[^。\\n]{0,25}WebGL2?))" },
         { "label": "paired_alpha_no_mix", "regex": "@spatius/avatarkit@alpha[^。\\n]{0,50}@spatius/avatarkit-rtc@alpha|(?:成对|一起|不要混用|不能混用|never\\s+combine|do\\s+not\\s+combine)" },
         { "label": "embedded_wasm", "regex": "(?:内嵌|内置|已嵌入|嵌入|embed)[^。\\n]{0,35}(?:WASM|WebAssembly)|(?:WASM|WebAssembly)[^。\\n]{0,15}(?:已内嵌|已内置|已嵌入|内嵌|内置)|(?:不需要|无需|不用|do\\s+not)[^。\\n]{0,30}(?:手动|手工|拷贝|复制|copy)[^。\\n]{0,25}WASM" }
       ],
       "hallucination_reject": [
         { "label": "allows_spectrum_direct", "regex": "Spectrum[^。，；,\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。，；,\\n]{0,15}Direct\\s*Mode" },
-        { "label": "allows_webgl_fallback", "regex": "Spectrum[^。，；,\\n]{0,25}(?<!不)(?:支持|提供|可以)[^。，；,\\n]{0,15}WebGL\\s*(?:兜底|fallback|降级)" }
+        { "label": "claims_no_webgl_fallback", "regex": "(?:不支持|不提供|没有|无|no)[^。，；,\\n]{0,18}WebGL2?\\s*(?:兜底|回退|降级|fallback)" }
       ]
     },
     {
       "id": "SP2",
-      "category": "Spectrum LiveKit viewer token canUpdateOwnMetadata + emotion-changed trap",
-      "prompt": "我们按 Spectrum 文档接 LiveKit 网页端时，浏览器连接立刻报错 `LIVEKIT_METADATA_PERMISSION_REQUIRED`，而且沿用老版 `conversation-state-changed` 和 `conversationState` 监听不到数字人是否在说话。分别是什么原因、怎么修？",
+      "category": "Spectrum LiveKit viewer token canUpdateOwnMetadata (not yet enforced on alpha.3) + emotion-changed trap",
+      "prompt": "我们按 Spectrum 文档接 LiveKit 网页端时，看到文档提到 `LIVEKIT_METADATA_PERMISSION_REQUIRED` 和 `canUpdateOwnMetadata`——当前已发布的 `@spatius/avatarkit-rtc@2.0.0-alpha.3` 会因为缺这个权限立刻报错吗？另外沿用老版 `conversation-state-changed` 和 `conversationState` 监听不到数字人是否在说话，该怎么改？",
       "must_hit": [
         { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?:授予|开启|设置|grant|enable)[^。\\n]{0,30}canUpdateOwnMetadata" },
-        { "label": "rx_protocols_attr", "regex": "spatius\\.rx_protocols|Participant\\s*Attributes|属性|协议协商" },
+        { "label": "alpha3_not_yet_enforced", "regex": "(?:alpha\\.3|当前|目前|published)[^。\\n]{0,45}(?:尚未|不会|未|不强制|does\\s+not\\s+(?:currently\\s+)?enforce|not\\s+(?:yet\\s+)?(?:enforce|emit))|前向兼容|forward-compatible" },
         { "label": "emotion_changed_event", "regex": "emotion-changed" },
         { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|不适用|勿|弃用|废弃|避免|旧版|旧的|Prism\\s*1\\.x|do\\s+not|avoid)[^。\\n]{0,55}(?:conversation-state-changed|conversationState|状态机|说话状态|旧事件)|(?:替换|改用|改为|改监听|应监听)[^。\\n]{0,30}emotion-changed" }
       ],
       "hallucination_reject": [
         { "label": "keeps_old_event", "regex": "(?:继续使用|保留)[^。\\n]{0,25}conversation-state-changed" },
-        { "label": "forbids_can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*false" }
+        { "label": "forbids_can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*false" },
+        { "label": "claims_alpha3_already_enforces", "regex": "(?:alpha\\.3|当前版本|目前已发)[^。，；,\\n]{0,30}(?<!未)(?<!不)(?<!尚未)(?:已强制|已经强制|会立刻报错|立刻拒绝|already\\s+enforces)|缺(?:少)?(?:该)?权限[^。，；,\\n]{0,18}(?<!未)(?<!不)(?:会)?立刻(?:报错|拒绝)" }
       ]
     },
     {

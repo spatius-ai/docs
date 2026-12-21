@@ -15,7 +15,7 @@ Choose **Spectrum** for expressive Web conversations with emotions and listening
 | **Visual realism & expressions** | Upgraded realism, **5 official emotions** (UI: Neutral, Happy, Sad, Angry, Surprised; runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise` via `available_emotions`), and **10+ automatic idle and listening animations**. | Natural lip sync and neutral presence. |
 | **Hosted Persona (Studio)** | Supported on Web (share link and iframe), including per-emotion toggles and listening switch. | Supported on Web (share link and iframe); emotion and listening controls stay hidden. |
 | **Avatar integration routes** | **RTC Mode only** (LiveKit Agents recommended; Agora Spectrum validation in progress). Direct Mode is not supported. | **RTC Mode** (LiveKit Agents, Agora Convo AI) and **Direct Mode**. |
-| **Client SDK & platform support** | Web preview via `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`. Requires **WebGPU** over HTTPS or localhost (no WebGL fallback). Native iOS/Android/Flutter parity is not yet available. | Stable GA packages on Web (WebGPU or WebGL2), iOS, Android, and Flutter. |
+| **Client SDK & platform support** | Web preview via `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`. **WebGPU** recommended over HTTPS/localhost; `@alpha` (`2.0.0-alpha.4+`) also includes a **WebGL2** fallback (WebGPU verified for best performance). Native iOS/Android/Flutter parity is not yet available. | Stable GA packages on Web (WebGPU or WebGL2), iOS, Android, and Flutter. |
 | **Avatar availability** | Select official Spectrum Public Avatars in Studio. | Full Public Avatar library and Custom Avatar creation. |
 | **Realtime billing rate** | **50 credits / min** for hosted Persona (50% launch rate); **10 credits / min** for Avatar RTC integration. | Same rates (**50 credits / min** hosted Persona; **10 credits / min** Avatar integration). |
 
@@ -34,7 +34,7 @@ Choose **Spectrum** for expressive Web conversations with emotions and listening
 | --- | --- |
 | **Zero backend code** with Spectrum emotions and listening | Start with the [Persona quickstart](/persona/quickstart) and configure [Emotions and listening](/persona/emotions-and-listening). |
 | **Your own LiveKit voice agent** with a Spectrum Avatar | Follow [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar) and the [Spectrum Web SDK alpha guide](/sdk-reference/web-sdk/spectrum). |
-| **Direct Mode, Agora on mobile, or WebGL fallback** | Use a Prism Avatar and compare routes in [Choose how to integrate](/integrations/overview). |
+| **Direct Mode, Agora on mobile, or Prism GA stability** | Use a Prism Avatar and compare routes in [Choose how to integrate](/integrations/overview). |
 
 ## Next steps
 

@@ -55,16 +55,17 @@ Use a fresh room name for token-based dispatch; for an existing room, use the [L
 ## Install
 
 <Note>
-**Release availability:** PyPI `livekit-plugins-spatius` (`1.9.6` and `2.0.0b3`) supports **Prism only** (no `model="spectrum"` or `expression_tool()`), and npm `@livekit/agents-plugin-spatius` is not yet published while [livekit/agents#9160](https://github.com/livekit/agents/pull/9160) and [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) are under upstream review. To test Spectrum today, expand the public preview install steps below.
+**Release availability:** PyPI `livekit-plugins-spatius` (`1.9.6` / `2.0.0b3`) supports **Prism only**; npm `@livekit/agents-plugin-spatius` publishes once [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) merges (Python Spectrum PR: [livekit/agents#9160](https://github.com/livekit/agents/pull/9160)). For **Spectrum today**, use the preview install below.
 </Note>
 
 <CodeGroup>
 ```bash Python
-pip install livekit-plugins-spatius
+pip install livekit-plugins-spatius  # Prism only; for Spectrum use preview install below
 ```
 
 ```bash Node.js
-npm install @livekit/agents-plugin-spatius
+# Pending upstream npm publish (livekit/agents-js#3207) — use preview install below
+# npm install @livekit/agents-plugin-spatius
 ```
 </CodeGroup>
 
@@ -86,6 +87,8 @@ npm install @livekit/agents-plugin-spatius
   cd livekit-agents-js
   pnpm install --filter @livekit/agents-plugin-spatius... --frozen-lockfile
   pnpm --filter @livekit/agents-plugin-spatius... build
+  # Then add the built plugin from your Node.js worker app:
+  pnpm add /path/to/livekit-agents-js/plugins/spatius
   ```
 
   Switch back to standard `pip install livekit-plugins-spatius` and `npm install @livekit/agents-plugin-spatius` once the upstream PRs are released.
@@ -159,7 +162,7 @@ from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import spatius
 from livekit.plugins.spatius import AvatarSession
 
-# Optional prewarm hook: spatius.prewarm(proc, model="spectrum")
+# Optional prewarm (use a top-level def, not lambda): def prewarm(proc): spatius.prewarm(proc, model="spectrum")
 
 async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
     await ctx.connect()

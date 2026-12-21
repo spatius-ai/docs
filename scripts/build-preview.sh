@@ -16,9 +16,9 @@ git ls-files --cached --others --exclude-standard -z -- \
 unzip -q "$stage/export.zip" -d "$stage/assets" -x 'serve.js' 'Start Docs.*'
 test -s "$stage/assets/index.html"
 
-# Serve the source specifications, AI index files, and Mintlify redirects alongside the HTML.
+# Serve the source specifications, single-page `.md` mirrors, preview-rewritten AI index files, and Mintlify redirects alongside the HTML.
 cp -R "$stage/docs/openapi" "$stage/assets/"
-cp "$stage/docs/llms.txt" "$stage/docs/skill.md" "$stage/assets/"
+node "$root/scripts/generate-preview-md.mjs" "$stage/docs" "$stage/assets"
 node --input-type=module <<'JS' > "$stage/assets/_redirects"
 import { readFileSync } from "node:fs";
 const { redirects = [] } = JSON.parse(readFileSync("docs.json", "utf8"));

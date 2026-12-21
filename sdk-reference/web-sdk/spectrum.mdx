@@ -1,7 +1,7 @@
 ---
 title: "Web SDK Spectrum (@alpha)"
 sidebarTitle: "Spectrum (@alpha)"
-description: "Install the Web @alpha packages and connect Spectrum Avatars over RTC with WebGPU, protocol negotiation, listening, and emotion callbacks."
+description: "Install the Web @alpha packages and connect Spectrum Avatars over RTC with WebGPU (or WebGL2 fallback), listening, and emotion callbacks."
 ---
 
 <Warning>
@@ -10,7 +10,7 @@ This page covers the **Spectrum Web `@alpha`** release for **RTC Mode**. The oth
 
 ## Requirements and installation
 
-- **Browser runtime:** Use a browser with **WebGPU** available over **HTTPS** or `localhost`. The Spectrum Web `@alpha` does not provide a WebGL fallback.
+- **Browser runtime:** **WebGPU** is recommended over **HTTPS** or `localhost` (verified for best performance); `@spatius/avatarkit@2.0.0-alpha.4+` also includes a **WebGL2** fallback backend (performance parity with WebGPU is not guaranteed).
 - **Avatar generation:** Use a **Spectrum** Avatar ID with matching server-side Spectrum session setup (see [Spectrum vs Prism](/avatars/generations)). Passing a Prism Avatar ID or stale 1.x configuration fails with a version mismatch error.
 - **RTC provider:** LiveKit is the verified RTC path for Spectrum. Agora compressed motion reception requires separate validation; patches applied in demos are not bundled in the published npm adapter.
 
@@ -38,7 +38,7 @@ The Spectrum Web `@alpha` embeds its renderer WebAssembly module. Unlike the sta
 ## LiveKit token permission (forward-compatible protocol setup)
 
 <Note>
-  Published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce `canUpdateOwnMetadata` or emit the five protocol negotiation error codes listed below. Automatic negotiation over LiveKit Participant Attributes (`spatius.rx_protocols`) is planned for a future RTC protocol release; granting `canUpdateOwnMetadata: true` on viewer tokens now is safe and keeps your token service forward-compatible.
+  Published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce `canUpdateOwnMetadata` or emit the five protocol negotiation error codes listed below, and no fixed enforcement timeline is promised. Granting `canUpdateOwnMetadata: true` on viewer tokens now is safe and keeps your token service forward-compatible if automatic `spatius.rx_protocols` negotiation rolls out later.
 </Note>
 
 When protocol negotiation is enabled in a future RTC release, Spectrum uses LiveKit Participant Attributes (`spatius.rx_protocols`). To stay forward-compatible, grant `canUpdateOwnMetadata: true` on viewer room tokens:

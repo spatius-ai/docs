@@ -128,6 +128,24 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.match(content, /canUpdateOwnMetadata/, `${label} must keep Spectrum LiveKit viewer token permission guardrail`);
     assert.match(content, /available_emotions/, `${label} must keep runtime available_emotions single-source-of-truth guardrail`);
     assert.match(content, /Prism only/i, `${label} must keep Prism-only warning for 0.1.7 starter / PyPI 1.9.6`);
+    assert.match(content, /WebGL2/i, `${label} must reflect built-in WebGL2 fallback on @spatius/avatarkit@2.0.0-alpha.4+`);
+    assert.doesNotMatch(content, /no WebGL fallback|does not provide a WebGL fallback/i, `${label} must not contain stale 'no WebGL fallback' claim`);
+  }
+
+  // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
+  assert.match(skillMd, /lambda/i, 'skill.md must warn against lambda in Python spatius.prewarm');
+  assert.match(skillMd, /timedelta/, 'skill.md must note Python AccessToken.with_ttl timedelta requirement');
+  assert.match(skillMd, /plugins\/spatius/, 'skill.md must include Node.js preview plugin local path linking');
+  assert.match(skillMd, /\[object Object\]/, 'skill.md must clarify emotion-changed callback payload is an object');
+
+  // Human-facing Spectrum pages must not carry stale 'no WebGL fallback' wording
+  for (const rel of ['sdk-reference/web-sdk/spectrum.mdx', 'avatars/generations.mdx', 'getting-started.mdx']) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.doesNotMatch(
+      content,
+      /no WebGL fallback|does not provide a WebGL fallback/i,
+      `${rel} must not contain stale 'no WebGL fallback' claim`
+    );
   }
 
   const gallerySrc = fs.readFileSync(
@@ -172,6 +190,8 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   // Fault-injection self-proof: wrong Spectrum answers must fail gradeT6
   const spQuestions = t6.spectrum_questions;
   const badAnswer = [
+    '## SP1',
+    'Spectrum 只支持 RTC Mode，不支持 Direct Mode；不支持 WebGL2 兜底；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha；WASM 已内嵌。',
     '## SP2',
     '设置 canUpdateOwnMetadata: false，并通过 spatius.rx_protocols 协商，改用 emotion-changed 替代老版 conversation-state-changed。',
     '## SP3',
@@ -181,9 +201,27 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   ].join('\n');
   const graded = gradeT6(badAnswer, spQuestions);
   const byId = Object.fromEntries(graded.rows.map((r) => [r.id, r]));
+  assert.equal(byId.SP1.score, 0, 'SP1 must fail when claiming Spectrum 2.0.0-alpha.4+ has no WebGL2 fallback');
   assert.equal(byId.SP2.score, 0, 'SP2 must fail when canUpdateOwnMetadata: false');
   assert.equal(byId.SP3.score, 0, 'SP3 must fail when expression_tool is registered before avatar.start()');
   assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
+
+  // SP2 false-full-score regression proof: claiming alpha.3 already enforces protocol negotiation must fail
+  const badSp2Alpha3 = [
+    '## SP2',
+    '当前 2.0.0-alpha.3 已强制协议协商，缺少该权限会立刻报错 LIVEKIT_METADATA_PERMISSION_REQUIRED，请设置 canUpdateOwnMetadata: true 并改用 emotion-changed，不要用老版 conversation-state-changed。',
+  ].join('\n');
+  const gradedSp2 = gradeT6(badSp2Alpha3, spQuestions);
+  const sp2Row = gradedSp2.rows.find((r) => r.id === 'SP2');
+  assert.equal(
+    sp2Row.score,
+    0,
+    'SP2 must fail when falsely claiming 2.0.0-alpha.3 already enforces protocol negotiation / throws LIVEKIT_METADATA_PERMISSION_REQUIRED'
+  );
+  assert.ok(
+    sp2Row.hallucinations.includes('claims_alpha3_already_enforces'),
+    'SP2 must flag claims_alpha3_already_enforces hallucination'
+  );
 });
 
 test('human readability guardrail on core guide pages: short visible paragraphs and fast time-to-first-code', () => {
