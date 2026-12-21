@@ -8,26 +8,23 @@ sidebarTitle: "Quickstart"
 import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 import WebWasm from '/snippets/web-wasm.mdx';
 
-## What you'll build
-
-Your app supplies the audio the Avatar will speak. AvatarKit sends it to Motion Server and renders the Avatar on the user's device with synchronized playback. Use this path for Web, iOS, Android, or Flutter on iOS and Android.
-
-Play a spoken phrase from your app and see the Avatar's mouth follow it on the device. Your app controls the speech source and when each turn ends.
+Send your own speech audio to a **Prism** Avatar and play synchronized lip movements on **Web, iOS, Android, or Flutter**. Need an AI voice agent too? Start with the [LiveKit quickstart](/livekit-agents/quickstart).
 
 ## Before you start
 
-<SpatiusCredentials />
+- **Audio:** prepare a test phrase as **raw mono 16-bit little-endian PCM at 16,000 Hz** (see [audio input format](/concepts/audio#input-format)).
+- **Region & credentials:** use the same App ID and [region](/api-reference/overview#available-regions) on both backend and client.
 
-Play a short spoken phrase from your own source and confirm it contains the voice you want the Avatar to use. For this walkthrough, prepare the phrase as **raw mono 16-bit little-endian PCM at 16,000 Hz**. If all you have is text, synthesize the speech first. If you want an agent to listen and reply and do not have one yet, use the [LiveKit starter](/livekit-agents/quickstart).
-
-Use the same App ID and region for the backend and client. The [audio input guide](/concepts/audio#input-format) explains the format used below.
+<Accordion title="Get your Spatius credentials">
+  <SpatiusCredentials />
+</Accordion>
 
 ## Steps
 
 <Steps titleSize="h3">
-<Step title="Issue a Session Token on your backend" id="1-issue-a-session-token-on-your-backend">
+<Step title="Issue a regional Session Token on your backend" id="1-issue-a-session-token-on-your-backend">
 
-Use the API Key bound to the App ID your client will use. This example uses `us-west` on both ends. If you choose a different region, use its [Console API host](/api-reference/overview#available-regions) and the same region in the client. Run this request on the server to check your credentials:
+Test your API Key against the regional Console API (`us-west` shown; `expireAt` must be a Unix timestamp between now and 24 hours ahead; see [Session Token contract](/api-reference/session-tokens/create-session-token)):
 
 ```bash
 expire_at=$(($(date +%s) + 3600))
@@ -38,21 +35,13 @@ curl --fail-with-body --silent --show-error \
   --data "{\"expireAt\":$expire_at}"
 ```
 
-The JSON response contains `sessionToken`. The API expects a Unix timestamp in seconds strictly between now and 24 hours from now. The example gives the token a one-hour lifetime. [Session Token contract](/api-reference/session-tokens/create-session-token)
-
 </Step>
-<Step title="Give the client its session" id="2-give-the-client-its-session">
+<Step title="Expose a session endpoint to your client" id="2-give-the-client-its-session">
 
-Implement the exchange above in your own app's session endpoint. Return the resulting token with the client-safe App ID and Avatar ID. For example, your endpoint can return:
-
-```json
-{ "appId": "your-app-id", "avatarId": "your-avatar-id", "sessionToken": "short-lived-token" }
-```
-
-For a local Next.js app, the following handler implements that response. Set the three server environment variables from the credentials above.
+Wrap that exchange in a server route returning `{ appId, avatarId, sessionToken }`—never expose `SPATIUS_API_KEY` to the browser.
 
 <Warning>
-Bind your local token server to `127.0.0.1` and honor your configured `PORT` (for example, `next dev --hostname 127.0.0.1 --port "${PORT:-3000}"`). Require user authentication before exposing this endpoint to other users.
+Bind local token servers to `127.0.0.1` and honor `PORT` (for example `next dev --hostname 127.0.0.1 --port "${PORT:-3000}"`). Require user authentication before exposing externally.
 </Warning>
 
 ```typescript title="app/api/avatar-session/route.ts"
@@ -78,12 +67,12 @@ export async function POST() {
 }
 ```
 
-From your local Web app, call `fetch('/api/avatar-session', { method: 'POST' })`, check `response.ok`, and pass the parsed JSON to the client. In another backend, implement the same exchange in your authenticated session handler. Keep the API Key on your server. The returned one-hour token covers initial load and playback—reuse it on click and fetch a fresh token only when it expires or when opening a later session. Next, prepare the audio stream and choose your client below.
+Call `fetch('/api/avatar-session', { method: 'POST' })` from your client and reuse the one-hour token until it expires or you open a new session.
 
 </Step>
 <Step title="Connect the client and play a phrase" id="3-connect-the-client-and-play-a-phrase">
 
-Load the IDs and token from your backend. Pick **one** platform below. In each example, send the phrase only after the view is visible and the controller has connected. For a single clip, set the end flag on that clip. For streaming TTS, forward chunks in order as they arrive and mark only the last chunk. Keep whole PCM samples together. Pre-buffer a source that arrives at playback speed.
+Pick **one** platform below. For streaming TTS, send ordered whole-sample chunks, mark only the last chunk with `end = true`, and pre-buffer 1x paced sources.
 
 <span id="choose-your-client" />
 
@@ -91,10 +80,10 @@ Load the IDs and token from your backend. Pick **one** platform below. In each e
 <Tab title="Web">
 
 <Warning>
-Inside the user’s click handler, await `initializeAudioContext()` before calling `start()`.
+Inside the user's click handler, `await view.controller.initializeAudioContext()` **before** `start()`. Direct Mode bills **10 credits/min** with no silence timeout—close on `playing → idle` for single-phrase pages.
 </Warning>
 
-From your Web project directory, install the core SDK:
+Install `@spatius/avatarkit@1.3.13` and configure Web WASM:
 
 ```bash
 npm install @spatius/avatarkit@1.3.13
@@ -102,9 +91,8 @@ npm install @spatius/avatarkit@1.3.13
 
 <WebWasm />
 
-Give your page a visible container with an explicit width and height, keep the Play button disabled in HTML (`disabled`) until `onFirstRendering` fires so early clicks are never dropped, and hide or remove any loading overlay once `onFirstRendering` fires (watch out for CSS `display: flex` overriding HTML `hidden` and covering the Avatar's mouth). Pass the container, the Play button, the backend response, and the PCM bytes of one phrase to this function.
-
-Because Direct Mode bills **10 credits per connected minute** (including idle time, with no server-side silence timeout), close the controller once a single-phrase playback finishes. Wait for `onConversationState` to enter `playing` and return to `idle` before calling `view.controller.close()`—do not close immediately after `send()` returns, on a fixed timer, or on a separate `<audio>` element's `ended` event.
+- Keep your container visible with explicit width/height, keep the Play button `disabled` until `onFirstRendering`, and remove any loading overlay (watch for `display: flex` overriding `hidden`).
+- Wait for `onConversationState` to transition `playing → idle` before calling `view.controller.close()`—never close right after `send()`, on a fixed timer, or on `<audio>` `ended`.
 
 ```typescript
 import {
@@ -178,14 +166,12 @@ export async function preparePhrase(
 }
 ```
 
-Pass `{ closeAfterTurn: false }` for a multi-turn page that keeps the session open for additional turns, then call `cleanup()` when the user ends the session or leaves the page. To replay after `close()`, request a fresh Session Token if needed and call `start()` again. See [`AvatarController` (`send` and `close`)](/sdk-reference/web-sdk/reference#avatarcontroller) and the [Web demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/web/reference).
-
-After running your Web build (for example `vite build`), confirm the output directory (such as `dist/assets/`) contains both `avatar_core_wasm-*.wasm` and `avatar_core_wasm_simd-*.wasm` alongside the renderer JavaScript, and confirm in DevTools Network that the requested `.wasm` returns HTTP `200` with `Content-Type: application/wasm`.
+Pass `{ closeAfterTurn: false }` for multi-turn pages, then call `cleanup()` on exit. See [`AvatarController`](/sdk-reference/web-sdk/reference#avatarcontroller) and the [Web demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/web/reference).
 
 </Tab>
 <Tab title="iOS">
 
-In Xcode, add the Swift package `https://github.com/spatius-ai/avatarkit-ios-release.git` at version `1.3.10`. In your view controller, use the App ID, Avatar ID, and token from your backend. The default audio format is 16 kHz mono PCM16. Run the UI setup on the main actor:
+Add Swift package `https://github.com/spatius-ai/avatarkit-ios-release.git` (`1.3.10`). Default format is 16 kHz mono PCM16; run UI setup on the main actor:
 
 ```swift
 import AvatarKit
@@ -206,12 +192,12 @@ avatarView.controller.onConnectionState = { [weak avatarView] state in
 container.addSubview(avatarView)
 ```
 
-Here `container` is your visible view and `pcmData` is the phrase as `Data`. For a stream, call `send(chunk, end: isLastChunk)` as each chunk arrives. Close the controller once playback returns to idle or when leaving the screen. See the [iOS SDK reference](/sdk-reference/ios-sdk/api-reference) and [iOS demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/ios).
+For streaming, call `send(chunk, end: isLastChunk)` and close once playback returns to idle. See the [iOS SDK reference](/sdk-reference/ios-sdk/api-reference) and [iOS demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/ios).
 
 </Tab>
 <Tab title="Android">
 
-In your app's Gradle dependencies, add `implementation("ai.spatius:avatarkit:1.3.9")`. Use the standard artifact. In an activity, give the view a visible `ViewGroup` named `container`. The phrase is a `ByteArray` named `pcmBytes`. Import `AvatarController`, `AvatarSDK`, `AvatarView`, `Configuration`, and `DrivingServiceMode` from `ai.spatius.avatarkit`, plus `AvatarManager` from `ai.spatius.avatarkit.assets`. Use the activity's `lifecycleScope` and the coroutine `launch` extension. See the [Android client example](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/android).
+Add `implementation("ai.spatius:avatarkit:1.3.9")` in Gradle. Import `AvatarController`, `AvatarSDK`, `AvatarView`, `Configuration`, `DrivingServiceMode` from `ai.spatius.avatarkit` and `AvatarManager` from `ai.spatius.avatarkit.assets`:
 
 ```kotlin
 AvatarSDK.initialize(applicationContext, appId, Configuration(
@@ -234,12 +220,12 @@ lifecycleScope.launch {
 }
 ```
 
-For streaming, call the suspend function `send(chunk, isLastChunk)` in order from a coroutine after the connection is ready. Close the controller once playback returns to idle or when the screen closes. See the [Android SDK reference](/sdk-reference/android-sdk/api-reference#avatarcontroller).
+For streaming, call suspend `send(chunk, isLastChunk)` in order and close on idle or exit. See the [Android SDK reference](/sdk-reference/android-sdk/api-reference#avatarcontroller) and [Android demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/android).
 
 </Tab>
 <Tab title="Flutter">
 
-Use an iOS or Android Flutter app. In its project directory, run `flutter pub add spatius_avatarkit:1.3.12`. In your screen setup, initialize the SDK and await the Avatar before building its widget:
+Run `flutter pub add spatius_avatarkit:1.3.12` in your iOS/Android Flutter project, then initialize and load the Avatar:
 
 ```dart
 import 'dart:typed_data';
@@ -253,7 +239,7 @@ await AvatarSDK.setSessionToken(sessionToken);
 final avatar = await AvatarManager.shared.load(id: avatarId);
 ```
 
-Return the following widget in a visible area of your screen using the loaded Avatar. Keep the controller in your screen state. Send `pcmBytes` (a `Uint8List`) once the connection reports ready:
+Mount `AvatarWidget` in a visible area and send `pcmBytes` (`Uint8List`) once connected:
 
 ```dart
 AvatarWidget(
@@ -270,7 +256,7 @@ AvatarWidget(
 )
 ```
 
-For a stream, call `controller.send(chunk, end: isLastChunk)` as each chunk arrives. Close the controller once playback finishes or when leaving the screen. See the [Flutter SDK reference](/sdk-reference/flutter-sdk/api-reference) and [Flutter demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/flutter).
+For streaming, call `controller.send(chunk, end: isLastChunk)` and close on finish or exit. See the [Flutter SDK reference](/sdk-reference/flutter-sdk/api-reference) and [Flutter demo](https://github.com/spatius-ai/spatius-integration-demo/tree/1e4cd09942f7aabf6c313623e38ba46e4faa0855/direct-mode/clients/flutter).
 
 </Tab>
 </Tabs>
@@ -280,22 +266,28 @@ For a stream, call `controller.send(chunk, end: isLastChunk)` as each chunk arri
 
 ## Check it works
 
-1. **Connected and unobstructed.** The Avatar renders with no loading overlay covering the nose or mouth, and the controller reaches its connected state. If either fails, check [rendering](/resources/troubleshooting#the-avatar-never-appears-in-my-app) or token issuance.
-2. **Audible.** You hear your test phrase. If it stays silent, check the source bytes, the Web click handler's `initializeAudioContext()`, and the [playback errors](/resources/client-error).
-3. **In sync and cleanly closed.** The mouth follows each word through the last syllable and returns to `idle`. For a single-phrase page, verify the controller transitions to `disconnected` after `close()` so the session stops billing.
+1. **Rendered & connected:** Avatar appears unobstructed and controller connects (otherwise check [rendering](/resources/troubleshooting#the-avatar-never-appears-in-my-app)).
+2. **Audible & synced:** phrase plays through the final syllable (if silent, verify PCM bytes, `initializeAudioContext()`, and [playback errors](/resources/client-error)).
+3. **Closed after turn:** single-phrase pages transition to `disconnected` after `close()` so billing stops.
 
-## Troubleshooting
+## Troubleshooting and production checks
 
-| Symptom | Check and repair |
-| --- | --- |
-| Web view stays blank | Inspect the renderer request in Network. Fix any HTML response, missing file, or incorrect MIME type, then wait for the first frame. |
-| Controller cannot connect | Verify the App ID and regional token issuer. Obtain a fresh token before reconnecting. |
-| Speech is distorted or stalls | Confirm mono 16-bit little-endian PCM, check the view's sample rate, and send chunks as produced. Pre-buffer paced sources. |
-| The final word is cut off | Set the end flag on the final input. Let the Avatar finish playing. Reserve interruption for canceling the turn. |
+<AccordionGroup>
+  <Accordion title="Troubleshooting and WASM build verification">
+    - **Web build check:** confirm `dist/assets/` contains both `avatar_core_wasm-*.wasm` and `avatar_core_wasm_simd-*.wasm` and DevTools Network returns HTTP `200` with `Content-Type: application/wasm`.
 
-## Before production
+    | Symptom | Check and repair |
+    | --- | --- |
+    | Web view stays blank | Inspect `.wasm` in Network; fix HTML responses, missing files, or wrong MIME types, then wait for `onFirstRendering`. |
+    | Controller cannot connect | Match App ID and regional token issuer; fetch a fresh token before reconnecting. |
+    | Speech is distorted or stalls | Confirm mono 16-bit little-endian PCM, match sample rate, and pre-buffer paced 1x sources. |
+    | Final word is cut off | Mark `end = true` on the last chunk and wait for `idle` before calling `close()`. |
+  </Accordion>
 
-Replace any development token service with an authenticated endpoint on your backend. Issue a fresh regional token before reconnecting. Release views when users leave and test a full phrase after reconnecting on the target device. Complete the [production checklist](/production/checklist).
+  <Accordion title="Before going to production">
+    Replace development token routes with an authenticated backend endpoint, issue fresh regional tokens on reconnect, dispose views on unmount, and complete the [production checklist](/production/checklist).
+  </Accordion>
+</AccordionGroup>
 
 ## Next steps
 

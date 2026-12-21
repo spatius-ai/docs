@@ -183,3 +183,79 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.equal(byId.SP3.score, 0, 'SP3 must fail when expression_tool is registered before avatar.start()');
   assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
 });
+
+test('human readability guardrail on core guide pages: short visible paragraphs and fast time-to-first-code', () => {
+  const corePages = [
+    'getting-started',
+    'persona/quickstart',
+    'persona/emotions-and-listening',
+    'video/generate',
+    'livekit-agents/quickstart',
+    'livekit-agents/server',
+    'direct-mode/quickstart',
+    'pricing/overview',
+  ];
+  const avgGuardedPages = new Set([
+    'video/generate',
+    'livekit-agents/quickstart',
+    'livekit-agents/server',
+    'direct-mode/quickstart',
+    'pricing/overview',
+    'persona/emotions-and-listening',
+  ]);
+  const codeFirstPages = new Set([
+    'video/generate',
+    'livekit-agents/quickstart',
+    'livekit-agents/server',
+    'direct-mode/quickstart',
+  ]);
+
+  const violations = [];
+  for (const slug of corePages) {
+    const raw = fs.readFileSync(path.join(ROOT, `${slug}.mdx`), 'utf8');
+    const body = raw.replace(/^---[\s\S]*?---\s*/, '');
+    const noCode = body.replace(/```[\s\S]*?```/g, '');
+    const visible = noCode.replace(/<Accordion\b[^>]*>[\s\S]*?<\/Accordion>/g, '');
+
+    const paras = visible
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter((p) => p && !/^(?:#|\||<|-|\*|\d+\.|>|import\s)/.test(p));
+
+    const lens = paras.map((p) =>
+      p
+        .replace(/<[^>]+>/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length
+    );
+    const maxPara = lens.length ? Math.max(...lens) : 0;
+    const avgPara = lens.length ? lens.reduce((a, b) => a + b, 0) / lens.length : 0;
+
+    if (maxPara > 55) {
+      violations.push(`${slug}: max visible paragraph is ${maxPara} words (>55w wall-of-text limit)`);
+    }
+    if (avgGuardedPages.has(slug) && avgPara > 26) {
+      violations.push(`${slug}: avg visible paragraph is ${avgPara.toFixed(1)} words (>26w limit)`);
+    }
+    if (codeFirstPages.has(slug)) {
+      const firstFence = body.indexOf('```');
+      if (firstFence === -1) {
+        violations.push(`${slug}: missing runnable code block`);
+      } else {
+        const beforeCode = body
+          .slice(0, firstFence)
+          .replace(/<Accordion\b[^>]*>[\s\S]*?<\/Accordion>/g, '')
+          .replace(/<[^>]+>/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean).length;
+        if (beforeCode > 250) {
+          violations.push(`${slug}: ${beforeCode} visible words before first code block (>250w limit)`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(violations, [], `Readability guardrail violations: ${violations.join('; ')}`);
+});

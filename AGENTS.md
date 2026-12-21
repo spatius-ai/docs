@@ -18,10 +18,11 @@ Run Mintlify commands from the directory containing `docs.json`.
 
 ## Non-negotiable iteration gates (multi-contributor rules)
 
-Multiple product and engineering teams contribute to this repository. Every pull request must satisfy two hard gates before merge:
+Multiple product and engineering teams contribute to this repository. Every pull request must satisfy three hard gates before merge:
 
 1. **Stay within the IA framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`) and existing task-oriented groups in `docs.json`. Feature owners author and maintain pages within their feature's group without reorganizing top-level navigation. Run `pnpm test && pnpm check && pnpm run eval:dry-run` before opening or updating a PR.
-2. **Pass evaluation with zero regression:** run the repository evaluation suite (`eval/README.md`) and confirm metrics meet or exceed `eval/baseline.json` with zero hallucinations and zero security vetoes. Major feature launches and architectural updates must also pass the private isolated end-to-end suite (`T0`, `T1`, `T3`, `T4`) and holdout task `T2` before release.
+2. **Keep core guides scannable for humans without dropping facts for AI:** keep visible uncollapsed paragraphs short (`≤55` words max, `≤26` words average on core guides) and place the first runnable command or code block within the first `250` visible words. Move edge cases, fallback matrices, and deep error/limit tables into `<AccordionGroup>` blocks so humans scan a clean happy path while AI `.md` readers still get 100% of the contract (enforced by `pnpm test`).
+3. **Pass evaluation with zero regression:** run the repository evaluation suite (`eval/README.md`) and confirm metrics meet or exceed `eval/baseline.json` with zero hallucinations and zero security vetoes. Major feature launches and architectural updates must also pass the private isolated end-to-end suite (`T0`, `T1`, `T3`, `T4`) and holdout task `T2` before release.
 
 ## Checks
 

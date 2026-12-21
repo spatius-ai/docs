@@ -6,27 +6,26 @@ sidebarTitle: "Server"
 
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 
+Add a Spatius Avatar to your **existing** Python or Node.js LiveKit voice worker. Need a complete starter from scratch? Follow [Quickstart](/livekit-agents/quickstart) instead.
+
 ## Before you start
 
-This guide adds an Avatar to your existing worker. To create a new app with a token endpoint and matching dispatch already wired up, follow [Your first Web conversation](/livekit-agents/quickstart).
+- Verify your voice worker already answers questions in [LiveKit Agents Playground](https://agents-playground.livekit.io/) before adding the Avatar.
+- Prepare your [Spatius credentials](/credentials#spatius-studio) (`SPATIUS_APP_ID`, `SPATIUS_API_KEY`, `SPATIUS_AVATAR_ID`) and your LiveKit project credentials.
 
-Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console. Select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, build a worker with the starter.
-
-### Get your credentials
-
-Prepare your [Spatius credentials](/credentials#spatius-studio) for the worker. If your worker already has credentials for the correct LiveKit project, keep using them. Otherwise, choose a setup method below.
-
-<LiveKitCredentials />
+<Accordion title="Need LiveKit credentials?">
+  <LiveKitCredentials />
+</Accordion>
 
 ## Sign the room token and dispatch the agent
 
-On your server, issue a short-lived LiveKit participant token with grants to join the chosen room, publish, and subscribe. LiveKit Cloud does not host a default `spatius-agent` worker—you must run and connect your own Python worker process (`uv run python agent.py start` or `lk agent dev`) alongside your token server. A worker configured with `agent_name` receives jobs **only through explicit dispatch**; the worker can be registered while the user's room stays empty, or a token can dispatch a name with no worker running.
+Issue a short-lived participant token on your backend with `RoomAgentDispatch` targeting your worker's `agent_name`. LiveKit Cloud does not host a default `spatius-agent` worker—run your own worker process alongside your token server.
 
 <Warning>
-Bind your local token service to `127.0.0.1` and require user authentication before exposing it to remote clients.
+Bind local token services to `127.0.0.1` and require user authentication before exposing them to remote clients.
 </Warning>
 
-For a new room, set the dispatch on its first participant's token before signing. In your Node backend directory, install the starter's signing library with `npm install livekit-server-sdk@2.19.1`. This example assumes a fixed Avatar ID configured on the worker. Supply the unique room name, participant identity, and registered agent name from your server:
+Install `npm install livekit-server-sdk@2.19.1` on your Node backend and sign viewer tokens with `canUpdateOwnMetadata: true`:
 
 ```typescript
 import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk'
@@ -51,12 +50,12 @@ export async function signRoomToken(room: string, identity: string, agentName: s
 }
 ```
 
-Return the token, project WebSocket URL, and room name to the client. Use a fresh room name for each token-based dispatch. For a room that already exists, use the backend dispatch API. The [LiveKit dispatch guide](https://docs.livekit.io/agents/server/agent-dispatch/) documents both paths. The [Spatius starter token service](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/worker/session.ts) also supplies Avatar and voice metadata for its named worker.
+Use a fresh room name for token-based dispatch; for an existing room, use the [LiveKit dispatch API](https://docs.livekit.io/agents/server/agent-dispatch/). See [`worker/session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/worker/session.ts) for passing per-session Avatar and voice metadata.
 
 ## Install
 
 <Note>
-  **Release availability:** `livekit-plugins-spatius` on PyPI currently serves Prism sessions (`1.9.6`). Python Spectrum support (`model="spectrum"`, `prewarm`, and `expression_tool()`) is under upstream review in [livekit/agents#9160](https://github.com/livekit/agents/pull/9160), and the Node.js package (`@livekit/agents-plugin-spatius`) is under review in [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) and not yet published on npm. Verify that your installed plugin release includes `model="spectrum"` before enabling Spectrum in production.
+**Release availability:** `livekit-plugins-spatius` on PyPI currently serves Prism (`1.9.6`). Python Spectrum support (`model="spectrum"`, `prewarm`, `expression_tool()`) is under review in [livekit/agents#9160](https://github.com/livekit/agents/pull/9160), and Node.js `@livekit/agents-plugin-spatius` is under review in [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) (not yet on npm).
 </Note>
 
 <CodeGroup>
@@ -71,7 +70,7 @@ npm install @livekit/agents-plugin-spatius
 
 ## Configure
 
-Keep the API Key in the worker. The current plugin selects a region automatically when `SPATIUS_REGION` is unset. Only set it when you need to pin `us-west`, `ap-northeast`, or `cn-beijing`. See [Regions](/api-reference/overview#available-regions) for endpoint details.
+Keep `SPATIUS_API_KEY` on the worker (never in client code or Git). Region selection is automatic unless you pin `SPATIUS_REGION` to `us-west`, `ap-northeast`, or `cn-beijing` ([Regions](/api-reference/overview#available-regions)).
 
 ```bash title=".env"
 SPATIUS_API_KEY=your-api-key
@@ -79,17 +78,13 @@ SPATIUS_APP_ID=your-app-id
 SPATIUS_AVATAR_ID=your-avatar-id
 ```
 
-Load these values through your worker's existing environment configuration before creating `AvatarSession`. If you use a local `.env` file, keep it out of version control.
-
 ## Add the Avatar session
 
-Connect the worker to the LiveKit room, start `AvatarSession`, then start the agent session. The avatar publishes into the same room.
+Follow this exact order: **`await ctx.connect()` → `await avatar.start(...)` → `await session.start(...)`** with direct agent audio disabled so the Avatar owns playback.
 
 <Warning>
-  `AvatarSession.start()` registers playback RPC handlers on the worker's local participant. Call `await ctx.connect()` before `await avatar.start(...)`; otherwise startup fails with `cannot access local participant before connecting`.
+Calling `avatar.start()` before `await ctx.connect()` fails with `cannot access local participant before connecting`.
 </Warning>
-
-Call this helper from your existing LiveKit Agents entrypoint with your configured `AgentSession` and `Agent`. It preserves your choice of STT, LLM, and TTS.
 
 <CodeGroup>
 ```python Python
@@ -126,58 +121,20 @@ async function startAvatarSession(ctx: JobContext, session: AgentSession, agent:
 ```
 </CodeGroup>
 
-Merge this sequence into your entrypoint rather than adding a second `session.start()` call. If you already connect to the room, keep that connection before avatar startup.
-
-The Avatar provides playback. Disable the agent's direct room audio with `audio_output=False` in Python or `outputOptions: { audioEnabled: false }` in Node.js to avoid hearing the agent twice. Keep your existing input and text settings.
-
-### Choose the avatar per session
-
-`SPATIUS_AVATAR_ID` is a convenient default for a fixed-avatar worker. To choose an avatar per conversation, pass the ID explicitly instead:
-
-<CodeGroup>
-```python Python
-avatar = AvatarSession(avatar_id=validated_avatar_id)
-```
-
-```typescript Node.js
-const avatar = new spatius.AvatarSession({ avatarId: validatedAvatarId });
-```
-</CodeGroup>
-
-Your business layer can supply the ID in LiveKit dispatch metadata (`ctx.job.metadata`). Parse and validate your application's metadata contract before creating the avatar session. In that flow, omit `SPATIUS_AVATAR_ID` from the worker environment; `SPATIUS_APP_ID` and `SPATIUS_API_KEY` remain worker configuration. The plugin does not require a particular metadata schema.
+Disable direct room audio (`audio_output=False` in Python; `outputOptions: { audioEnabled: false }` in Node.js) to prevent hearing two voices. Merge this into your existing entrypoint rather than calling `session.start()` twice.
 
 ## Use a Spectrum Avatar
 
-Both plugins default to Prism. For [Spectrum](/avatars/generations), use a Spectrum Avatar ID, ensure viewer room tokens grant `canUpdateOwnMetadata: true`, and select `model="spectrum"` at startup and in your optional prewarm hook:
-
-<CodeGroup>
-```python Python
-from livekit.plugins import spatius
-
-spatius.prewarm(proc, model="spectrum")
-```
-
-```typescript Node.js
-import * as spatius from '@livekit/agents-plugin-spatius';
-
-await spatius.prewarm({ model: 'spectrum' });
-```
-</CodeGroup>
-
-Spectrum follows the user's speaking state from `AgentSession`. The plugin sends speech start and end automatically to drive listening animations. A short interjection during Avatar playback does not open a new turn unless LiveKit interrupts playback. Text-only turns need no speech events.
-
-### Let the agent choose a reply expression
-
-Spectrum uses the Avatar's default expression unless you select another one from the five official emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`; see [Emotions and listening](/persona/emotions-and-listening)). Add the expression tool **after** `avatar.start()` so it can offer the LLM the exact labels for this Avatar.
-
-Use this helper **instead of** the startup helper above. Keep any other tools your agent needs.
+Both plugins default to Prism. For [Spectrum](/avatars/generations), pass `model="spectrum"` (plus `canUpdateOwnMetadata: true` on viewer tokens) and register `avatar.expression_tool()` **after** `avatar.start()` so the LLM sees the five official emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`; see [Emotions and listening](/persona/emotions-and-listening)).
 
 <CodeGroup>
 ```python Python
 from livekit.agents import Agent, AgentSession, JobContext
 from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins import spatius
 from livekit.plugins.spatius import AvatarSession
 
+# Optional prewarm hook: spatius.prewarm(proc, model="spectrum")
 
 async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
     await ctx.connect()
@@ -199,6 +156,8 @@ async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
 import { Agent, type AgentSession, type JobContext } from '@livekit/agents';
 import * as spatius from '@livekit/agents-plugin-spatius';
 
+// Optional prewarm hook: await spatius.prewarm({ model: 'spectrum' });
+
 async function startConcierge(ctx: JobContext, session: AgentSession) {
   await ctx.connect();
   const avatar = new spatius.AvatarSession({ model: 'spectrum' });
@@ -212,9 +171,12 @@ async function startConcierge(ctx: JobContext, session: AgentSession) {
 ```
 </CodeGroup>
 
-### Set an expression for a scripted reply
+- **Automatic listening:** Spectrum tracks visitor voice start/end from `AgentSession` automatically; text-only turns skip listening signals.
+- **One emotion per segment:** each emotion applies to the next spoken audio segment—you cannot switch mid-segment, and cancelled replies never carry over.
 
-After `session.start()`, check that the Avatar supports the label you want. Set it immediately after `session.say()`, before waiting for playback:
+### Scripted reply expression
+
+Check `available_emotions` / `availableEmotions` after `session.start()`, then attach an emotion immediately after `session.say()`:
 
 <CodeGroup>
 ```python Python
@@ -233,76 +195,84 @@ await speech.waitForPlayout();
 ```
 </CodeGroup>
 
-Each selection applies once, to the next audio segment on that speech handle. You cannot change the expression mid-segment. Once "Let me check" ends, the agent can select a new expression for "Your room is ready" on the same handle. If LiveKit cancels a reply, its expression never carries over to another reply.
-
-### Minimal worker with LiveKit Inference
-
-If you do not have an existing voice worker and want to run with **only LiveKit Cloud and Spatius credentials** (no separate OpenAI, Deepgram, or Cartesia API keys), use `livekit.agents.inference` for STT, LLM, and TTS:
-
-```python title="agent.py"
-from dotenv import load_dotenv
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli, inference
-from livekit.agents.voice.room_io import RoomOptions
-from livekit.plugins import spatius
-
-load_dotenv(".env.local")
-server = AgentServer(setup_fnc=spatius.prewarm)
-
-@server.rtc_session(agent_name="spatius-agent")
-async def entrypoint(ctx: JobContext) -> None:
-    session = AgentSession(
-        stt=inference.STT(model="deepgram/nova-3", language="multi"),
-        llm=inference.LLM(model="google/gemma-4-31b-it"),
-        tts=inference.TTS(model="cartesia/sonic-3.6", language="en"),
-    )
-    await ctx.connect()
-    avatar = spatius.AvatarSession()
-    await avatar.start(session, room=ctx.room)
-    await session.start(
-        agent=Agent(instructions="You are a concise, helpful voice assistant."),
-        room=ctx.room,
-        room_options=RoomOptions(audio_output=False),
-    )
-
-if __name__ == "__main__":
-    cli.run_app(server)
-```
-
-Using standalone provider plugins (such as `openai.STT` or `openai.LLM`) instead of `inference.*` requires setting that provider's API key (for example `OPENAI_API_KEY`); without it, the job crashes on startup with `Missing credentials` even after worker registration succeeds.
-
 ## Run locally
 
-With dependencies installed and your environment configured, start the worker from the Python agent project directory:
-
-- **With the [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) (recommended for hot reload):**
-
-```bash
-lk agent dev
-```
-
-The CLI detects `agent.py` or `src/agent.py` for Python and `src/main.ts` for the Node.js starter, and reloads on file changes (pass a custom path such as `lk agent dev worker.py` if needed).
-
-- **Without the LiveKit CLI (direct Python execution in `livekit-agents` 1.8.x):**
+Start your worker with the [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#setup) (`lk agent dev` for hot reload) or run Python directly:
 
 ```bash
 uv run python agent.py start
 ```
 
-Do not run `python agent.py dev` with `livekit-agents` 1.8.x—the Python CLI only accepts `start`, `console`, and `download-files`, and rejects `dev`.
+Do **not** run `python agent.py dev` on `livekit-agents` 1.8.x—the CLI only accepts `start`, `console`, and `download-files`.
 
-### Verify worker logs
+## Optional setups, logs, and troubleshooting
 
-Confirm all four checkpoints in order before moving on:
-1. Worker logs `registered worker` with your configured `agent_name`.
-2. When a browser joins a dispatched room, the worker logs `received job` for that room name.
-3. The avatar session initializes and starts without credential errors.
-4. Speaking into the browser produces an audible, synchronized answer in your AvatarKit Web client.
+<span id="minimal-worker-with-livekit-inference" />
 
-## Troubleshooting
+<AccordionGroup>
+  <Accordion title="Choose the Avatar ID per session (dynamic dispatch metadata)">
+    Omit `SPATIUS_AVATAR_ID` from `.env` and pass a validated ID from `ctx.job.metadata` while keeping `SPATIUS_APP_ID` and `SPATIUS_API_KEY` on the worker:
 
-- **`cannot access local participant before connecting`:** Connect with `await ctx.connect()` before starting the avatar. A registered worker can receive jobs before its job process joins the room. The plugin's final credential or network error message can wrap this connection-order error; check the underlying traceback first.
-- **`Missing credentials` after `received job`:** The worker instantiated a standalone provider plugin (such as `openai.STT`) without its provider key. Either set that provider's API key or switch to `livekit.agents.inference` as shown above.
-- **`no warmed process available`:** The development worker may create its job process on demand. If the next logs show successful process initialization, this warning indicates a cold start, not an avatar failure.
+    <CodeGroup>
+    ```python Python
+    avatar = AvatarSession(avatar_id=validated_avatar_id)
+    ```
+
+    ```typescript Node.js
+    const avatar = new spatius.AvatarSession({ avatarId: validatedAvatarId });
+    ```
+    </CodeGroup>
+  </Accordion>
+
+  <Accordion title="Minimal Python worker with LiveKit Inference (no third-party AI keys)">
+    Need a standalone worker using **only LiveKit Cloud and Spatius credentials** (no OpenAI, Deepgram, or Cartesia keys)? Use `livekit.agents.inference`:
+
+    ```python title="agent.py"
+    from dotenv import load_dotenv
+    from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli, inference
+    from livekit.agents.voice.room_io import RoomOptions
+    from livekit.plugins import spatius
+
+    load_dotenv(".env.local")
+    server = AgentServer(setup_fnc=spatius.prewarm)
+
+    @server.rtc_session(agent_name="spatius-agent")
+    async def entrypoint(ctx: JobContext) -> None:
+        session = AgentSession(
+            stt=inference.STT(model="deepgram/nova-3", language="multi"),
+            llm=inference.LLM(model="google/gemma-4-31b-it"),
+            tts=inference.TTS(model="cartesia/sonic-3.6", language="en"),
+        )
+        await ctx.connect()
+        avatar = spatius.AvatarSession()
+        await avatar.start(session, room=ctx.room)
+        await session.start(
+            agent=Agent(instructions="You are a concise, helpful voice assistant."),
+            room=ctx.room,
+            room_options=RoomOptions(audio_output=False),
+        )
+
+    if __name__ == "__main__":
+        cli.run_app(server)
+    ```
+
+    Standalone plugins like `openai.STT` or `openai.LLM` require their provider API keys; omitting them crashes jobs with `Missing credentials` after registration.
+  </Accordion>
+
+  <Accordion title="Verify worker logs and troubleshoot errors">
+    **Four log checkpoints in order:**
+    1. `registered worker` with your configured `agent_name`.
+    2. `received job` when a browser joins a dispatched room.
+    3. Avatar session initializes without credential errors.
+    4. Speaking produces an audible, synced reply in your AvatarKit Web client.
+
+    **Common worker errors:**
+    - **`cannot access local participant before connecting`:** call `await ctx.connect()` before `await avatar.start(...)`. Check the underlying traceback first if wrapped by a credential/network error.
+    - **`Missing credentials` after `received job`:** add the standalone provider's API key or switch to `livekit.agents.inference`.
+    - **`no warmed process available`:** indicates an on-demand cold start; if initialization succeeds next, this warning is harmless.
+    - **Short user interjections during Spectrum playback:** do not open a new turn unless LiveKit interrupts playback.
+  </Accordion>
+</AccordionGroup>
 
 ## Next steps
 
