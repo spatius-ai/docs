@@ -31,9 +31,9 @@ export const SpectrumBehaviorGallery = () => {
       video: '/videos/spectrum/nora-sad.mp4',
     },
     {
-      id: 'angry',
+      id: 'anger',
       group: 'Emotions',
-      label: 'angry',
+      label: 'anger',
       title: 'Angry',
       description: 'Firm, intense expression for dramatic storytelling, roleplay, or high-stakes warnings.',
       scope: 'Studio toggle · LiveKit expression tool / scripted reply',
@@ -41,9 +41,9 @@ export const SpectrumBehaviorGallery = () => {
       video: '/videos/spectrum/nora-angry.mp4',
     },
     {
-      id: 'surprised',
+      id: 'surprise',
       group: 'Emotions',
-      label: 'surprised',
+      label: 'surprise',
       title: 'Surprised',
       description: 'Lifted brows and alert reaction for unexpected updates or playful reveals.',
       scope: 'Studio toggle · LiveKit expression tool / scripted reply',
@@ -143,7 +143,7 @@ export const SpectrumBehaviorGallery = () => {
         <table className="spatius-behavior-table">
           <thead>
             <tr>
-              <th>Label &amp; preview</th>
+              <th>Runtime label &amp; preview</th>
               <th>Visual behavior</th>
               <th>Trigger &amp; scope</th>
             </tr>

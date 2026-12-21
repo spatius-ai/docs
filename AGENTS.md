@@ -164,7 +164,7 @@ Internal links help both human readers and AI retrieval agents traverse related 
 - **Hard content guardrails:**
   - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
   - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
-  - Keep Spectrum public documentation scoped to RTC Mode and the five public emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`); do not document Spectrum Direct Mode or unapproved internal emotion enums.
+  - Keep Spectrum public documentation scoped to RTC Mode and the five official emotions (product/UI names: Neutral, Happy, Sad, Angry, Surprised; exact runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always treat `avatar.available_emotions` / `avatar.availableEmotions` as the single source of truth). Do not document Spectrum Direct Mode or unapproved internal emotion enums.
 
 ## Video API contract checks
 

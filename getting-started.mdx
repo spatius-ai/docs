@@ -20,7 +20,7 @@ Spatius turns speech into synchronized Avatar movements on the user’s device. 
 | --- | --- |
 | **Architecture** | Hybrid cloud-and-client 3D Gaussian rendering: Motion Server streams compact motion vectors (under 200 parameters per frame) and AvatarKit renders locally for low compute cost, ultra-low bandwidth, and lifelike visual detail. |
 | **Avatar generations** | **[Spectrum](/avatars/generations)** (5 official emotions, 10+ idle/listening animations, WebGPU RTC Mode) and **Prism** (Web, iOS, Android, Flutter; RTC and Direct Mode). |
-| **Emotions & listening** | `neutral`, `happy`, `sad`, `angry`, `surprised`, plus automatic listening nods and natural idle presence on Spectrum Avatars. Preview them in [Emotions and listening](/persona/emotions-and-listening). |
+| **Emotions & listening** | Five official emotions (Neutral, Happy, Sad, Angry, Surprised; runtime labels `neutral`, `happy`, `sad`, `anger`, `surprise` via `available_emotions`) plus automatic listening nods and idle presence on Spectrum Avatars. Preview them in [Emotions and listening](/persona/emotions-and-listening). |
 | **Integrations** | Hosted Persona (share link & iframe), LiveKit Agents (Python & Node.js), Agora Convo AI / TEN, Direct Mode (Prism), and REST Video API. |
 | **Pricing** | Start free with **1,000 monthly credits** (no card required): **50 credits/min** for hosted Persona (launch rate), **10 credits/min** for realtime Avatar, **300 credits/min** for Video API. |
 

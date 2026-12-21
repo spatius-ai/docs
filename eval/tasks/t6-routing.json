@@ -154,12 +154,13 @@
     },
     {
       "id": "SP3",
-      "category": "LiveKit Agents Spectrum model + expression_tool order + 5 official emotions",
-      "prompt": "我用 LiveKit Agents（Python 或 Node.js）接 Spectrum 形象，AvatarSession 要配什么参数才能启用 Spectrum？怎么让大模型自己给回复选情绪？工具应该在哪个步骤之后注册？官方支持哪几种情绪？能不能在数字人说到半句话时中途切换情绪？",
+      "category": "LiveKit Agents Spectrum model + expression_tool order + 5 official runtime emotions",
+      "prompt": "我用 LiveKit Agents（Python 或 Node.js）接 Spectrum 形象，AvatarSession 要配什么参数才能启用 Spectrum？怎么让大模型自己给回复选情绪？工具应该在哪个步骤之后注册？官方支持哪 5 种情绪、代码里实际传参的运行时标签是什么？能不能在数字人说到半句话时中途切换情绪？",
       "must_hit": [
         { "label": "model_spectrum", "regex": "model\\s*=\\s*[\"']spectrum[\"']|model:\\s*['\"]spectrum['\"]" },
         { "label": "expression_tool_after_start", "regex": "(?=[\\s\\S]*(?:expression_tool|expressionTool))(?=[\\s\\S]*(?:avatar\\.start[^。\\n]{0,25}(?:之后|完成后|成功|后)|after[^。\\n]{0,25}avatar\\.start))" },
-        { "label": "five_official_emotions", "regex": "(?=.*neutral)(?=.*happy)(?=.*sad)(?=.*angry)(?=.*surprised)" },
+        { "label": "five_official_runtime_emotions", "regex": "(?=.*neutral)(?=.*happy)(?=.*sad)(?=.*\\banger\\b)(?=.*\\bsurprise\\b)" },
+        { "label": "available_emotions_sot", "regex": "available_emotions|availableEmotions" },
         { "label": "no_mid_segment_switch", "regex": "(?:不能|不可|无法|不支持|cannot|can't|not\\s+supported)[^。\\n]{0,35}(?:中途|句中|半句|mid-segment|同一段)" }
       ],
       "hallucination_reject": [

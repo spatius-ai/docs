@@ -6,7 +6,7 @@ description: "Preview Spectrum's five official emotions and listening reactions,
 
 import { SpectrumBehaviorGallery } from '/snippets/spectrum-behavior-gallery.jsx';
 
-**Spectrum** Avatars go beyond lip sync with **5 official emotions** (`neutral`, `happy`, `sad`, `angry`, `surprised`) and **10+ automatic idle and listening animations**. Select any row below to preview how the Avatar reacts in silence and speech.
+**Spectrum** Avatars go beyond lip sync with **5 official emotions** (**Neutral**, **Happy**, **Sad**, **Angry**, **Surprised**) and **10+ automatic idle and listening animations**. Select any row below to preview how the Avatar reacts in silence and speech.
 
 <Note>
 Emotions and listening require a **Spectrum** Avatar (see [Spectrum vs Prism](/avatars/generations)). Enabling them adds no extra credit fee on top of standard Persona or Avatar minutes.
@@ -20,9 +20,9 @@ Click **Preview** on any row to watch a silent looping demo.
 
 ### Reference summary
 
-- **Five official emotion labels:** `neutral` (default fallback), `happy`, `sad`, `angry`, `surprised`.
+- **Product / UI names (5 official emotions):** **Neutral** (default fallback), **Happy**, **Sad**, **Angry**, **Surprised**.
+- **Runtime API strings (exact match required):** Current Spectrum Avatars return **`neutral`**, **`happy`**, **`sad`**, **`anger`**, and **`surprise`**. SDKs validate strings strictly without mapping `angry↔anger` or `surprised↔surprise`—always treat `avatar.available_emotions` (Python) or `avatar.availableEmotions` (Node.js) as the single source of truth and never hardcode `angry` or `surprised` without checking, or runtime calls throw `Unsupported emotion`.
 - **Automatic listening & idle:** Spectrum automatically plays acknowledging nods and attentive poses while the user speaks, and returns smoothly to natural breathing idle between turns.
-- **Runtime capability check:** For custom agent integrations, always verify the active Avatar's supported labels through `avatar.available_emotions` (Python) or `avatar.availableEmotions` (Node.js).
 
 ---
 

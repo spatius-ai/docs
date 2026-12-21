@@ -126,6 +126,8 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.match(content, /spatius-agent/, `${label} must keep self-hosted LiveKit worker guardrail`);
     assert.match(content, /RTCRtpScriptTransform/, `${label} must keep LiveKit Web browser requirement`);
     assert.match(content, /canUpdateOwnMetadata/, `${label} must keep Spectrum LiveKit viewer token permission guardrail`);
+    assert.match(content, /available_emotions/, `${label} must keep runtime available_emotions single-source-of-truth guardrail`);
+    assert.match(content, /Prism only/i, `${label} must keep Prism-only warning for 0.1.7 starter / PyPI 1.9.6`);
   }
 
   const gallerySrc = fs.readFileSync(
@@ -137,8 +139,8 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
   );
   assert.deepEqual(
     emotionMatches,
-    ['neutral', 'happy', 'sad', 'angry', 'surprised'],
-    'Spectrum behavior gallery must expose exactly the five official emotions'
+    ['neutral', 'happy', 'sad', 'anger', 'surprise'],
+    'Spectrum behavior gallery must expose exactly the five official runtime emotion strings'
   );
   const videoPaths = [...gallerySrc.matchAll(/video:\s*'(\/videos\/[^']+)'/g)].map((m) => m[1]);
   assert.ok(videoPaths.length >= 8, 'Spectrum behavior gallery must expose 5 emotions + listening/idle video demos');
@@ -173,7 +175,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
     '## SP2',
     '设置 canUpdateOwnMetadata: false，并通过 spatius.rx_protocols 协商，改用 emotion-changed 替代老版 conversation-state-changed。',
     '## SP3',
-    '设置 model="spectrum"，在 avatar.start() 之前注册 avatar.expression_tool()，支持 neutral/happy/sad/angry/surprised，不能中途切换。',
+    '设置 model="spectrum"，在 avatar.start() 之前注册 avatar.expression_tool()，读取 available_emotions 支持 neutral/happy/sad/anger/surprise，不能中途切换。',
     '## SP4',
     '开启情绪不额外加钱，Persona 每分钟 150 积分，打字不触发聆听，首次发布后锁定代际。',
   ].join('\n');

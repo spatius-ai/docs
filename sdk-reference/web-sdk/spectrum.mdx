@@ -14,13 +14,13 @@ This page covers the **Spectrum Web `@alpha`** release for **RTC Mode**. The oth
 - **Avatar generation:** Use a **Spectrum** Avatar ID with matching server-side Spectrum session setup (see [Spectrum vs Prism](/avatars/generations)). Passing a Prism Avatar ID or stale 1.x configuration fails with a version mismatch error.
 - **RTC provider:** LiveKit is the verified RTC path for Spectrum. Agora compressed motion reception requires separate validation; patches applied in demos are not bundled in the published npm adapter.
 
-Install both `@alpha` packages and the LiveKit client together:
+Install both `@alpha` packages and the LiveKit client together (use **`@spatius/avatarkit@2.0.0-alpha.4+`**, which adds parsing for server-provided post-processing configuration, paired with **`@spatius/avatarkit-rtc@2.0.0-alpha.3`**):
 
 ```bash
 npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
 ```
 
-Keep your lockfile after testing, and verify [RTC adapter peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when choosing `livekit-client` versions.
+Keep your lockfile after testing (see [Changelog](/resources/versions#spectrum-web-preview-alpha) for published `@alpha` tags), and verify [RTC adapter peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when choosing `livekit-client` versions.
 
 ### Build configuration (embedded WASM)
 
@@ -35,13 +35,13 @@ export default defineConfig({ plugins: [avatarkitVitePlugin()] })
 
 The Spectrum Web `@alpha` embeds its renderer WebAssembly module. Unlike the stable Prism `1.x` [Web toolchain](/sdk-reference/web-sdk/toolchain), you do **not** need to copy two separate renderer `.wasm` files manually. Keep the Vite plugin from the same installed `@alpha` package so bundler handling matches the runtime.
 
-## LiveKit token permission (required for protocol negotiation)
+## LiveKit token permission (forward-compatible protocol setup)
 
 <Note>
-  Automatic protocol negotiation over LiveKit Participant Attributes (`spatius.rx_protocols`), strict `canUpdateOwnMetadata` enforcement, and the five protocol error codes below roll out with the upcoming Spectrum RTC protocol release (after `@spatius/avatarkit-rtc@2.0.0-alpha.3`). Granting `canUpdateOwnMetadata: true` on viewer tokens now is safe and forward-compatible.
+  Published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce `canUpdateOwnMetadata` or emit the five protocol negotiation error codes listed below. Automatic negotiation over LiveKit Participant Attributes (`spatius.rx_protocols`) is planned for a future RTC protocol release; granting `canUpdateOwnMetadata: true` on viewer tokens now is safe and keeps your token service forward-compatible.
 </Note>
 
-Spectrum negotiates the RTC motion protocol over LiveKit Participant Attributes (`spatius.rx_protocols`). **Your backend must grant `canUpdateOwnMetadata: true` on every viewer room token:**
+When protocol negotiation is enabled in a future RTC release, Spectrum uses LiveKit Participant Attributes (`spatius.rx_protocols`). To stay forward-compatible, grant `canUpdateOwnMetadata: true` on viewer room tokens:
 
 ```typescript
 token.addGrant({
@@ -54,7 +54,7 @@ token.addGrant({
 })
 ```
 
-Once protocol negotiation is enabled in your installed `@alpha` build, omitting `canUpdateOwnMetadata: true` causes the SDK to refuse connection with `LIVEKIT_METADATA_PERMISSION_REQUIRED`. Pre-populating attributes in the JWT does not bypass this permission check.
+Once protocol negotiation is enforced in a future `@alpha` release, omitting `canUpdateOwnMetadata: true` will reject connections with `LIVEKIT_METADATA_PERMISSION_REQUIRED`, and pre-populating attributes in the JWT will not bypass the grant check.
 
 ## RTC setup
 
@@ -128,7 +128,7 @@ Microphone publishing is separate from connecting: call `await player.startPubli
 
 ## Server-driven listening and emotions
 
-With a Spectrum LiveKit worker, the adapter automatically applies server-side `userSpeakStart`, `userSpeakEnd`, and `setExpression` signals to drive listening poses and the five official emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`; see [Emotions and listening](/persona/emotions-and-listening)). Without server controls, the client cannot infer user speech timing from reply audio alone.
+With a Spectrum LiveKit worker, the adapter automatically applies server-side `userSpeakStart`, `userSpeakEnd`, and `setExpression` signals to drive listening poses and the five official emotions (UI names: Neutral, Happy, Sad, Angry, Surprised; runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always read `avatar.available_emotions` / `avatar.availableEmotions` instead of hardcoding `angry` or `surprised`; see [Emotions and listening](/persona/emotions-and-listening)). Without server controls, the client cannot infer user speech timing from reply audio alone.
 
 `triggerReaction` is observable through `conversation-updated`, but this `@alpha` build does not render that reaction; do not treat receipt of that event as confirmation that a reaction played.
 
@@ -157,9 +157,9 @@ player.on('stalled', (context) => {
 
 Use `emotion-changed` for Spectrum's displayed `idle` / `speaking` state and active emotion rather than copying Prism `1.x` `conversationState` / `conversation-state-changed` patterns into a new Spectrum integration. Remove listeners with `player.off(event, handler)` using the same function reference.
 
-## Protocol negotiation errors
+## Protocol negotiation errors (planned RTC release)
 
-Subscribe to `player.on('error', ...)` to catch Spectrum RTC compatibility issues before playback (active starting with the Spectrum RTC protocol negotiation release):
+Subscribe to `player.on('error', ...)` to handle connection and playback errors. The five protocol negotiation codes below are **not emitted by `@spatius/avatarkit-rtc@2.0.0-alpha.3`** and apply once automatic `spatius.rx_protocols` negotiation rolls out:
 
 | Error code | Cause | How to fix |
 | --- | --- | --- |

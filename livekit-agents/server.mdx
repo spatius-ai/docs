@@ -40,7 +40,7 @@ export async function signRoomToken(room: string, identity: string, agentName: s
     canPublish: true,
     canSubscribe: true,
     canPublishData: true,
-    // Required for Spectrum Web @alpha automatic RTC protocol negotiation.
+    // Forward-compatible for future Spectrum RTC protocol negotiation.
     canUpdateOwnMetadata: true,
   })
   token.roomConfig = new RoomConfiguration({
@@ -55,7 +55,7 @@ Use a fresh room name for token-based dispatch; for an existing room, use the [L
 ## Install
 
 <Note>
-**Release availability:** `livekit-plugins-spatius` on PyPI currently serves Prism (`1.9.6`). Python Spectrum support (`model="spectrum"`, `prewarm`, `expression_tool()`) is under review in [livekit/agents#9160](https://github.com/livekit/agents/pull/9160), and Node.js `@livekit/agents-plugin-spatius` is under review in [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) (not yet on npm).
+**Release availability:** PyPI `livekit-plugins-spatius` (`1.9.6` and `2.0.0b3`) supports **Prism only** (no `model="spectrum"` or `expression_tool()`), and npm `@livekit/agents-plugin-spatius` is not yet published while [livekit/agents#9160](https://github.com/livekit/agents/pull/9160) and [livekit/agents-js#3207](https://github.com/livekit/agents-js/pull/3207) are under upstream review. To test Spectrum today, expand the public preview install steps below.
 </Note>
 
 <CodeGroup>
@@ -67,6 +67,27 @@ pip install livekit-plugins-spatius
 npm install @livekit/agents-plugin-spatius
 ```
 </CodeGroup>
+
+<Accordion title="Preview install for Spectrum (before upstream LiveKit release)">
+  Install from Spatius's public LiveKit preview repositories until the upstream PRs merge and publish to PyPI and npm.
+
+  **Python (via `uv`):**
+
+  ```bash
+  uv pip install "livekit-plugins-spatius @ git+https://github.com/spatius-ai/livekit-agents.git@update/spatius-sdk-1.2#subdirectory=livekit-plugins/livekit-plugins-spatius"
+  ```
+
+  **Node.js (monorepo build):** Because the repository uses `workspace:*` dependencies, direct `npm install github:...` is not supported. Shallow-clone the public `feat/spatius-avatar` branch and build the plugin package with `pnpm`:
+
+  ```bash
+  git clone --depth 1 --branch feat/spatius-avatar https://github.com/spatius-ai/livekit-agents-js.git
+  cd livekit-agents-js
+  pnpm install --filter @livekit/agents-plugin-spatius... --frozen-lockfile
+  pnpm --filter @livekit/agents-plugin-spatius... build
+  ```
+
+  Switch back to standard `pip install livekit-plugins-spatius` and `npm install @livekit/agents-plugin-spatius` once the upstream PRs are released.
+</Accordion>
 
 ## Configure
 
@@ -125,7 +146,9 @@ Disable direct room audio (`audio_output=False` in Python; `outputOptions: { aud
 
 ## Use a Spectrum Avatar
 
-Both plugins default to Prism. For [Spectrum](/avatars/generations), pass `model="spectrum"` (plus `canUpdateOwnMetadata: true` on viewer tokens) and register `avatar.expression_tool()` **after** `avatar.start()` so the LLM sees the five official emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`; see [Emotions and listening](/persona/emotions-and-listening)).
+Both plugins default to Prism. For [Spectrum](/avatars/generations), pass `model="spectrum"` and register `avatar.expression_tool()` **after** `avatar.start()` so the LLM reads the Avatar's exact supported runtime strings from `avatar.available_emotions` / `avatar.availableEmotions`.
+
+Current Spectrum Avatars return **`neutral`**, **`happy`**, **`sad`**, **`anger`**, and **`surprise`** (matching UI names Neutral, Happy, Sad, Angry, Surprised; see [Emotions and listening](/persona/emotions-and-listening)). Validation is strict—never hardcode `angry` or `surprised` without checking `available_emotions`, or calls throw `Unsupported emotion`.
 
 <CodeGroup>
 ```python Python
