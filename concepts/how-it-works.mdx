@@ -6,9 +6,7 @@ sidebarTitle: "Architecture"
 
 import { OverallFlowDiagram } from '/snippets/spatius-diagrams.jsx'
 
-All three Avatar routes use AvatarKit to render on the client. LiveKit and Agora use an RTC room or channel. In Direct mode, the client sends the speech audio. See [Avatar SDKs](/client-sdk/overview) for client packages.
-
-Spatius does not stream finished Avatar video to the client. Instead, it **renders the Avatar locally on the client**. Motion Server returns motion data rather than video; delivery depends on the selected integration.
+All realtime Avatar routes use AvatarKit to render locally on the client rather than streaming finished video. LiveKit and Agora use an RTC room or channel (required for Spectrum Avatars and supported by Prism). Direct mode sends speech audio from the client (Prism only). See [Avatar SDKs](/client-sdk/overview) for client packages, or use the [Video API](/video/generate) for asynchronous MP4 downloads.
 
 ## Overall Flow
 

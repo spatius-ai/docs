@@ -1,6 +1,6 @@
 ---
 name: Spatius
-description: Build with a managed Persona, connect a voice agent over RTC, supply speech with Direct mode, or use the Spatius API to create an Avatar or render an MP4.
+description: Build with a managed Persona (Prism or Spectrum), connect a voice agent over RTC, supply speech with Direct mode (Prism only), or use the Spatius API to create an Avatar or render an MP4.
 metadata:
   mintlify-proj: spatius
   version: "1.7"
@@ -10,7 +10,7 @@ metadata:
 
 For most projects, use a managed Persona. Spatius runs the conversation and voice. Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and audio URL and generates an MP4 asynchronously.
 
-For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 40 credits per connected minute for visitor calls to a managed Persona (including Avatar driving; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts—Studio Video Workbench supports multi-format audio and script TTS, while the REST Video API accepts WAV URLs up to 30 minutes with 30-day MP4 retention).
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate off 100 credits/min; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts—accepts `audioUrl` up to 20 minutes in WAV/MP3/M4A/AAC/Ogg Opus or `script` up to 30,000 characters, with 30-day MP4 retention).
 
 ## Choose one path and check the result
 

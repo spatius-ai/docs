@@ -45,7 +45,7 @@ Use the three tabs in docs.json: Documentation, API Reference, Changelog. Docume
 
 For a managed Persona, build and publish in Studio and connect through a share link or iframe. The Persona ID identifies the published configuration. The Avatar ID identifies its reusable appearance. For an Avatar integration, the public paths are LiveKit Agents Integration, Agora Convo AI Integration (including TEN Framework), and Direct Mode Integration. The first two have recommended provider integrations. Templates, the CLI, and the asynchronous Spatius API are developer tools and workflows.
 
-Read `persona/quickstart` first for a managed call. Verify the published Persona ID and the visitor’s reply through a share link or web embed. For client audio use the Avatar ID. Start at `getting-started` and use `integrations/overview` to choose a route. With no working voice agent, generate the app in `livekit-agents/quickstart`. For a verified voice agent, use `livekit-agents/overview` or `agora-convoai/overview`. For speech supplied by the client, use `direct-mode/quickstart`. Use `custom-avatar` for a source photo or `video/generate` for an MP4. Read `credentials` before connecting the selected route.
+Read `persona/quickstart` first for a managed call. Verify the published Persona ID and the visitor's reply through a share link or web embed. For client audio use the Avatar ID. Start at `getting-started` and use `integrations/overview` to choose a route. With no working voice agent, generate the app in `livekit-agents/quickstart`. For a verified voice agent, use `livekit-agents/overview` or `agora-convoai/overview`. For speech supplied by the client (Prism only), use `direct-mode/quickstart`. Use `custom-avatar` for a source photo or `video/generate` for an MP4. Read `credentials` before connecting the selected route.
 
 **Withdrawn integration (do not reintroduce):** Backend Mode is withdrawn from all public documentation. Do not present, compare, recommend, or link it, including incidental mentions, mode tables, diagrams, demo links, and FAQ answers. Do not document client SDK APIs or driving-mode values that only serve it (the application feeding audio or motion data into AvatarKit itself), and do not reintroduce the Python, Go, or JavaScript Server SDK reference pages, the Server Error Handling page, or a Server SDK capability section. The removed URLs are kept only as `docs.json` redirects.
 
@@ -163,7 +163,11 @@ Internal links help both human readers and AI retrieval agents traverse related 
 - **Hard content guardrails:**
   - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
   - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
-  - Never publish unreleased next-generation architecture or internal pre-release packages into production docs ahead of launch approval.
+  - Keep Spectrum public documentation scoped to RTC Mode and the five public emotions (`neutral`, `happy`, `sad`, `angry`, `surprised`); do not document Spectrum Direct Mode or unapproved internal emotion enums.
+
+## Video API contract checks
+
+Compare guides, pricing, authentication, shared errors, and the OpenAPI schema against the same published backend tag and renderer release. Runtime validation overrides stale proto comments (for example, idle time is capped at 10 seconds). Separate decoded audio plus requested idle time from final MP4 duration; fixed transitions are not billable. Validate response examples alongside the schema, including timestamps, list versus detail field paths, billing values, and the distinction between result retention and download-link expiry. Verify billing field presence and JSON types, record-only usage, completed refunds, and legacy unknown values. For record-only tasks, distinguish usage reversal from returning credits to the balance. Do not expose an internal synthesis limit as an additional public allowance when the deployed renderer enforces a lower limit. Keep unreleased Studio workbench flows separate from released public API features. Check the product summary and routing guidance in `skill.md`, the welcome page, and the architecture overview for claims contradicted by a new API.
 
 ## Source-of-truth for SDK behavior
 
@@ -173,7 +177,7 @@ Date release snapshots, link to published packages, and distinguish current rele
 
 ## SDK release documentation scope
 
-Public SDK pages cover mainline GA releases only. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no beta suffix or is publicly downloadable.
+Public SDK pages cover mainline GA releases by default. The Spectrum Web preview (`@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`) is documented separately at `sdk-reference/web-sdk/spectrum.mdx` for RTC Mode only. Keep stable Prism 1.x API contracts on their existing pages; do not extend Web alpha claims to native SDKs. Customer-specific and compatibility builds (including kt16, iOS 13 and Xcode 15 lines) belong in their branch README, CHANGELOG, release notes or customer delivery documentation. Do not add their versions, install/download instructions or special compatibility/dependency requirements to this site, even when the version has no alpha suffix or is publicly downloadable.
 
 Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then check the changed versions, links and requirements against published mainline source. Search the diff for `compat`, `kt16`, `ios13`, `xcode15` and `特供` and review matches in context. Keep ordinary mainline toolchain requirements supported by mainline evidence. Record the mainline release and PR, or mark the documentation step not applicable for a special build.
 

@@ -26,7 +26,9 @@ Do not feed audio that is already arriving at 1x playback speed back into Spatiu
 
 ### If your source is paced
 
-If 1x playback-speed audio is your only source, pre-buffer it before forwarding it. Start each speech turn with enough buffered audio for Motion Server to remain ahead, then continue filling that buffer while sending. This adds startup latency but avoids repeated playback gaps.
+Gemini 4 Live, OpenAI’s GPT Realtime, and most other duplex voice models can return speech at playback speed: one second of audio arrives each second. Audio from a live Vapi call can arrive at that pace too.
+
+If your only source is paced this way, pre-buffer the start of each speech turn before forwarding audio to Motion Server. Send the buffered audio as soon as it is ready, then forward new chunks as they arrive. This gives Motion Server a head start at the cost of some startup latency.
 
 Reset the buffer when a turn is interrupted or a new turn begins.
 
