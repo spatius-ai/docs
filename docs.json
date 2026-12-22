@@ -67,8 +67,14 @@
                 "pages": [
                   "direct-mode/client"
                 ]
-              },
-              "integrations/mcp"
+              }
+            ]
+          },
+          {
+            "group": "Agent Tools",
+            "icon": "wrench",
+            "pages": [
+              "agent-tools/mcp"
             ]
           },
           {
