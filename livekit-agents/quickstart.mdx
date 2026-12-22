@@ -76,12 +76,12 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit-agents/server#use-a-spectrum-avatar) for Node.js and token signing.
+Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit-agents/server#3-add-avatarsession-to-your-worker) for Node.js and token signing.
 
 </Step>
 <Step title="Sign a LiveKit viewer token on your backend">
 
-Issue a short-lived room token that dispatches `spatius-agent` and grants `canUpdateOwnMetadata: true` (forward-compatible for Spectrum RTC negotiation). Never expose `LIVEKIT_API_SECRET` or `SPATIUS_API_KEY` to the browser. See [Sign the room token](/livekit-agents/server#sign-the-room-token-and-dispatch-the-agent).
+Issue a short-lived room token that dispatches `spatius-agent` and grants `canUpdateOwnMetadata: true` (forward-compatible for Spectrum RTC negotiation). Never expose `LIVEKIT_API_SECRET` or `SPATIUS_API_KEY` to the browser. See [Sign the room token](/livekit-agents/server#4-sign-the-room-token-and-dispatch-the-agent).
 
 </Step>
 <Step title="Connect your Web client with @alpha">
@@ -150,9 +150,10 @@ Open `http://localhost:5173`, click **Start conversation**, allow microphone acc
 
 <AccordionGroup>
   <Accordion title="Troubleshooting & production notes">
-    - **No reply in the room?** LiveKit Cloud does not host a default `spatius-agent` worker—make sure your worker process is running and `agent_name` matches your token dispatch. See [room & dispatch troubleshooting](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
+    - **No reply in the room?** LiveKit Cloud does not host a default `spatius-agent` worker—make sure your worker process is running and `agent_name` matches your token dispatch. See [room & dispatch troubleshooting](/resources/troubleshooting#i-joined-the-room-but-nobody-answers-or-the-reply-track-is-silent).
     - **Black screen in LiveKit Playground?** Expected—Spatius renders on the client inside AvatarKit, not as a server video track. Always test in your Web app.
     - **Two overlapping voices?** Keep `RoomOptions(audio_output=False)` (Python) or `outputOptions: { audioEnabled: false }` (Node.js) so only the Avatar plays audio.
+    - **Prism CLI fails on Node 22 with `npm 10`?** Upgrade npm (`npm install -g npm@11`), pass `pnpm` or `bun`, or follow [Agent setup](/livekit-agents/server) and [Web client](/livekit-agents/client) directly instead of copying raw starter templates.
     - **Browser check:** LiveKit Web motion extraction requires `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
     - **Before production:** Authenticate your token endpoint, bind local dev servers to `127.0.0.1`, deploy your worker to the same LiveKit project, and complete the [Go-live checklist](/production/checklist).
   </Accordion>

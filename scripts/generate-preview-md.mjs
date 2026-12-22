@@ -126,11 +126,13 @@ function extractOpenApiOperation(specPath, method, uri) {
   const spec = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
   const op = spec.paths?.[uri]?.[method.toLowerCase()];
   if (!op) return null;
+  const opWithSecurity = !op.security && spec.security ? { ...op, security: spec.security } : op;
   const fragment = {
     openapi: spec.openapi,
     info: spec.info,
     servers: spec.servers,
-    paths: { [uri]: { [method.toLowerCase()]: op } },
+    ...(spec.security ? { security: spec.security } : {}),
+    paths: { [uri]: { [method.toLowerCase()]: opWithSecurity } },
     components: {},
   };
   const collected = {};
@@ -205,7 +207,10 @@ function walkMdx(dir) {
           }
         }
       }
-      emittedMd.add(writeAssetMd(`${slug}.md`, md));
+      const sanitizedMd = md
+        .replace(/https:\/\/docs\.spatius\.ai\/([^\s)"'>]+)/g, '/$1')
+        .replace(/https:\/\/docs\.spatius\.ai\b/g, 'this documentation site');
+      emittedMd.add(writeAssetMd(`${slug}.md`, sanitizedMd));
     }
   }
 }

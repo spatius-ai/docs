@@ -5,10 +5,19 @@ export const BuildWithAiPrompt = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [siteOrigin, setSiteOrigin] = useState('https://docs.spatius.ai');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location && window.location.origin) {
+      setSiteOrigin(window.location.origin);
+    }
+  }, []);
+
+  const resolvedPrompt = prompt.replaceAll('https://docs.spatius.ai', siteOrigin);
 
   const handleCopy = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(prompt).then(() => {
+      navigator.clipboard.writeText(resolvedPrompt).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }).catch(() => {});
@@ -42,7 +51,7 @@ export const BuildWithAiPrompt = ({
         </div>
       </div>
       {expanded && (
-        <pre className="spatius-ai-banner-pre"><code>{prompt}</code></pre>
+        <pre className="spatius-ai-banner-pre"><code>{resolvedPrompt}</code></pre>
       )}
     </div>
   );

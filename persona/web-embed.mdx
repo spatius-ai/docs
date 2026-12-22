@@ -85,7 +85,7 @@ Always keep `allow="microphone; autoplay"` on the `<iframe>` and serve your host
 - **Check your host `Permissions-Policy` header.** If your server sends `Permissions-Policy: microphone=()`, browsers deny microphone access inside embedded iframes. Allow the embed origin (or remove the restriction for that route).
 - **Declarative iframe only:** hosted embeds do not expose a `postMessage` bridge, floating widget script, or public Persona JS SDK. Need client event hooks or custom UI? Use [Integrations](/integrations/overview) with LiveKit or Agora and the [AvatarKit SDK](/client-sdk/overview).
 - **Spectrum embeds:** Spectrum Personas render inside the iframe using WebGPU (with built-in WebGL2 fallback); serve the host page over HTTPS or `localhost`.
-- **Billing, protection, and limits:** embedded calls share the same **50 credits/min** launch rate, plan session caps (up to 60 min on Builder+), **2-minute** inactivity auto-disconnect, **Cloudflare Turnstile**, **6 req/min** per-IP rate limiting, and required AI disclosure as [Share link](/persona/share-link).
+- **Billing, protection, and limits:** embedded calls share the same **50 credits/min** launch rate, plan session caps (up to 60 min on Builder+), **2-minute** inactivity auto-disconnect, **6 req/min** per-IP rate limiting, and required AI disclosure as [Share link](/persona/share-link).
 
 ## Troubleshooting
 

@@ -61,24 +61,47 @@ export async function startSpectrumAvatar(
   await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
   const avatar = await AvatarManager.shared.load(avatarId)
   const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
 
-  await new Promise<void>((resolve) => {
-    view.onFirstRendering = resolve
-  })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    view.controller.onError = (err) => console.error(err)
 
-  const player = new AvatarPlayer(new LiveKitProvider(), view)
-  player.on('emotion-changed', (change) => {
-    console.log(change.state, change.emotion)
-  })
-  player.on('error', (err) => console.error(err))
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('emotion-changed', (change) => {
+      console.log(change.state, change.emotion)
+    })
+    player.on('error', (err) => console.error(err))
 
-  await player.connect(session)
-  await player.startPublishing()
+    await player.connect(session)
+    await player.startPublishing()
 
-  return async () => {
-    await player.stopPublishing()
-    await player.disconnect()
-    view.dispose()
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (err) {
+    // Always release the RTC connection if mic permission or startup fails
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw err
   }
 }
 ```
@@ -116,21 +139,43 @@ export async function startPrismAvatar(
   await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
   const avatar = await AvatarManager.shared.load(avatarId)
   const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
 
-  await new Promise<void>((resolve) => {
-    view.onFirstRendering = resolve
-  })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    view.controller.onError = (err) => console.error(err)
 
-  const player = new AvatarPlayer(new LiveKitProvider(), view)
-  player.on('conversation-state-changed', (state) => console.log(state))
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('conversation-state-changed', (state) => console.log(state))
 
-  await player.connect(session)
-  await player.startPublishing()
+    await player.connect(session)
+    await player.startPublishing()
 
-  return async () => {
-    await player.stopPublishing()
-    await player.disconnect()
-    view.dispose()
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (err) {
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw err
   }
 }
 ```
