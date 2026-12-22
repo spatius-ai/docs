@@ -20,102 +20,40 @@
             "group": "Get started",
             "pages": [
               "getting-started",
-              "persona/overview",
-              "integrations/overview",
-              "persona/quickstart",
-              "credentials"
+              "concepts/how-it-works",
+              "avatars/generations",
+              "credentials",
+              "resources/build-with-ai"
             ]
           },
           {
-            "group": "Build",
+            "group": "Hosted Persona",
             "pages": [
-              {
-                "group": "Avatar",
-                "pages": [
-                  "concepts/avatar",
-                  "avatars/generations",
-                  "avatars/public",
-                  "custom-avatar"
-                ]
-              },
-              {
-                "group": "Intelligence",
-                "pages": [
-                  "persona/intelligence",
-                  "persona/llm-and-prompt",
-                  "persona/voice",
-                  "persona/emotions-and-listening",
-                  "persona/knowledge-and-tools",
-                  "persona/conversation-history"
-                ]
-              },
-              "persona/background",
+              "persona/overview",
+              "persona/quickstart",
+              "persona/emotions-and-listening",
+              "persona/share-link",
+              "persona/web-embed",
               "persona/launch-checklist"
             ]
           },
           {
-            "group": "Integrate",
+            "group": "Persona configuration",
             "pages": [
-              {
-                "group": "Persona",
-                "pages": [
-                  "persona/share-link",
-                  "persona/web-embed"
-                ]
-              },
-              {
-                "group": "Avatar",
-                "pages": [
-                  "concepts/how-it-works",
-                  {
-                    "group": "LiveKit",
-                    "pages": [
-                      "livekit-agents/overview",
-                      "livekit-agents/quickstart",
-                      "livekit-agents/server",
-                      "livekit-agents/client"
-                    ]
-                  },
-                  {
-                    "group": "Agora",
-                    "pages": [
-                      "agora-convoai/overview",
-                      "agora-convoai/convo-ai-agent",
-                      "agora-convoai/ten-extension",
-                      "agora-convoai/client",
-                      "agora-convoai/mobile-demos"
-                    ]
-                  },
-                  {
-                    "group": "Direct mode",
-                    "pages": [
-                      "direct-mode/overview",
-                      "direct-mode/quickstart",
-                      "concepts/audio",
-                      "api-reference/auth"
-                    ]
-                  },
-                  {
-                    "group": "Avatar SDK",
-                    "pages": [
-                      "client-sdk/overview",
-                      "sdk-reference/web-sdk/toolchain",
-                      "concepts/lifecycle",
-                      "client-sdk/events",
-                      "concepts/avatar-background",
-                      "sdk-reference/web-sdk/rtc-adapter",
-                      "sdk-reference/web-sdk/reference",
-                      "sdk-reference/web-sdk/spectrum",
-                      "sdk-reference/ios-sdk/api-reference",
-                      "sdk-reference/android-sdk/api-reference",
-                      "sdk-reference/flutter-sdk/api-reference",
-                      "reference/sdk-capabilities",
-                      "resources/client-error"
-                    ]
-                  }
-                ]
-              },
-              "production/checklist"
+              "persona/intelligence",
+              "persona/llm-and-prompt",
+              "persona/voice",
+              "persona/knowledge-and-tools",
+              "persona/conversation-history",
+              "persona/background"
+            ]
+          },
+          {
+            "group": "Avatars",
+            "pages": [
+              "concepts/avatar",
+              "avatars/public",
+              "custom-avatar"
             ]
           },
           {
@@ -127,15 +65,90 @@
           {
             "group": "Resources",
             "pages": [
-              "resources/build-with-ai",
+              "pricing/overview",
               "resources/templates",
               "resources/examples",
-              "pricing/overview",
               "resources/troubleshooting",
               "resources/faq",
               "concepts/glossary",
               "resources/concurrency",
-              "resources/upgrade-and-migrate"
+              "resources/upgrade-and-migrate",
+              "resources/versions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integrations",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "integrations/overview",
+              "production/checklist"
+            ]
+          },
+          {
+            "group": "LiveKit Agents",
+            "tag": "Recommended",
+            "pages": [
+              "livekit-agents/overview",
+              "livekit-agents/quickstart",
+              "livekit-agents/server",
+              "livekit-agents/client"
+            ]
+          },
+          {
+            "group": "Agora Convo AI",
+            "pages": [
+              "agora-convoai/overview",
+              "agora-convoai/convo-ai-agent",
+              "agora-convoai/ten-extension",
+              "agora-convoai/client",
+              "agora-convoai/mobile-demos"
+            ]
+          },
+          {
+            "group": "Direct Mode",
+            "tag": "Prism only",
+            "pages": [
+              "direct-mode/overview",
+              "direct-mode/quickstart",
+              "concepts/audio",
+              "api-reference/auth"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "SDK Reference",
+        "groups": [
+          {
+            "group": "Client SDKs",
+            "pages": [
+              "client-sdk/overview",
+              "reference/sdk-capabilities",
+              "concepts/lifecycle",
+              "client-sdk/events",
+              "concepts/avatar-background",
+              "resources/client-error"
+            ]
+          },
+          {
+            "group": "Web SDK",
+            "pages": [
+              "sdk-reference/web-sdk/spectrum",
+              "sdk-reference/web-sdk/reference",
+              "sdk-reference/web-sdk/rtc-adapter",
+              "sdk-reference/web-sdk/toolchain"
+            ]
+          },
+          {
+            "group": "Native & Flutter",
+            "pages": [
+              "sdk-reference/ios-sdk/api-reference",
+              "sdk-reference/android-sdk/api-reference",
+              "sdk-reference/flutter-sdk/api-reference"
             ]
           }
         ]
@@ -152,38 +165,44 @@
             ]
           },
           {
-            "group": "Avatar API",
-            "openapi": {
-              "source": "/openapi/avatar-open-api.json",
-              "directory": "api-reference"
-            },
+            "group": "Avatars",
             "expanded": true,
-            "tag": "Beta"
+            "tag": "Beta",
+            "pages": [
+              "api-reference/avatars/create-avatar",
+              "api-reference/avatars/list-avatars",
+              "api-reference/avatars/get-avatar"
+            ]
           },
           {
-            "group": "Video API",
-            "openapi": {
-              "source": "/openapi/video-open-api.json",
-              "directory": "api-reference"
-            },
-            "expanded": true
+            "group": "Avatar jobs",
+            "expanded": true,
+            "tag": "Beta",
+            "pages": [
+              "api-reference/avatar-jobs/list-avatar-jobs",
+              "api-reference/avatar-jobs/get-avatar-job"
+            ]
+          },
+          {
+            "group": "Videos",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/create-video"
+            ]
+          },
+          {
+            "group": "Video jobs",
+            "expanded": true,
+            "pages": [
+              "api-reference/video-jobs/list-video-jobs",
+              "api-reference/video-jobs/get-video-job"
+            ]
           },
           {
             "group": "Session tokens",
             "expanded": true,
             "pages": [
               "api-reference/session-tokens/create-session-token"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Changelog",
-        "groups": [
-          {
-            "group": "Releases",
-            "pages": [
-              "resources/versions"
             ]
           }
         ]

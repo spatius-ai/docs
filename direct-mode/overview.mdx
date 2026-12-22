@@ -1,15 +1,25 @@
 ---
-description: "Connect your own speech audio to an Avatar with Direct mode."
-title: "Overview"
+title: "Direct Mode Integration"
 sidebarTitle: "Overview"
+description: "Stream your own speech audio directly to a Prism Avatar on Web, iOS, Android, or Flutter."
 ---
 
-Use Direct mode when your app already has the audio the Avatar should speak. Prepare an Avatar ID, a client running AvatarKit and a backend that can issue a Session Token for the client's region.
+Use **Direct Mode** *(Prism only)* when your app already generates or stores the speech audio and wants to drive an Avatar without an RTC room.
 
-1. [Authorize your client](/api-reference/auth) from your backend.
+## How it works
 
-2. Follow the [Direct quickstart](/direct-mode/quickstart) for Web, iOS, Android or Flutter.
+1. Your backend mints a short-lived regional **[Session Token](/api-reference/auth)** using your `SPATIUS_API_KEY`.
+2. Your client initializes **AvatarKit**, loads the Prism Avatar, and connects to Motion Server.
+3. Your client streams **16-bit mono PCM** audio ([Audio format](/concepts/audio)) and AvatarKit renders synchronized speech locally.
 
-3. Send speech audio and verify that the first frame appears and the lips move with the sound.
+<Note>
+Direct Mode supports **Prism Avatars only**. For **Spectrum** Avatars (emotions + listening) or voice agents, use [LiveKit Agents](/livekit-agents/quickstart).
+</Note>
 
-If your audio comes from an agent in an RTC room, use the RTC integration for LiveKit or Agora. For a hosted conversation, build a Persona.
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Direct Mode quickstart" icon="bolt" href="/direct-mode/quickstart" />
+  <Card title="Audio format" icon="waveform" href="/concepts/audio" />
+  <Card title="Session tokens" icon="key" href="/api-reference/auth" />
+</CardGroup>

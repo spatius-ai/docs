@@ -2,7 +2,7 @@
 
 Every pull request that modifies Spatius documentation must satisfy three non-negotiable iteration gates:
 
-1. **Stay within the information architecture (IA) framework:** keep the three top-level tabs (`Documentation`, `API Reference`, `Changelog`), maintain `docs.json`, `llms.txt`, and `skill.md` in sync, keep zero orphan pages and zero link-stuffed paragraphs, and pass `pnpm test && pnpm check`.
+1. **Stay within the information architecture (IA) framework:** keep the four top-level tabs (`Documentation`, `Integrations`, `SDK Reference`, `API Reference`) with flat max-depth-2 navigation, maintain `docs.json`, `llms.txt`, and `skill.md` in sync, keep zero orphan pages and zero link-stuffed paragraphs, and pass `pnpm test && pnpm check`.
 2. **Keep core guides scannable for humans without dropping facts for AI:** keep visible top-level paragraphs concise (`≤55` words max, `≤26` words average on core guides) and place the first runnable code block within the first `250` visible words, moving deep edge cases into `<AccordionGroup>` blocks (enforced by `pnpm test`).
 3. **Pass evaluation with zero regression:** verify that AI coding agents and human-facing guides meet or exceed the frozen metrics in `eval/baseline.json` with zero hallucinations and zero security vetoes.
 

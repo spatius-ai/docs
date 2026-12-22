@@ -1,0 +1,55 @@
+export const SpectrumHeroStrip = () => {
+  const clips = [
+    { id: 'happy', label: 'Happy', caption: 'Warm smile for greetings & positive replies', video: '/videos/spectrum/nora-happy.mp4' },
+    { id: 'listening', label: 'Listening', caption: 'Automatic attentive nods while the user speaks', video: '/videos/spectrum/nora-listening-nod.mp4' },
+    { id: 'surprise', label: 'Surprised', caption: 'Alert, expressive reaction for unexpected updates', video: '/videos/spectrum/nora-surprised.mp4' },
+    { id: 'sad', label: 'Sad', caption: 'Empathetic expression for apologies & support', video: '/videos/spectrum/nora-sad.mp4' },
+    { id: 'idle', label: 'Natural idle', caption: 'Subtle breathing & micro-expressions between turns', video: '/videos/spectrum/nora-idle-smile.mp4' },
+  ];
+
+  const [activeId, setActiveId] = useState('happy');
+  const active = clips.find((c) => c.id === activeId) || clips[0];
+
+  return (
+    <div className="spatius-hero-strip not-prose">
+      <div className="spatius-hero-video-wrap">
+        <video
+          key={active.video}
+          src={active.video}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={(e) => {
+            const p = e.currentTarget.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }}
+          aria-label={`Spectrum Avatar preview — ${active.label}`}
+        />
+      </div>
+      <div className="spatius-hero-body">
+        <span className="spatius-hero-badge">Spectrum · Next-gen Avatar</span>
+        <div className="spatius-hero-headline">Lifelike 3D avatars rendered on the user&apos;s device</div>
+        <p className="spatius-hero-sub">{active.caption}</p>
+        <div className="spatius-hero-pills" role="tablist" aria-label="Spectrum emotion previews">
+          {clips.map((clip) => {
+            const isSelected = clip.id === active.id;
+            return (
+              <button
+                key={clip.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`spatius-hero-pill ${isSelected ? 'is-active' : ''}`}
+                onClick={() => setActiveId(clip.id)}
+              >
+                {clip.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

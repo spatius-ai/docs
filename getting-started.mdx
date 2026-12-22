@@ -1,46 +1,47 @@
 ---
-description: "Choose a managed Persona, connect a voice agent, or generate a video."
-title: "Introduction"
+title: "Spatius Documentation"
 sidebarTitle: "Introduction"
+description: "Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable MP4 videos."
 ---
 
-Spatius turns speech into synchronized Avatar movements on the user’s device. For a live conversation, let a hosted Persona listen and reply, or keep your own voice agent. With recorded speech, you can generate an MP4.
+import { SpectrumHeroStrip } from '/snippets/spectrum-hero-strip.jsx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-## What do you already have?
+Spatius turns speech into lifelike 3D avatar conversations rendered directly on the user's device. Let a hosted **Persona** run the whole call, plug a **Spectrum** or **Prism** Avatar into your own voice agent, or generate an MP4 from audio.
+
+<SpectrumHeroStrip />
+
+## Three ways to start
 
 <CardGroup cols={3}>
-  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart">**No code · ready in minutes.** Start with a Studio account and a Spectrum or Prism Avatar. Spatius runs the conversation—publish a link or iframe embed.</Card>
-  <Card title="Connect your Avatar" icon="plug" href="/integrations/overview">**SDK + backend token.** Bring your own voice agent or speech audio and an Avatar ID (check whether your UUID is Spectrum or Prism first—Spectrum supports RTC Mode; Prism supports LiveKit, Agora, and Direct).</Card>
-  <Card title="Generate a video" icon="film" href="/video/generate">**REST Video API.** Turn an audio URL or script into a downloadable MP4—no client SDK required.</Card>
+  <Card title="Publish a Persona" icon="user" href="/persona/quickstart">No backend required. Configure an Avatar, voice, and prompt in Studio, then share a link or embed an iframe.</Card>
+  <Card title="Connect your voice agent" icon="plug" href="/integrations/overview">Keep your own STT, LLM, and TTS on LiveKit, Agora, or custom audio. Spatius adds the live 3D face.</Card>
+  <Card title="Generate an MP4" icon="film" href="/video/generate">Send an audio URL or script to the Video API and download a lip-synced video.</Card>
 </CardGroup>
 
-## At a glance
-
-| | |
-| --- | --- |
-| **Architecture** | Hybrid cloud-and-client 3D Gaussian rendering: Motion Server streams compact motion vectors (under 200 parameters per frame) and AvatarKit renders locally for low compute cost, ultra-low bandwidth, and lifelike visual detail. |
-| **Avatar generations** | **[Spectrum](/avatars/generations)** (5 official emotions, 10+ idle/listening animations, RTC Mode; WebGPU recommended with WebGL2 fallback) and **Prism** (Web, iOS, Android, Flutter; RTC and Direct Mode). |
-| **Emotions & listening** | Five official emotions (Neutral, Happy, Sad, Angry, Surprised; runtime labels `neutral`, `happy`, `sad`, `anger`, `surprise` via `available_emotions`) plus automatic listening nods and idle presence on Spectrum Avatars. Preview them in [Emotions and listening](/persona/emotions-and-listening). |
-| **Integrations** | Hosted Persona (share link & iframe), LiveKit Agents (Python & Node.js), Agora Convo AI / TEN, Direct Mode (Prism), and REST Video API. |
-| **Pricing** | Start free with **1,000 monthly credits** (no card required): **50 credits/min** for hosted Persona (launch rate), **10 credits/min** for realtime Avatar, **300 credits/min** for Video API. |
-
-## Before you start
-
-Start free in [Spatius Studio](https://app.spatius.ai) with **1,000 monthly credits** (up to 20 Persona minutes or 100 Avatar minutes, no credit card required).
-
-A hosted Persona uses its published configuration. If you bring an agent, check that it can answer a question aloud on its own. The LiveKit starter can build a worker if you need one. Find the IDs and keys for your route in [Credentials](/credentials) and check which values your client can receive.
-
-[Preview a Public Avatar](https://app.spatius.ai/avatars/library) in Studio or create a Custom Avatar from your photo.
+<BuildWithAiPrompt
+  title="Start with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — reads /llms.txt and /skill.md automatically."
+  prompt="Integrate Spatius using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me whether I want a Hosted Persona, a Spectrum Avatar over LiveKit RTC, a Prism Avatar integration, or the Video API — and if I give you an Avatar ID, confirm its generation (Spectrum vs Prism) before writing code."
+/>
 
 ## How it works
 
-The Persona or your agent supplies reply audio. Motion Server turns it into motion data. AvatarKit draws the face on the user’s device and plays the audio in sync. Follow the [audio-to-render flow](/concepts/how-it-works) for the components involved.
+1. **Speech enters the pipeline.** Either a hosted Persona or your own voice agent produces reply audio.
+2. **Motion Server streams motion data.** Spatius converts speech into compact motion parameters (~10–15 KB/s) instead of streaming heavy video.
+3. **AvatarKit renders locally.** The user's browser or mobile device renders the 3D Gaussian avatar in sync with the audio.
+
+Explore the full flow in [How Spatius works](/concepts/how-it-works), or compare our next-generation **Spectrum** model with **Prism** in [Spectrum vs Prism](/avatars/generations).
+
+## Start free in Studio
+
+Every [Spatius Studio](https://app.spatius.ai) account starts with **1,000 free monthly credits** (no credit card required)—enough for 20 minutes of hosted Persona calls or 100 minutes of realtime Avatar integration.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Use your own photo" icon="camera" href="/custom-avatar">Create a reusable appearance and get its Avatar ID.</Card>
-  <Card title="Build with AI" icon="sparkles" href="/resources/build-with-ai">Give your assistant the starter and its acceptance checks.</Card>
-  <Card title="Estimate usage" icon="calculator" href="/pricing/overview">Budget connected minutes for conversations and finished minutes for video.</Card>
-  <Card title="Diagnose an existing integration" icon="wrench" href="/resources/troubleshooting">Start with the last step that worked.</Card>
+  <Card title="Preview Spectrum emotions" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Compare integrations" icon="code-branch" href="/integrations/overview" />
+  <Card title="Get your credentials" icon="key" href="/credentials" />
+  <Card title="Pricing and credits" icon="calculator" href="/pricing/overview" />
 </CardGroup>

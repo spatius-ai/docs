@@ -1,33 +1,94 @@
 ---
-title: "LiveKit Agents Integration Client"
-description: "Connect a Web client to a LiveKit Agents room and render the avatar."
+title: "LiveKit Web client"
+sidebarTitle: "Web client"
+description: "Connect your browser app to a LiveKit Agents room and render a Spectrum or Prism Avatar locally."
 hideFooterPagination: true
-sidebarTitle: "Client"
 ---
 
 import WebWasm from '/snippets/web-wasm.mdx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-## Before you start
+Connect a Web app to your LiveKit room and render the Avatar locally with AvatarKit. Complete [Agent setup](/livekit-agents/server) first so a voice worker joins the room.
 
-A Web client alone cannot answer questions—it requires a running LiveKit voice agent worker in the same project. Before adding the Avatar, open [LiveKit Agents Playground](https://agents-playground.livekit.io/) or your project's Agent Console, select your worker, enable your microphone, and ask a question. Continue when you hear its answer. If you have only a room or credentials, [build a worker with the starter](/livekit-agents/quickstart).
+<BuildWithAiPrompt
+  title="Build the Web client with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — wires Vite WASM, onFirstRendering, and emotion callbacks."
+  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Spectrum (@alpha, recommended) or Prism (1.x), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
+/>
 
-- In the browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true`.
-- Complete the [Agent setup](/livekit-agents/server).
+## Prerequisites
 
-### Get your credentials
+- A backend endpoint returning a short-lived LiveKit `{ url, token, roomName }` (keep signing secrets and `SPATIUS_API_KEY` server-side).
+- A browser supporting `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
 
-See [LiveKit credentials](/credentials#livekit-cloud) for the server settings.
+## Install and connect
 
-- Create a backend endpoint (bound to `127.0.0.1` locally and authenticated in production) that returns a short-lived LiveKit token, server URL, and room name for the client.
-- Use the same Spatius App ID and Avatar ID as the worker. Keep the Spatius API Key on the worker.
+<Tabs>
+<Tab title="Spectrum (@alpha · Recommended)">
 
-This packaged LiveKit client path is currently available on Web. The native RTC SDKs expose an `RTCProvider` extension point, but do not bundle a native `LiveKitProvider`.
+Install both `@alpha` packages together (WebGPU recommended; built-in WebGL2 fallback included):
 
-<Note>
-**Using a Spectrum Avatar?** Install `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together, use **WebGPU** over HTTPS/localhost (recommended; `2.0.0-alpha.4+` also includes a WebGL2 fallback), grant `canUpdateOwnMetadata: true` on the viewer LiveKit token, and subscribe to `emotion-changed` instead of `conversation-state-changed`. Follow the [Web SDK Spectrum (@alpha) guide](/sdk-reference/web-sdk/spectrum) for the complete Spectrum client setup.
-</Note>
+```bash
+npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
+```
 
-## Install (Prism 1.x)
+Register `avatarkitVitePlugin()` in `vite.config.ts` (WASM is embedded automatically in `@alpha`):
+
+```typescript title="vite.config.ts"
+import { defineConfig } from 'vite'
+import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
+
+export default defineConfig({ plugins: [avatarkitVitePlugin()] })
+```
+
+Connect from a user-gesture handler and subscribe to `emotion-changed`:
+
+```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
+
+export async function startSpectrumAvatar(
+  container: HTMLElement,
+  appId: string,
+  avatarId: string,
+  session: { url: string; token: string; roomName: string },
+) {
+  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+
+  await new Promise<void>((resolve) => {
+    view.onFirstRendering = resolve
+  })
+
+  const player = new AvatarPlayer(new LiveKitProvider(), view)
+  player.on('emotion-changed', (change) => {
+    console.log(change.state, change.emotion)
+  })
+  player.on('error', (err) => console.error(err))
+
+  await player.connect(session)
+  await player.startPublishing()
+
+  return async () => {
+    await player.stopPublishing()
+    await player.disconnect()
+    view.dispose()
+  }
+}
+```
+
+See the [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) reference for full callback payloads and error codes.
+
+</Tab>
+<Tab title="Prism (1.x GA)">
+
+Install the stable `1.x` packages and configure Web WASM:
 
 ```bash
 npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
@@ -35,81 +96,74 @@ npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
 
 <WebWasm />
 
-## Connect and render
+Connect from a user-gesture handler and subscribe to `conversation-state-changed`:
 
 ```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
 import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
-import { AvatarSDK, AvatarView, AvatarManager, DrivingServiceMode } from '@spatius/avatarkit'
 
-interface LiveKitSession {
-  url: string
-  token: string
-  roomName: string
-}
-
-export async function startAvatar(
+export async function startPrismAvatar(
   container: HTMLElement,
-  session: LiveKitSession,
+  appId: string,
+  avatarId: string,
+  session: { url: string; token: string; roomName: string },
 ) {
-  await AvatarSDK.initialize('your-spatius-app-id', {
-    drivingServiceMode: DrivingServiceMode.rtc,
-  })
+  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
 
-  const avatar = await AvatarManager.shared.load('your-spatius-avatar-id')
-  const avatarView = new AvatarView(avatar, container)
   await new Promise<void>((resolve) => {
-    avatarView.onFirstRendering = resolve
+    view.onFirstRendering = resolve
   })
 
-  const provider = new LiveKitProvider()
-  const player = new AvatarPlayer(provider, avatarView)
+  const player = new AvatarPlayer(new LiveKitProvider(), view)
+  player.on('conversation-state-changed', (state) => console.log(state))
 
   await player.connect(session)
   await player.startPublishing()
 
-  return {
-    player,
-    async dispose() {
-      await player.stopPublishing()
-      await player.disconnect()
-      avatarView.dispose()
-    },
+  return async () => {
+    await player.stopPublishing()
+    await player.disconnect()
+    view.dispose()
   }
 }
 ```
 
-`AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })` requires the second configuration object—omitting it throws a runtime error while reading `region`. Always `await player.connect(session)` before calling `player.startPublishing()` (or `player.publishAudio(track)` for a custom track); calling either before connecting throws `Not connected`.
-
-`startPublishing()` requests microphone permission, so call `startAvatar()` from a user action. Run the returned `dispose()` function when the experience ends.
-
-The adapter creates and owns the LiveKit `Room` in this path. If your app must supply an existing room, follow the advanced `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
-
-To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode.
+</Tab>
+</Tabs>
 
 ## Check it works
 
-1. **Room connected.** Confirm that the browser joined the room you signed and that the worker received a job for that room. If it has no job, [check dispatch](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
-2. **Voice replies.** Ask a question from the app and listen for one answer. If the room stays quiet, check the microphone and audio output.
-3. **Avatar speaks in sync.** Watch the reply in the AvatarKit Web client. If the viewer is black, check which client renders the Avatar. For an echo or drifting lips, check the playback path.
+1. **First frame renders:** the Avatar appears in your container before joining the room.
+2. **Worker connects:** your backend dispatches the room and your worker logs an active job.
+3. **Synced conversation:** ask a question aloud and confirm one voice reply with matching lip movements.
 
-## Troubleshooting
-
-| Symptom | Check and repair |
-| --- | --- |
-| Error reading `'region'` on initialize | Pass the second config object `{ drivingServiceMode: DrivingServiceMode.rtc }` to `AvatarSDK.initialize(appId, config)`. |
-| `Not connected` when publishing audio | `await player.connect(session)` before calling `startPublishing()` or `publishAudio(track)`. |
-| Room has no worker | Compare the room and registered agent name with the dispatch. Use explicit dispatch for a named worker. |
-| Avatar never appears | Confirm `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) serves `.wasm` with HTTP `200` (`application/wasm`) and wait for `onFirstRendering` before creating the player. |
-| I hear two voices | Check the worker's room output. Let the Avatar provide playback and keep direct agent audio disabled. |
-| Audio works but the mouth stays still | Check `RTCRtpScriptTransform` in this browser and verify motion in the AvatarKit client. |
-
-## Before production
-
-Deploy the [worker](https://docs.livekit.io/deploy/agents/) and an authenticated room-token service for your users. Sign tokens on the server and dispatch the named agent in the same project. From the deployed Web app, start a fresh room and repeat all three checks. Complete the [production checklist](/production/checklist).
+<AccordionGroup>
+  <Accordion title="Troubleshooting common client issues">
+    | Symptom | Fix |
+    | --- | --- |
+    | `AVATAR_VERSION_MISMATCH` | Switch between Spectrum (`@alpha` + `model="spectrum"`) and Prism (`1.x`) to match your Avatar ID. |
+    | Error reading `'region'` on initialize | Pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize`. |
+    | `Not connected` when publishing audio | Always `await player.connect(session)` before calling `startPublishing()`. |
+    | Avatar stays blank | Register `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) and wait for `onFirstRendering`. |
+    | Two overlapping voices | Keep `audio_output=False` / `audioEnabled: false` on your worker so only AvatarKit plays audio. |
+    | Audio plays, lips do not move | Verify `RTCRtpScriptTransform` support in the browser. |
+  </Accordion>
+  <Accordion title="Using an existing LiveKit Room object">
+    By default, `AvatarPlayer` creates and manages its own LiveKit `Room`. If your app already manages the `Room` instance, follow the host-owned `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
+  </Accordion>
+</AccordionGroup>
 
 ## Next steps
 
-<CardGroup cols={2}>
-  <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
-  <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
+<CardGroup cols={3}>
+  <Card title="Web SDK — Spectrum (@alpha)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Lifecycle & state" icon="arrows-spin" href="/concepts/lifecycle" />
+  <Card title="Go-live checklist" icon="circle-check" href="/production/checklist" />
 </CardGroup>

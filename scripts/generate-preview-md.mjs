@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { AI_PAGE_NOTES } from './ai-page-notes.mjs';
 
 const [docsDirArg, assetsDirArg] = process.argv.slice(2);
 if (!docsDirArg || !assetsDirArg) {
@@ -59,8 +60,11 @@ function transformOutsideFences(text, fn) {
 }
 
 function renderJsxSnippetSummary(jsxSource, componentName) {
-  // For interactive React snippets (e.g. SpectrumBehaviorGallery), emit a concise
-  // plain-Markdown note so AI readers don't see raw JSX tags or dead imports.
+  // For interactive React snippets (e.g. SpectrumBehaviorGallery, SpectrumHeroStrip),
+  // emit a concise plain-Markdown note so AI readers don't see raw JSX tags.
+  if (componentName === 'BuildWithAiPrompt') {
+    return '';
+  }
   const labels = [...jsxSource.matchAll(/label:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
   if (labels.length > 0) {
     return `> Interactive preview component (\`${componentName}\`): demonstrates ${labels.map((l) => `\`${l}\``).join(', ')}.`;
@@ -98,8 +102,18 @@ function expandMdxFile(filePath, depth = 0) {
     );
 
     for (const [name, content] of snippets.entries()) {
-      const tagRe = new RegExp(`<${name}\\b[^>]*\\/>`, 'g');
-      text = text.replace(tagRe, content);
+      const tagRe = new RegExp(`<${name}\\b[\\s\\S]*?\\/>`, 'g');
+      text = text.replace(tagRe, (fullTag) => {
+        if (name === 'BuildWithAiPrompt') {
+          const pm = fullTag.match(/prompt=(?:"([^"]+)"|\{'([^']+)'\}|\{"([^"]+)"\})/);
+          const extracted = pm && (pm[1] || pm[2] || pm[3]);
+          if (extracted) {
+            return `> **Suggested coding-agent prompt:** ${extracted.replace(/\\"/g, '"')}`;
+          }
+          return '';
+        }
+        return content;
+      });
     }
     return text;
   });
@@ -167,9 +181,18 @@ function walkMdx(dir) {
     } else if (entry.isFile() && entry.name.endsWith('.mdx')) {
       const slug = rel.replace(/\.mdx$/, '');
       const { meta, body } = expandMdxFile(full);
-      let md = `# ${meta.title || slug}\n\n`;
+      let md = `> ## Documentation Index\n> Fetch the complete index at /llms.txt and exact implementation guardrails at /skill.md before coding.\n\n`;
+      md += `# ${meta.title || slug}\n\n`;
       if (meta.description) md += `> ${meta.description}\n\n`;
       md += `${body}\n`;
+
+      const pageNotes = AI_PAGE_NOTES[slug];
+      if (pageNotes && pageNotes.length > 0) {
+        md += `\n## Agent implementation notes\n\n`;
+        for (const note of pageNotes) {
+          md += `- ${note}\n`;
+        }
+      }
 
       if (meta.openapi) {
         const parts = meta.openapi.trim().split(/\s+/);

@@ -1,51 +1,31 @@
 ---
 title: "Emotions and listening"
 sidebarTitle: "Emotions & listening"
-description: "Preview Spectrum's five official emotions and listening reactions, and enable them in Studio Personas or LiveKit Agents."
+description: "Preview Spectrum's five official emotions and automatic listening animations, and enable them in Studio or LiveKit Agents."
 ---
 
 import { SpectrumBehaviorGallery } from '/snippets/spectrum-behavior-gallery.jsx';
 
-**Spectrum** Avatars go beyond lip sync with **5 official emotions** (**Neutral**, **Happy**, **Sad**, **Angry**, **Surprised**) and **10+ automatic idle and listening animations**. Select any row below to preview how the Avatar reacts in silence and speech.
+**Spectrum** Avatars go beyond lip sync with **5 official emotions** (**Neutral**, **Happy**, **Sad**, **Angry**, **Surprised**) and **10+ automatic idle and listening animations**—included at no extra credit fee.
 
-<Note>
-Emotions and listening require a **Spectrum** Avatar (see [Spectrum vs Prism](/avatars/generations)). Enabling them adds no extra credit fee on top of standard Persona or Avatar minutes.
-</Note>
+## Interactive previews
 
-## Official emotions and presence previews
-
-Click **Preview** on any row to watch a silent looping demo.
+Select any row below to watch a silent looping demo.
 
 <SpectrumBehaviorGallery />
 
-### Reference summary
+## Use in Studio *(Hosted Persona)*
 
-- **Product / UI names (5 official emotions):** **Neutral** (default fallback), **Happy**, **Sad**, **Angry**, **Surprised**.
-- **Runtime API strings (exact match required):** Current Spectrum Avatars return **`neutral`**, **`happy`**, **`sad`**, **`anger`**, and **`surprise`**. SDKs validate strings strictly without mapping `angry↔anger` or `surprised↔surprise`—always treat `avatar.available_emotions` (Python) or `avatar.availableEmotions` (Node.js) as the single source of truth and never hardcode `angry` or `surprised` without checking, or runtime calls throw `Unsupported emotion`.
-- **Automatic listening & idle:** Spectrum automatically plays acknowledging nods and attentive poses while the user speaks, and returns smoothly to natural breathing idle between turns.
+No code is needed when Spatius runs the conversation:
 
----
+1. Select a **[Spectrum](/avatars/generations)** Avatar in **Build → Avatar** and turn on **Intelligence**.
+2. Under **Emotions**, toggle any combination of **Happy**, **Sad**, **Angry**, and **Surprised** (**Neutral** stays active as the default fallback).
+3. Keep **Listening** on so the Avatar nods and responds naturally while visitors speak.
+4. Click **Publish** and test via [Share link](/persona/share-link) or [Web embed](/persona/web-embed).
 
-There are three ways to use Spectrum emotions and listening—from zero-code automatic control in Studio to programmatic voice-agent selection and client UI sync.
+## Use in LiveKit Agents
 
-## 1. Automatic in Studio (Hosted Persona)
-
-No code is required when Spatius manages the conversation:
-
-1. In [Spatius Studio](https://app.spatius.ai/personas), select a **Spectrum** Avatar in **Build → Avatar** and turn on **Intelligence**.
-2. Under **Emotions**, keep `neutral` active (always enabled as the fallback) and toggle any combination of **Happy**, **Sad**, **Angry**, and **Surprised** (all five are enabled by default for official Spectrum templates).
-3. Keep **Listening** turned on (default) so the Avatar nods and responds naturally while the visitor speaks. Turning **Listening** off keeps gentle idle breathing without freezing the frame.
-4. Click **Publish** and verify the live experience through a [Share link](/persona/share-link) or [Embed](/persona/web-embed).
-
-<Note>
-Cloned voices also support all five Spectrum facial emotions (a cloned voice may keep steadier vocal prosody than an official preset voice while facial expressions stay fully active). If you switch a draft Persona to a Prism Avatar, emotion and listening switches stay hidden without deleting your saved preferences.
-</Note>
-
-## 2. LiveKit Agents (automatic tool or scripted replies)
-
-When you run your own voice agent on LiveKit, pass `model="spectrum"` to `AvatarSession` (and `spatius.prewarm` if enabled). The plugin automatically sends user speech start/end signals from `AgentSession` to drive listening animations.
-
-Add `avatar.expression_tool()` **after** `await avatar.start(...)` so your LLM can pick from the running Avatar's supported labels, or call `set_reply_expression()` for scripted lines:
+Pass `model="spectrum"` to `AvatarSession` and register `avatar.expression_tool()` **after** `await avatar.start(...)`. Spectrum automatically sends listening signals during user speech and lets your LLM pick supported emotions from `avatar.available_emotions`.
 
 <CodeGroup>
 ```python Python
@@ -104,47 +84,44 @@ async function startSpectrumAgent(ctx: JobContext, session: AgentSession) {
 ```
 </CodeGroup>
 
-See [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar) for full prewarming, per-session Avatar IDs, and package availability notes.
+<Note>
+**Runtime emotion strings:** Always read `avatar.available_emotions` (Python) or `avatar.availableEmotions` (Node.js) rather than hardcoding UI display names—current Spectrum Avatars use exact runtime strings `neutral`, `happy`, `sad`, `anger`, and `surprise`.
+</Note>
 
-## 3. Sync client UI state (Web SDK `@alpha`)
+## Sync client UI state *(Web SDK `@alpha`)*
 
-In a custom Web RTC client using `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`, subscribe to `emotion-changed` on `AvatarPlayer` to observe the displayed `idle` / `speaking` state and active emotion:
+Subscribe to `emotion-changed` on `AvatarPlayer` to observe the live `idle` / `speaking` state and active emotion:
 
 ```typescript
 player.on('emotion-changed', (change) => {
-  // state: 'idle' | 'speaking' (opening/closing transitions report 'idle')
-  console.log(change.state, change.emotion, change.reqId, change.conversationId)
+  console.log(change.state, change.emotion)
 })
 ```
 
-See the [Web SDK Spectrum (@alpha) reference](/sdk-reference/web-sdk/spectrum) for installation, WebGPU requirements, and LiveKit token permissions.
-
----
-
-## Frequently Asked Questions
+## Frequently asked questions
 
 <AccordionGroup>
-  <Accordion title="Can the Avatar switch emotions in the middle of one spoken sentence?">
-    No. Each emotion selection applies once to the next spoken audio segment. You cannot change emotions mid-segment. Once that segment finishes (for example, after a short tool-call acknowledgment ends), the agent can select a new emotion for the follow-up answer.
+  <Accordion title="Can the Avatar change emotions mid-sentence?">
+    No. Each emotion applies to the next spoken audio segment. Once that segment ends, the agent can choose a new emotion for the following reply.
   </Accordion>
-  <Accordion title="What happens if the user interrupts or a reply is cancelled?">
-    If a reply is interrupted or cancelled before playback completes, the Avatar smoothly returns to its default idle state, and the cancelled emotion never carries over to the next reply.
+  <Accordion title="What happens if the user interrupts a reply?">
+    The Avatar returns smoothly to idle, and the interrupted emotion never carries over to the next turn.
   </Accordion>
   <Accordion title="Does typing a text message trigger listening animations?">
-    No. Listening animations respond only to visitor voice speech start and end events. Text-only chat turns skip listening signals and go directly to the spoken reply.
+    No. Listening animations respond only to visitor voice input. Text turns go straight to the spoken reply.
   </Accordion>
-  <Accordion title="Can I adjust emotion intensity or trigger a specific idle gesture by name?">
-    Not in this release. Spatius exposes the five official emotion labels and a listening on/off control; idle choreography, micro-expressions, and reply-to-idle transitions are scheduled automatically by Spectrum.
+  <Accordion title="Do cloned voices work with Spectrum emotions?">
+    Yes. Facial emotions stay fully active with cloned voices, though vocal prosody may remain steadier than with official preset voices.
   </Accordion>
-  <Accordion title="What happens if I use a Prism Avatar with Spectrum controls?">
-    In Studio Personas, emotion and listening switches stay hidden when a Prism Avatar is selected and prompt you to pick a Spectrum Avatar. In LiveKit Agents and backend sessions, pairing a Prism Avatar ID with `model="spectrum"` fails explicitly with a version mismatch error rather than silently dropping expressions.
+  <Accordion title="Can I adjust emotion intensity or trigger individual idle gestures?">
+    Not in this release. Spatius exposes the five official emotions and a listening on/off toggle; idle choreography and transitions run automatically.
   </Accordion>
 </AccordionGroup>
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
   <Card title="LiveKit agent setup" icon="server" href="/livekit-agents/server#use-a-spectrum-avatar" />
-  <Card title="Web SDK Spectrum (@alpha)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Web SDK — Spectrum (@alpha)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
 </CardGroup>

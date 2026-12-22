@@ -319,8 +319,8 @@ export const AudioSendTimingDiagram = () => {
 }
 export const OverallFlowDiagram = () => {
   return (
-    <div className="spatius-diagram not-prose" aria-label="Spatius overall audio-to-render flow">
-      <svg viewBox="0 0 1200 330" role="img">
+    <div className="spatius-diagram not-prose" aria-label="Spatius hybrid cloud-to-device rendering architecture">
+      <svg viewBox="0 0 1340 360" role="img">
         <defs>
           <marker id="spatius-of-arrow" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="5.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M0 0L12 5L0 10Z" fill="var(--spatius-diagram-ink)" />
@@ -330,41 +330,64 @@ export const OverallFlowDiagram = () => {
           </marker>
         </defs>
 
-        <text x="150" y="38" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="18" fontWeight="600">Your voice pipeline</text>
-        <rect x="30" y="56" width="240" height="236" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
-        <rect x="52" y="122" width="196" height="104" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
-        <text x="150" y="166" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Speech audio</text>
-        <text x="150" y="196" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Usually TTS output</text>
+        {/* Left: Speech source (20..286) */}
+        <text x="153" y="34" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="17" fontWeight="600">1. Speech &amp; Logic</text>
+        <rect x="20" y="50" width="266" height="278" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+        <rect x="40" y="84" width="226" height="90" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="153" y="122" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="19" fontWeight="600">Hosted Persona</text>
+        <text x="153" y="148" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="500">Spatius runs STT · LLM · TTS</text>
 
-        <text x="615" y="38" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="18" fontWeight="600">Managed by Spatius</text>
-        <rect className="spatius-diagram-zone" x="340" y="56" width="538" height="236" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
+        <text x="153" y="198" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13" fontWeight="600">OR</text>
 
-        <rect x="372" y="166" width="212" height="96" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
-        <text x="478" y="206" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Motion Server</text>
-        <text x="478" y="234" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Generates motion data</text>
+        <rect x="40" y="212" width="226" height="90" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="153" y="250" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="19" fontWeight="600">Your Voice Agent</text>
+        <text x="153" y="276" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="500">LiveKit · Agora · App Audio</text>
 
-        <rect x="646" y="106" width="212" height="118" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
-        <text x="758" y="152" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">AvatarKit SDK</text>
-        <text x="758" y="180" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Local playback &amp;</text>
-        <text x="758" y="202" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">synchronized rendering</text>
+        {/* Arrow 1 -> 2 (generous gap 286..424 = 138px) */}
+        <path d="M 288 188 L 414 188" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <text x="355" y="170" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="13.5" fontWeight="600">speech audio</text>
+        <text x="355" y="211" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="12.5" fontWeight="500">+ emotions</text>
 
-        <text x="1065" y="38" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="18" fontWeight="600">Your client UI</text>
-        <rect x="955" y="56" width="220" height="236" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
-        <rect x="975" y="116" width="180" height="106" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
-        <text x="1065" y="158" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Your app</text>
-        <text x="1065" y="186" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">Observes state &amp;</text>
-        <text x="1065" y="206" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="15" fontWeight="500">handles recovery</text>
+        {/* Middle: Spatius Cloud (424..744) */}
+        <text x="584" y="34" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="17" fontWeight="600">2. Spatius Cloud</text>
+        <rect className="spatius-diagram-zone" x="424" y="50" width="320" height="278" rx="16" fill="var(--spatius-diagram-managed)" stroke="var(--spatius-diagram-brand)" strokeWidth="2" />
 
-        <path d="M 248 148 L 642 148" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
-        <text x="455" y="135" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="15" fontWeight="600">audio</text>
+        <rect x="452" y="88" width="264" height="106" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+        <text x="584" y="132" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="20" fontWeight="600">Motion Server</text>
+        <text x="584" y="159" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="500">Generates motion data (~10–15 KB/s)</text>
 
-        <path d="M 248 192 L 306 192 L 306 214 L 362 214" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <rect x="452" y="220" width="264" height="82" rx="12" fill="var(--spatius-diagram-livekit-surface)" stroke="var(--spatius-diagram-livekit)" strokeWidth="2" />
+        <text x="584" y="254" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="17" fontWeight="600">RTC Room / Channel</text>
+        <text x="584" y="278" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="12.5" fontWeight="500">LiveKit · Agora (or Direct WS for Prism)</text>
 
-        <path d="M 584 214 L 618 214 L 618 188 L 642 188" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-of-brand)" />
-        <text x="618" y="256" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="14" fontWeight="600">motion data</text>
+        <path d="M 584 194 L 584 216" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-brand)" />
 
-        <path d="M 858 166 L 965 166" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
-        <text x="918" y="152" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="14" fontWeight="600">callbacks</text>
+        {/* Arrow 2 -> 3 (generous gap 744..892 = 148px) */}
+        <path d="M 746 260 L 882 260" fill="none" stroke="var(--spatius-diagram-brand)" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#spatius-of-brand)" />
+        <text x="818" y="241" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="13.5" fontWeight="600">synced audio</text>
+        <text x="818" y="283" textAnchor="middle" fill="var(--spatius-diagram-brand)" fontSize="13.5" fontWeight="600">+ motion data</text>
+
+        {/* Right: User's Device (892..1320) */}
+        <text x="1106" y="34" textAnchor="middle" fill="var(--spatius-diagram-green)" fontSize="17" fontWeight="600">3. User&apos;s Device (Local Render)</text>
+        <rect x="892" y="50" width="428" height="278" rx="16" fill="var(--spatius-diagram-owned)" stroke="var(--spatius-diagram-green)" strokeWidth="2" />
+
+        <rect x="918" y="198" width="204" height="106" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-brand)" strokeWidth="2.2" />
+        <text x="1020" y="238" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="19" fontWeight="600">AvatarKit SDK</text>
+        <text x="1020" y="264" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="500">3D Gaussian renderer</text>
+        <text x="1020" y="284" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13.5" fontWeight="500">Web · iOS · Android</text>
+
+        <rect x="1152" y="88" width="144" height="92" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="1224" y="128" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="18" fontWeight="600">Your App UI</text>
+        <text x="1224" y="154" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13" fontWeight="500">Live Avatar &amp; events</text>
+
+        <rect x="918" y="88" width="204" height="82" rx="12" fill="var(--spatius-diagram-box)" stroke="var(--spatius-diagram-stroke)" strokeWidth="2" />
+        <text x="1020" y="122" textAnchor="middle" fill="var(--spatius-diagram-ink)" fontSize="17" fontWeight="600">Hosted Call UI</text>
+        <text x="1020" y="146" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13" fontWeight="500">Zero-SDK Persona iframe</text>
+
+        <path d="M 1122 244 L 1224 244 L 1224 186" fill="none" stroke="var(--spatius-diagram-ink)" strokeWidth="2.4" strokeLinecap="round" markerEnd="url(#spatius-of-arrow)" />
+        <text x="1224" y="270" textAnchor="middle" fill="var(--spatius-diagram-muted)" fontSize="13" fontWeight="500">canvas + callbacks</text>
+
+        <path d="M 1020 198 L 1020 174" fill="none" stroke="var(--spatius-diagram-muted)" strokeWidth="2" strokeDasharray="4 4" markerEnd="url(#spatius-of-arrow)" />
       </svg>
     </div>
   )

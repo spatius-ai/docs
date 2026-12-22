@@ -1,16 +1,40 @@
 ---
-title: "Overview"
-sidebarTitle: "SDK overview"
-description: "Choose the core Avatar SDK and RTC adapter for your client."
+title: "Client SDKs"
+sidebarTitle: "Overview"
+description: "Pick the right Spatius AvatarKit SDK and RTC adapter for Web (Spectrum or Prism), iOS, Android, or Flutter."
 ---
 
-Choose the client package for your integration. Direct uses the core SDK. For LiveKit or Agora, check which RTC provider your platform supports.
+Spatius renders Avatars locally on the user's device using **AvatarKit**. Pair the core SDK with an RTC adapter for LiveKit or Agora, or use the core SDK alone for Prism Direct Mode.
 
-| Client | core SDK | RTC adapter |
-| --- | --- | --- |
-| Web | 1.3.13 | 1.1.7 |
-| iOS | 1.3.10 | 1.2.1 |
-| Android | 1.3.9 | 1.2.1 |
-| Flutter (iOS and Android) | 1.3.12 | No documented Flutter adapter |
+## Choose your SDK track
 
-See the published versions and [provider support by platform](/reference/sdk-capabilities#integration-support). For a hosted link or iframe, Studio supplies the call window.
+| Track | Platforms | Packages | Best for |
+| --- | --- | --- | --- |
+| **Spectrum** *(Next-gen · `@alpha`)* | Web (WebGPU, WebGL2 fallback) | Paired `@alpha` Web core + RTC packages | Expressive Web avatars with 5 emotions and automatic listening over RTC. |
+| **Prism** *(GA)* | Web, iOS, Android, Flutter | Stable mainline packages | Multi-platform RTC (LiveKit / Agora) or Direct Mode audio playback. |
+
+<CardGroup cols={2}>
+  <Card title="Web SDK — Spectrum (@alpha)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum">Install the paired `@alpha` packages and wire `emotion-changed` over LiveKit RTC.</Card>
+  <Card title="Web SDK — Prism (1.x)" icon="globe" href="/sdk-reference/web-sdk/reference">Stable Web core API reference for RTC and Direct Mode.</Card>
+  <Card title="Web RTC Adapter" icon="plug" href="/sdk-reference/web-sdk/rtc-adapter">Connect `AvatarPlayer` to LiveKit or Agora rooms.</Card>
+  <Card title="iOS, Android & Flutter" icon="mobile" href="/reference/sdk-capabilities">Compare native platform capabilities and packaged RTC providers.</Card>
+</CardGroup>
+
+## Official package registries
+
+Check the upstream registries for the latest releases instead of relying on hardcoded version numbers:
+
+- **Web (`@alpha` & GA):** [`@spatius/avatarkit`](https://www.npmjs.com/package/@spatius/avatarkit) · [`@spatius/avatarkit-rtc`](https://www.npmjs.com/package/@spatius/avatarkit-rtc)
+- **iOS:** [`avatarkit-ios-release`](https://github.com/spatius-ai/avatarkit-ios-release/releases) · [`AvatarKitRTC` specs](https://github.com/spatius-ai/avatarkit-specs)
+- **Android:** [`ai.spatius:avatarkit`](https://central.sonatype.com/artifact/ai.spatius/avatarkit) · [`ai.spatius:avatarkit-rtc`](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc)
+- **Flutter:** [`spatius_avatarkit`](https://pub.dev/packages/spatius_avatarkit)
+
+For a hosted Persona share link or iframe embed, Studio supplies the call UI—you do not need to install an Avatar SDK.
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Platform support" icon="table" href="/reference/sdk-capabilities" />
+  <Card title="Lifecycle & state" icon="arrows-spin" href="/concepts/lifecycle" />
+  <Card title="Packages & releases" icon="box-open" href="/resources/versions" />
+</CardGroup>

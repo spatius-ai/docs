@@ -1,47 +1,111 @@
 ---
-title: "Quickstart: build a talking avatar from scratch"
-description: "Start with an empty directory and use one pinned LiveKit starter to issue a room token, dispatch a worker, and hear the Avatar answer."
-hideFooterPagination: true
+title: "LiveKit Quickstart"
 sidebarTitle: "Quickstart"
+description: "Run a talking Spectrum or Prism Avatar over LiveKit Agents in your browser."
+hideFooterPagination: true
 ---
 
 import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-Build a React Web app with a microphone, local token API, and Python voice agent using **`create-spatius-app@0.1.7`** (~15 minutes). One dev command starts all three pieces.
+Build a complete local voice-avatar app (Python agent worker, backend token endpoint, and Web frontend) using LiveKit Agents. Choose **Spectrum** (recommended for emotions and listening) or **Prism** (one-command CLI starter).
 
-<Note>
-`create-spatius-app@0.1.7` pins Prism `1.x` packages and supports **Prism Avatar IDs only**. For a **Spectrum** Avatar ID, follow [LiveKit Server (`model="spectrum"`)](/livekit-agents/server#use-a-spectrum-avatar) and [Web SDK Spectrum (`@alpha`)](/sdk-reference/web-sdk/spectrum) instead. Unsure which generation your UUID is? Check its badge in Studio ([Spectrum vs Prism](/avatars/generations)).
-</Note>
-
-## Before you start
-
-- **Tools:** Node.js **22.12+** with **npm 11+** (or `pnpm` / `bun`), **Python 3.11–3.14**, and **uv**.
-- **Browser check:** open DevTools Console and confirm `RTCRtpScriptTransform` returns `true` (required by the LiveKit RTC Adapter to extract motion data):
-
-```js
-typeof globalThis.RTCRtpScriptTransform !== 'undefined'
-```
-
-<Warning>
-- **You must run your own Python voice worker.** LiveKit Cloud does not host a default `spatius-agent` worker—run `npm run dev` in this starter (or `uv run python agent.py start` for a standalone worker), or the room stays silent.
-- **Check `npm -v` before scaffolding.** `create-spatius-app@0.1.7` requires `npm 11+` with `--package-manager npm` (Node 22 often ships with `npm 10`). Run `npm install -g npm@11`, pass `pnpm`/`bun`, or use the minimal [Server](/livekit-agents/server#minimal-worker-with-livekit-inference) + [Client](/livekit-agents/client) path instead. Never copy the raw template directory—its scripts invoke `pnpm`.
-</Warning>
+<BuildWithAiPrompt
+  title="Build this quickstart with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — automatically wires Spectrum or Prism cleanly."
+  prompt="Build a local Web app where I can talk to a Spatius Avatar over LiveKit Agents using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Spectrum (recommended) or Prism before writing code. Keep all API keys and LiveKit signing secrets server-side, wire explicit agent dispatch, configure Vite WASM handling, wait for onFirstRendering, and tell me how to verify the live spoken reply."
+/>
 
 <Accordion title="Get your Spatius and LiveKit credentials">
   <SpatiusCredentials />
-
-  Keep `SPATIUS_API_KEY` on the worker. The starter's [worker entrypoint](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/agent/src/agent.py) uses `livekit.agents.inference` (`inference.STT`, `inference.LLM`, `inference.TTS`), authenticating with LiveKit Cloud credentials alone—no OpenAI, Deepgram, or Cartesia keys required.
-
   <LiveKitCredentials />
 </Accordion>
 
-## Steps
+## Choose your Avatar generation
+
+<Tabs>
+<Tab title="Spectrum (Recommended)">
+
+Run a **Spectrum** Avatar with 5 official emotions, automatic listening, and upgraded realism in three steps.
+
+<Steps titleSize="h3">
+<Step title="Install the Spectrum LiveKit plugin and start your worker">
+
+Install the Python preview plugin (while upstream LiveKit PR merges) and start a worker with `model="spectrum"`:
+
+```bash
+uv pip install livekit-agents "livekit-plugins-spatius @ git+https://github.com/spatius-ai/livekit-agents.git@update/spatius-sdk-1.2#subdirectory=livekit-plugins/livekit-plugins-spatius"
+```
+
+```python title="agent.py"
+from dotenv import load_dotenv
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli, inference
+from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins import spatius
+
+load_dotenv(".env.local")
+
+def prewarm(proc):
+    spatius.prewarm(proc, model="spectrum")
+
+server = AgentServer(setup_fnc=prewarm)
+
+@server.rtc_session(agent_name="spatius-agent")
+async def entrypoint(ctx: JobContext) -> None:
+    session = AgentSession(
+        stt=inference.STT(model="deepgram/nova-3", language="multi"),
+        llm=inference.LLM(model="google/gemma-4-31b-it"),
+        tts=inference.TTS(model="cartesia/sonic-3.6", language="en"),
+    )
+    await ctx.connect()
+
+    avatar = spatius.AvatarSession(model="spectrum")
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(
+            instructions="You are a concise, expressive voice assistant.",
+            tools=[avatar.expression_tool()],
+        ),
+        room=ctx.room,
+        room_options=RoomOptions(audio_output=False),
+    )
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit-agents/server#use-a-spectrum-avatar) for Node.js and token signing.
+
+</Step>
+<Step title="Sign a LiveKit viewer token on your backend">
+
+Issue a short-lived room token that dispatches `spatius-agent` and grants `canUpdateOwnMetadata: true` (forward-compatible for Spectrum RTC negotiation). Never expose `LIVEKIT_API_SECRET` or `SPATIUS_API_KEY` to the browser. See [Sign the room token](/livekit-agents/server#sign-the-room-token-and-dispatch-the-agent).
+
+</Step>
+<Step title="Connect your Web client with @alpha">
+
+Install the paired Spectrum Web packages and render locally (WebGPU recommended; built-in WebGL2 fallback included):
+
+```bash
+npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
+```
+
+Wire `avatarkitVitePlugin()` in `vite.config.ts`, wait for `view.onFirstRendering`, then connect `AvatarPlayer` and subscribe to `emotion-changed`. See the complete browser code in [Web client](/livekit-agents/client) or [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+
+</Step>
+</Steps>
+
+</Tab>
+<Tab title="Prism (Starter CLI)">
+
+Use the pinned CLI starter (`create-spatius-app@0.1.7`, Prism Avatar IDs only) to scaffold a Vite frontend, local token API, and Python worker in one command.
+
+**Prerequisites:** Node.js **22.12+** with **npm 11+** (or `pnpm` / `bun`), **Python 3.11–3.14**, and **uv**.
 
 <Steps titleSize="h3">
 <Step title="Generate and install the starter" id="1-generate-and-install-the-starter">
-
-Run these commands from your projects directory (allow a few minutes for first install):
 
 ```sh
 npx create-spatius-app@0.1.7 my-app --stack cloudflare-livekit --package-manager npm --python-package-manager uv --no-install --no-setup --no-interactive
@@ -50,88 +114,54 @@ npm install
 uv sync --directory agent --frozen --extra dev
 ```
 
-Keep `npm install` (not `npm ci`) for Web dependencies and keep the frozen `uv sync` for Python.
-
 </Step>
-<Step title="Configure the two server processes" id="2-configure-the-two-server-processes">
+<Step title="Configure credentials" id="2-configure-the-two-server-processes">
 
-Run interactive setup inside `my-app` to pick your Avatar and voice:
+Run interactive setup to pick your Prism Avatar and voice:
 
 ```sh
 npx create-spatius-app@0.1.7 setup . --interactive
 ```
 
-Or configure `.dev.vars` and `agent/.env.local` manually (both stay server-side and Git-ignored):
-
-| Setting | Local API (`.dev.vars`) | Python worker (`agent/.env.local`) |
-| --- | --- | --- |
-| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Same LiveKit project | Same LiveKit project |
-| `SPATIUS_APP_ID` | App ID | Same App ID |
-| `SPATIUS_API_KEY` | — | Key bound to that App ID |
-| `SPATIUS_AVATAR_ID` | Chosen Avatar ID | Received in dispatch metadata |
-| `LIVEKIT_AGENT_NAME` | Keep `spatius-agent` | Registered as `spatius-agent` |
-| `CARTESIA_VOICE_ID` | Chosen voice ID | Received in dispatch metadata |
-
 </Step>
 <Step title="Start and talk to the Avatar" id="3-start-and-talk-to-the-avatar">
 
-Start the Python worker, local API, and Vite frontend together:
+Launch the Python worker, token API, and Vite app together:
 
 ```sh
 npm run dev
 ```
 
-Wait for the worker to register, open the printed `localhost:5173` URL, click **Start conversation**, allow microphone access, and ask "What is two plus three?"
-
-<Note>
-LiveKit Agent Console and Playground display a black carrier track for Spatius. Always watch the rendered Avatar in your Web app.
-</Note>
+Open `http://localhost:5173`, click **Start conversation**, allow microphone access, and ask a question.
 
 </Step>
 </Steps>
+
+</Tab>
+</Tabs>
 
 ## Check it works
 
 | Checkpoint | What success looks like |
 | --- | --- |
-| Page & WASM | **Start conversation** appears; DevTools Network shows `.wasm` returning HTTP `200` with `Content-Type: application/wasm`. |
-| Room & dispatch | Session API returns `201`; Python worker logs `Spatius voice session started` for that room. |
-| Audio & lips | You hear "five" in sync with the Avatar's mouth; ending the call turns off the microphone. |
-
-If a checkpoint fails, jump to [room and dispatch troubleshooting](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
-
-## Under the hood, troubleshooting, and production
+| **Avatar loads** | First frame renders on screen (`.wasm` loads with HTTP `200` on Prism; embedded automatically on Spectrum). |
+| **Worker joins** | Backend issues a dispatched room token; your Python worker logs a started session. |
+| **Synced reply** | You hear one clear spoken answer with matching lip movements (and emotions/listening on Spectrum). |
 
 <AccordionGroup>
-  <Accordion title="How token dispatch, WASM, and first-frame order work">
-    1. **Token & explicit dispatch:** The worker registers as `agent_name="spatius-agent"`, disabling automatic dispatch. In [`worker/session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/worker/session.ts), `POST /api/session` signs a 10-minute LiveKit token with `RoomAgentDispatch` targeting `spatius-agent` and carrying Avatar ID + voice in metadata ([LiveKit dispatch docs](https://docs.livekit.io/agents/server/agent-dispatch/)). It returns HTTP `201` with `server_url`, `participant_token`, `room_name`, `spatius_app_id`, and `spatius_avatar_id` (Spatius Session Tokens are for Direct Mode only).
-    2. **Worker startup order:** `agent/src/agent.py` reads metadata, calls `await ctx.connect()`, starts `AvatarSession`, then starts `AgentSession` with direct room audio disabled so voice and motion play together.
-    3. **Web WASM & `onFirstRendering`:** Build with Vite (`avatarkitVitePlugin()` in `vite.config.ts`) or Next.js—never serve raw source directories. Verify `.wasm` returns `200` with `application/wasm` (see [Web toolchain setup](/sdk-reference/web-sdk/toolchain)). In `create-spatius-app@0.1.7`, [`web/avatar-session.ts`](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/web/avatar-session.ts) waits for `AvatarView.onFirstRendering` before constructing `new AvatarPlayer(new LiveKitProvider(), view)` and calling `await player.attach(room)`.
-    4. **Pinned starter versions:** The starter locks Web AvatarKit `1.3.9`, Web RTC Adapter `1.1.5`, `livekit-client` `2.22.2`, `livekit-server-sdk` `2.19.1` ([Web lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/package-lock.json)), plus `livekit-agents` and `livekit-plugins-spatius` `1.8.1` ([Python lockfile](https://github.com/spatius-ai/create-spatius-app/blob/v0.1.7/templates/cloudflare-livekit/agent/uv.lock)).
-    5. **Custom host/port & scripts:** Vite binds loopback (`localhost:5173`) by default. Pass flags via `npm run dev -- --host 127.0.0.1 --port "${PORT:-5173}"`. When combining processes in a shell script, use `#!/usr/bin/env bash` (not `/bin/sh`, where `wait -n` fails on `dash`).
-  </Accordion>
-
-  <Accordion title="Troubleshooting common startup issues">
-    | Symptom | Cause | Fix |
-    | --- | --- | --- |
-    | Dev command exits before printing a URL | Python worker failed to register within 60 seconds. | Check `agent/.env.local` against your LiveKit project and re-run `uv sync --directory agent --frozen --extra dev`. |
-    | Page joins but nobody answers | Different LiveKit project, wrong dispatch name, or blocked microphone. | Match the LiveKit project in both files, keep `spatius-agent`, and grant microphone access. |
-    | Stuck on "Preparing your avatar" | Missing `.wasm`, unsupported browser, invalid IDs, or `onFirstRendering` never fired. | Keep `avatarkitVitePlugin()`, verify Avatar access, and wait for `onFirstRendering` before attaching. |
-    | You hear two voices | Agent also publishes a direct audio track. | Keep one audio output and pass `RoomOptions(audio_output=False)`. |
-  </Accordion>
-
-  <Accordion title="Before going to production">
-    - Keep local token endpoints on loopback (`127.0.0.1`) during development and add user authentication before exposing them externally.
-    - Deploy the [Python worker](https://docs.livekit.io/deploy/agents/) with the same LiveKit project and dispatch name as your token service.
-    - Note that `@cloudflare/vite-plugin` copies `.dev.vars` into server-side `dist/<worker>/` for local preview (browsers receive only `dist/client/`); do not share or archive server build directories containing secrets.
-    - Test a fresh room end to end (`.wasm` 200, spoken reply, synced mouth) and complete the [production checklist](/production/checklist).
+  <Accordion title="Troubleshooting & production notes">
+    - **No reply in the room?** LiveKit Cloud does not host a default `spatius-agent` worker—make sure your worker process is running and `agent_name` matches your token dispatch. See [room & dispatch troubleshooting](/resources/troubleshooting#i-joined-the-room-but-nobody-answers).
+    - **Black screen in LiveKit Playground?** Expected—Spatius renders on the client inside AvatarKit, not as a server video track. Always test in your Web app.
+    - **Two overlapping voices?** Keep `RoomOptions(audio_output=False)` (Python) or `outputOptions: { audioEnabled: false }` (Node.js) so only the Avatar plays audio.
+    - **Browser check:** LiveKit Web motion extraction requires `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
+    - **Before production:** Authenticate your token endpoint, bind local dev servers to `127.0.0.1`, deploy your worker to the same LiveKit project, and complete the [Go-live checklist](/production/checklist).
   </Accordion>
 </AccordionGroup>
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Use a Custom Avatar" icon="image" href="/custom-avatar" />
-  <Card title="Improve the Avatar experience" icon="sliders" href="/concepts/lifecycle" />
-  <Card title="RTC Adapter reference" icon="book" href="/sdk-reference/web-sdk/rtc-adapter" />
+  <Card title="Agent setup" icon="server" href="/livekit-agents/server" />
+  <Card title="Web client" icon="globe" href="/livekit-agents/client" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
 </CardGroup>

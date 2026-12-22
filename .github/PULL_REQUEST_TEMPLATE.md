@@ -6,7 +6,7 @@
 ## Non-negotiable iteration gates
 
 ### 1. Information architecture (IA) and framework compliance
-- [ ] Preserves the three top-level tabs (`Documentation`, `API Reference`, `Changelog`) and approved group structure in `docs.json` (any top-level IA change has Product sign-off).
+- [ ] Preserves the four top-level tabs (`Documentation`, `Integrations`, `SDK Reference`, `API Reference`), flat depth-2 sidebar groups (no nested folders), and registry-linked `Packages & releases` in `docs.json` (any top-level IA change has Product sign-off).
 - [ ] Syncs `docs.json`, `llms.txt`, and `skill.md` for all added, renamed, or moved pages, and adds permanent redirects in `docs.json` when changing URLs.
 - [ ] Follows inline-linking rules (zero orphan pages, at most three inline links per paragraph, zero broken links).
 - [ ] Passes all local repository checks (`pnpm test && pnpm check && pnpm run eval:dry-run`).

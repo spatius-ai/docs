@@ -317,6 +317,7 @@ test('human readability guardrail on core guide pages: short visible paragraphs 
         const beforeCode = body
           .slice(0, firstFence)
           .replace(/<Accordion\b[^>]*>[\s\S]*?<\/Accordion>/g, '')
+          .replace(/<BuildWithAiPrompt\b[\s\S]*?\/>/g, '')
           .replace(/<[^>]+>/g, ' ')
           .trim()
           .split(/\s+/)
@@ -329,4 +330,58 @@ test('human readability guardrail on core guide pages: short visible paragraphs 
   }
 
   assert.deepEqual(violations, [], `Readability guardrail violations: ${violations.join('; ')}`);
+});
+
+test('4-tab flat IA guardrail: max depth 2, no Changelog tab, no stale SDK version tables, low parenthetical clutter on entry pages', () => {
+  const tabNames = docsJson.navigation.tabs.map((t) => t.tab);
+  assert.deepEqual(
+    tabNames,
+    ['Documentation', 'Integrations', 'SDK Reference', 'API Reference'],
+    `Top-level tabs drifted: ${tabNames.join(', ')}`
+  );
+
+  // Enforce max nesting depth 2 (Tab -> Group -> Page string; no nested sub-groups)
+  const nestedGroups = [];
+  for (const tab of docsJson.navigation.tabs) {
+    for (const group of tab.groups || []) {
+      for (const page of group.pages || []) {
+        if (typeof page !== 'string') {
+          nestedGroups.push(`${tab.tab} > ${group.group} > ${page.group || JSON.stringify(page)}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(nestedGroups, [], `Nested depth-3+ groups are disallowed: ${nestedGroups.join('; ')}`);
+
+  // Ensure registry-linked overview/releases pages don't re-introduce hardcoded stale patch versions
+  for (const rel of ['client-sdk/overview.mdx', 'resources/versions.mdx']) {
+    const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.doesNotMatch(
+      text,
+      /\b1\.(?:3\.\d+|1\.\d+|2\.\d+)\b/,
+      `${rel} must link to official package registries instead of hardcoding Prism patch versions`
+    );
+  }
+
+  // Keep entry & overview pages free of parenthetical disclaimer walls (AI caveats belong in skill.md / ai-page-notes.mjs)
+  const entryPages = [
+    'getting-started.mdx',
+    'concepts/how-it-works.mdx',
+    'avatars/generations.mdx',
+    'persona/overview.mdx',
+    'persona/quickstart.mdx',
+    'integrations/overview.mdx',
+  ];
+  const parenViolations = [];
+  for (const rel of entryPages) {
+    const raw = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const body = stripFrontmatterAndCode(raw)
+      .replace(/<BuildWithAiPrompt\b[\s\S]*?\/>/g, '')
+      .replace(/<Accordion\b[^>]*>[\s\S]*?<\/Accordion>/g, '');
+    const longParens = [...body.matchAll(/\([^)]{30,}\)/g)];
+    if (longParens.length > 6) {
+      parenViolations.push(`${rel}: ${longParens.length} long parentheticals (>6 limit)`);
+    }
+  }
+  assert.deepEqual(parenViolations, [], `Entry page parenthetical clutter: ${parenViolations.join('; ')}`);
 });

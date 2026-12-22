@@ -1,63 +1,58 @@
 ---
-description: "Choose a hosted conversation or bring your own speech with LiveKit, Agora or Direct."
 title: "Choose how to integrate"
-sidebarTitle: "Choose how to integrate"
+sidebarTitle: "Choose an integration"
+description: "Pick the fastest way to ship a Spatius Avatar: Hosted Persona, LiveKit Agents, Agora Convo AI, Direct Mode, or Video API."
 ---
 
 import { IntegrationFlowExplorer } from "/snippets/integration-flow-explorer.jsx";
 
-Start with who will run the conversation. A hosted Persona is the recommended route for most developers.
+Start with one question: **who should run the AI conversation?**
 
-## Persona or Avatar?
-
-**Use a Persona** if you want Spatius to run the conversation. Start with a Studio account and a Public or Custom Avatar. [Build and test the Persona](/persona/quickstart), publish it, then use a share link or web embed.
-
-**Use an Avatar** if your agent or application supplies speech. Prepare its Avatar ID, confirm whether it is **Spectrum** or **Prism** in Studio (both use plain UUIDs; see [Spectrum vs Prism](/avatars/generations)), and gather the [credentials for your route](/credentials). Use RTC for your voice provider, or Direct mode for Prism client audio.
+- **Let Spatius run everything** — publish a Hosted Persona with no backend (share link or `<iframe>`).
+- **Keep your own voice agent** — connect a **Spectrum** or **Prism** Avatar over LiveKit Agents or Agora Convo AI.
+- **Stream your own speech audio** — use Direct Mode (Prism only) or render an offline MP4 with the Video API.
 
 <span id="compare-integrations" />
 
-| Decision | Persona | LiveKit or Agora | Direct |
+## Compare integration paths
+
+| | Hosted Persona | LiveKit / Agora *(Recommended)* | Direct Mode |
 | --- | --- | --- | --- |
-| Who runs the model and voice? | Spatius manages speech recognition, the model, voice, and turns. | You choose and run the model and voice in your agent. | Your app supplies the speech, either recorded or generated. |
-| What do I install? | No client SDK for a hosted share link or iframe. | Configure the LiveKit plugin or Agora provider on your backend. Add AvatarKit and the appropriate RTC adapter to your client. | Install the AvatarKit core SDK and issue a regional Session Token on your backend. |
-| Which ID do I use? | Persona ID (`psn_...`) for the published configuration. | Avatar ID (UUID) for the reusable appearance. | Avatar ID (UUID). |
-| Which Avatar generation? | **Spectrum** (5 emotions + listening) and **Prism**. | **Spectrum** (LiveKit recommended; Agora validation in progress) and **Prism** (LiveKit and Agora). | **Prism only** (Spectrum supports RTC Mode only). |
-| Which clients? | Web browser only (share link or iframe; Spectrum recommends WebGPU, with WebGL2 fallback in `2.0.0-alpha.4+`). | Packaged adapters support Web for LiveKit (Spectrum uses `@alpha` with WebGPU recommended and WebGL2 fallback), and Web, iOS and Android for Prism Agora. Native LiveKit requires your own provider. | Web, iOS, Android and Flutter on iOS or Android (Prism only). |
-| Custom tools, private RAG & dynamic user context | Static reference text (up to 40,000 chars); no custom backend tool calls or per-user dynamic context. | Full control in your own backend agent (custom tools, live database lookups, private RAG, signed-in user context, Spectrum emotion tools). | Full control in your own app/backend pipeline. |
-| Client UI events & SDK control | Declarative iframe only (no `postMessage` event bridge or public Persona JS SDK). | Full client SDK lifecycle, emotion/state callbacks, mute/interrupt controls, and custom UI layout. | Full client SDK lifecycle, state callbacks, and custom audio playback controls. |
-| Credits per connected minute | 50 (launch rate; 50% off 100 credits/min). | 10. | 10. |
+| **Who runs STT / LLM / TTS?** | Spatius | Your voice agent | Your app supplies audio |
+| **Avatar generation** | **Spectrum** & Prism | **Spectrum** (LiveKit) & Prism (LiveKit, Agora) | Prism only |
+| **Client setup** | Zero SDK (link or `<iframe>`) | AvatarKit + RTC adapter | AvatarKit core SDK |
+| **Client platforms** | Web | Web (Spectrum & Prism); iOS, Android (Prism Agora) | Web, iOS, Android, Flutter |
+| **Custom tools & UI events** | Static knowledge (40k chars), declarative iframe | Full backend tools, dynamic context, client callbacks | Full app control |
+| **Identifier** | Persona ID (`psn_...`) | Avatar ID (UUID) | Avatar ID (UUID) |
+| **Credits / minute** | 50 *(launch rate)* | 10 | 10 |
 
 <Note>
-**When to skip hosted Persona and choose an Avatar integration (LiveKit, Agora, or Direct):** choose an Avatar route if you need custom backend tool calling / live database lookups, dynamic per-user session context, client-side JavaScript event hooks (such as end-of-call callbacks or custom UI triggers), or native iOS, Android, or Flutter rendering. Compare [Spectrum vs Prism](/avatars/generations) and preview [Emotions and listening](/persona/emotions-and-listening) before choosing an Avatar ID.
+**Looking for a Persona SDK?** Hosted Personas currently publish via **Share link** and declarative **`<iframe>`** only (no public Persona JS SDK or `postMessage` bridge). Choose **LiveKit** or **Agora** whenever you need custom backend tools, dynamic user context, frontend event callbacks, or native mobile clients.
 </Note>
-
-If you need a file, take the [video route](/video/generate) with an Avatar ID and either an audio URL or a script. Your backend submits and polls a job. The result is a downloadable MP4, so the viewer does not install an Avatar SDK.
-
-A ten-minute managed call uses 500 credits at the launch rate. Ten minutes of Avatar integration uses 100 credits. A ten-minute video uses 3,000 credits (300 credits/min). See [pricing and limits](/pricing/overview).
-
-Check the [platform support matrix](/reference/sdk-capabilities#integration-support) before choosing a native client.
 
 <span id="do-you-already-have-a-voice-agent-that-can-answer-you" />
 
-## Bring your own voice agent
+## Pick your starting point
 
-Ask your agent a question and listen for the answer before attaching the Avatar. A registered worker or an empty RTC room alone cannot answer.
-
-<CardGroup cols={3}>
-  <Card title="Connect an existing LiveKit agent" icon="plug" href="/livekit-agents/overview">Keep the worker that answers your question. Your backend signs room tokens.</Card>
-  <Card title="Connect an existing Agora agent" icon="radio" href="/agora-convoai/overview">Keep the channel running Conversational AI Engine or a TEN graph. Your backend issues participant tokens.</Card>
-  <Card title="Play audio you already have" icon="waveform" href="/direct-mode/quickstart">Send a short PCM clip or streamed TTS chunks to an Avatar. Your backend issues Session Tokens.</Card>
+<CardGroup cols={2}>
+  <Card title="LiveKit Agents" icon="plug" href="/livekit-agents/quickstart">Recommended developer path for **Spectrum** (emotions + listening) and Prism voice agents.</Card>
+  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an existing Agora Convo AI agent or TEN Framework graph on Web, iOS, or Android.</Card>
+  <Card title="Direct Mode (Prism)" icon="waveform" href="/direct-mode/quickstart">Drive a Prism Avatar directly from your own 16-bit PCM audio stream or clips.</Card>
+  <Card title="Video API (MP4)" icon="film" href="/video/generate">Submit an audio URL or script and download a lip-synced MP4—no client SDK required.</Card>
 </CardGroup>
-
-If you cannot verify an agent’s reply, use the [LiveKit quickstart](/livekit-agents/quickstart) to generate a working starter. Prepare a LiveKit Cloud project and microphone.
-
 
 ## Follow the audio
 
-Follow the audio from your agent or client to the rendered Avatar.
+Switch tabs below to see how audio and motion data flow across each integration:
 
 <Frame>
   <IntegrationFlowExplorer />
 </Frame>
 
-Once your Avatar speaks, work through the [production checklist](/production/checklist). For UI behavior, see the view lifecycle, state and events, and backgrounds.
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
+  <Card title="Credentials" icon="key" href="/credentials" />
+  <Card title="Go-live checklist" icon="circle-check" href="/production/checklist" />
+</CardGroup>

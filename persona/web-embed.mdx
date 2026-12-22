@@ -4,7 +4,15 @@ title: "Embed"
 sidebarTitle: "Embed"
 ---
 
-Use an `<iframe>` (`/embed/{persona_id}`) to place a published Persona inside any page you control. No AvatarKit SDK, LiveKit client, or backend Session Token service is required on the host page.
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
+
+Use an `<iframe>` (`/embed/{persona_id}`) to place a published Persona inside any website you control—no AvatarKit SDK or backend token service required.
+
+<BuildWithAiPrompt
+  title="Embed this Persona with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — adds the responsive iframe with required audio permissions."
+  prompt={'Embed my published Spatius Persona iframe from https://docs.spatius.ai/persona/web-embed. Keep allow="microphone; autoplay", serve over HTTPS or localhost, do not add a restrictive sandbox, and do not install AvatarKit or invent a Persona JS SDK or postMessage bridge.'}
+/>
 
 <Warning>
 Always keep `allow="microphone; autoplay"` on the `<iframe>` and serve your host page over **HTTPS** (`http://localhost` and `http://127.0.0.1` work for local development). Omitting `allow="microphone; autoplay"` silently blocks visitor audio in cross-origin frames.
@@ -75,9 +83,9 @@ Always keep `allow="microphone; autoplay"` on the `<iframe>` and serve your host
 
 - **Do not add a restrictive `sandbox` attribute** that blocks scripts, same-origin requests, or media capture.
 - **Check your host `Permissions-Policy` header.** If your server sends `Permissions-Policy: microphone=()`, browsers deny microphone access inside embedded iframes. Allow the embed origin (or remove the restriction for that route).
-- **Declarative iframe only:** hosted embeds do not expose a `postMessage` JavaScript event bridge, floating widget script, or public Persona JS SDK. Do not install AvatarKit or mint backend Session Tokens for an embedded Persona.
-- **Spectrum embeds:** Spectrum Personas render inside the iframe using WebGPU; visitors on browsers without WebGPU should use a supported browser over HTTPS. Embedded sessions validate both Avatar ID and generation metadata before issuing room credentials.
-- **Billing, protection, and limits:** embedded calls share the same **50 credits / connected minute** launch billing (50% off 100 credits/min for the first 3 months after launch), single-session caps (up to 60 min on Builder+), automatic idle disconnect after **2 minutes** of visitor inactivity, automatic **Cloudflare Turnstile** and per-IP rate limiting (**6 requests/min**), required AI interaction notice, and generic visitor error messaging as [Share link](/persona/share-link).
+- **Declarative iframe only:** hosted embeds do not expose a `postMessage` bridge, floating widget script, or public Persona JS SDK. Need client event hooks or custom UI? Use [Integrations](/integrations/overview) with LiveKit or Agora and the [AvatarKit SDK](/client-sdk/overview).
+- **Spectrum embeds:** Spectrum Personas render inside the iframe using WebGPU (with built-in WebGL2 fallback); serve the host page over HTTPS or `localhost`.
+- **Billing, protection, and limits:** embedded calls share the same **50 credits/min** launch rate, plan session caps (up to 60 min on Builder+), **2-minute** inactivity auto-disconnect, **Cloudflare Turnstile**, **6 req/min** per-IP rate limiting, and required AI disclosure as [Share link](/persona/share-link).
 
 ## Troubleshooting
 

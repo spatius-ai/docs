@@ -1,37 +1,37 @@
 ---
-description: "What a hosted Persona includes, how it differs from an Avatar, and which web channels it supports."
 title: "What is a Persona"
 sidebarTitle: "What is a Persona"
+description: "How a hosted Persona combines an Avatar, managed Intelligence, and a Background into a publishable Web experience."
 ---
 
 import { PersonaArchitectureDiagram } from '/snippets/spatius-diagrams.jsx'
 
-A Persona combines an **Avatar**, optional **Intelligence** (conversation settings), and a **Background** into a hosted, publishable experience. Enable Intelligence when you want Spatius to run the conversation end to end—speech recognition, reply generation, voice synthesis, and synchronized rendering.
+A **Persona** is a complete, hosted conversational experience. It combines an **Avatar** (appearance), **Intelligence** (prompt, voice, emotions, knowledge), and a **Background**—so Spatius handles speech recognition, replies, voice synthesis, and rendering end to end.
 
-In Studio, open **[Personas](https://app.spatius.ai/personas)** and click **`+ New persona`** to create a draft (Intelligence starts off by default). You can also test an official template in **Explore** (Intelligence enabled) and click **Add to My personas** to create an editable copy.
-
-
-<Frame caption="A Persona combines an Avatar, optional Intelligence, and a Background—published to zero-SDK hosted web channels while keeping its Avatar ID reusable for your own agent.">
+<Frame caption="A Persona packages an Avatar, optional Intelligence, and a Background for zero-SDK Web channels while keeping its Avatar ID reusable for custom integrations.">
   <PersonaArchitectureDiagram />
 </Frame>
 
-## Capabilities and boundaries
+## What is included
 
-- **Interactive web calls.** Visitors can talk by voice or type messages, and can interrupt the Persona mid-reply by speaking or clicking the interrupt control.
-- **Spectrum emotions and listening.** Pair a Persona with a [Spectrum Avatar](/avatars/generations) to enable five official emotions (**Neutral**, **Happy**, **Sad**, **Angry**, **Surprised**; runtime API labels `neutral`, `happy`, `sad`, `anger`, `surprise`) and automatic listening reactions in **Build → Intelligence** (see [Emotions and listening](/persona/emotions-and-listening)). Prism Avatars keep emotion and listening switches hidden while preserving saved preferences.
-- **Generation locking.** Draft Personas can switch freely between Prism and Spectrum Avatars. **First Publish locks the Persona's generation**; later Avatar replacements on that published Persona must use the same generation.
-- **Single-session context.** Context is maintained within one call (earlier turns are trimmed in long sessions) and cleared on disconnect; cross-session memory is not stored.
-- **Hosted web channels.** Publish in Studio to enable a share link (`/p/{share_token}`) or an iframe embed (`/embed/{persona_id}`). Neither channel requires AvatarKit or a backend token service. Floating widgets, a dedicated Persona SDK, Persona Open API, and Webhooks are not included in this release.
+- **Voice and text calls:** Visitors can speak, type, and interrupt the Persona mid-reply.
+- **Spectrum emotions and listening:** Pair a Persona with a [Spectrum Avatar](/avatars/generations) to turn on five official emotions and automatic listening nods at no extra credit cost.
+- **Zero-SDK Web publishing:** Publish in Studio to get a hosted **[Share link](/persona/share-link)** (`/p/{share_token}`) or a declarative **[Web embed](/persona/web-embed)** (`<iframe>`).
+- **Single-session memory:** Context stays active within a single call and clears when the visitor disconnects.
 
-<CardGroup cols={2}>
-  <Card title="Share a call link" icon="link" href="/persona/share-link">Give visitors a hosted URL or QR code they can open directly.</Card>
-  <Card title="Embed on your website" icon="code" href="/persona/web-embed">Copy the Studio iframe snippet and run visitor calls on your permitted domains.</Card>
+## Persona ID vs Avatar ID
+
+- **Persona ID (`psn_...`)** identifies a published Persona configuration for hosted share links and iframe embeds.
+- **Avatar ID (UUID)** identifies the reusable 3D appearance used by [Integrations](/integrations/overview) and the [Video API](/video/generate).
+
+<Note>
+**Looking for a Persona JavaScript SDK?** Hosted Personas currently publish via **Share link** and declarative **`<iframe>` embed** only (no public Persona SDK or `postMessage` bridge in this release). If you need custom frontend UI, client event callbacks, backend tool calling, or native mobile support, use [Integrations](/integrations/overview) with LiveKit or Agora and the [AvatarKit SDK](/client-sdk/overview).
+</Note>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Persona quickstart" icon="bolt" href="/persona/quickstart" />
+  <Card title="Embed on your website" icon="code" href="/persona/web-embed" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
 </CardGroup>
-
-## Which ID do I use?
-
-- **Persona ID (`psn_` + 21 characters, 25 total)** identifies a published Persona configuration for hosted channels.
-- **Avatar ID (UUID)** identifies the reusable visual appearance. Multiple Personas can share the same Avatar with different instructions and backgrounds; expression and framing settings stay on the Avatar while the background belongs to the Persona.
-- Existing Custom Avatars appear in Studio as published Avatar-only Personas, and their original Avatar IDs continue to work unchanged with your own voice agent or SDK integration.
-
-Follow the [quickstart](/persona/quickstart) to publish and hear your first visitor-facing reply.

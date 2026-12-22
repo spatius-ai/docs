@@ -7,8 +7,15 @@ sidebarTitle: "Quickstart"
 
 import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 import WebWasm from '/snippets/web-wasm.mdx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-Send your own speech audio to a **Prism** Avatar and play synchronized lip movements on **Web, iOS, Android, or Flutter**. Need an AI voice agent too? Start with the [LiveKit quickstart](/livekit-agents/quickstart).
+Send your own speech audio to a **Prism** Avatar and play synchronized lip movements on **Web, iOS, Android, or Flutter**. Need a Spectrum Avatar or full voice agent? Start with [LiveKit Quickstart](/livekit-agents/quickstart).
+
+<BuildWithAiPrompt
+  title="Build Direct Mode with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — wires regional Session Tokens, PCM playback, and auto-close."
+  prompt="Integrate Spatius Direct Mode (Prism) using https://docs.spatius.ai/direct-mode/quickstart (read /llms.txt and /skill.md first). Keep SPATIUS_API_KEY on my backend to mint a regional Session Token, configure Web WASM with avatarkitVitePlugin(), call initializeAudioContext() before start() inside a user click, and close the controller when playback returns to idle."
+/>
 
 ## Before you start
 
@@ -83,10 +90,10 @@ Pick **one** platform below. For streaming TTS, send ordered whole-sample chunks
 Inside the user's click handler, `await view.controller.initializeAudioContext()` **before** `start()`. Direct Mode bills **10 credits/min** with no silence timeout—close on `playing → idle` for single-phrase pages.
 </Warning>
 
-Install `@spatius/avatarkit@1.3.13` and configure Web WASM:
+Install `@spatius/avatarkit` and configure Web WASM:
 
 ```bash
-npm install @spatius/avatarkit@1.3.13
+npm install @spatius/avatarkit
 ```
 
 <WebWasm />
@@ -171,7 +178,7 @@ Pass `{ closeAfterTurn: false }` for multi-turn pages, then call `cleanup()` on 
 </Tab>
 <Tab title="iOS">
 
-Add Swift package `https://github.com/spatius-ai/avatarkit-ios-release.git` (`1.3.10`). Default format is 16 kHz mono PCM16; run UI setup on the main actor:
+Add Swift package `https://github.com/spatius-ai/avatarkit-ios-release.git` (see latest tag in [Packages & releases](/resources/versions)). Default format is 16 kHz mono PCM16; run UI setup on the main actor:
 
 ```swift
 import AvatarKit
@@ -197,7 +204,7 @@ For streaming, call `send(chunk, end: isLastChunk)` and close once playback retu
 </Tab>
 <Tab title="Android">
 
-Add `implementation("ai.spatius:avatarkit:1.3.9")` in Gradle. Import `AvatarController`, `AvatarSDK`, `AvatarView`, `Configuration`, `DrivingServiceMode` from `ai.spatius.avatarkit` and `AvatarManager` from `ai.spatius.avatarkit.assets`:
+Add `ai.spatius:avatarkit` in Gradle (latest version on [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit)). Import `AvatarController`, `AvatarSDK`, `AvatarView`, `Configuration`, `DrivingServiceMode` from `ai.spatius.avatarkit` and `AvatarManager` from `ai.spatius.avatarkit.assets`:
 
 ```kotlin
 AvatarSDK.initialize(applicationContext, appId, Configuration(
@@ -225,7 +232,7 @@ For streaming, call suspend `send(chunk, isLastChunk)` in order and close on idl
 </Tab>
 <Tab title="Flutter">
 
-Run `flutter pub add spatius_avatarkit:1.3.12` in your iOS/Android Flutter project, then initialize and load the Avatar:
+Run `flutter pub add spatius_avatarkit` in your iOS/Android Flutter project, then initialize and load the Avatar:
 
 ```dart
 import 'dart:typed_data';

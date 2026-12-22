@@ -1,24 +1,34 @@
 ---
-description: "Create a Persona, try a call, and open the published share link as a visitor."
-title: "Quickstart"
+title: "Persona quickstart"
 sidebarTitle: "Quickstart"
+description: "Create a Spectrum or Prism Persona in Studio, test a live call, and publish a shareable link in under 5 minutes."
 ---
 
-To publish a talking Persona, start with a Studio account and a Public or Custom Avatar. You can build, test, and run visitor calls entirely in a browser.
+Build, test, and publish a talking **Persona** right in your browser—no backend code or SDK installation required.
 
 <Steps>
-  <Step title="Create a Persona and choose its appearance">
-    Open **[Personas](https://app.spatius.ai/personas)** in Studio and click **`+ New persona`**. In **Build → Avatar**, select a **Spectrum** Public Avatar (for emotions and listening) or a **Prism** Avatar (`10 credits / min` for Avatar driving; see [Spectrum vs Prism](/avatars/generations)). Once selected, the header shows **Draft**.
+  <Step title="Create a Persona and pick a Spectrum Avatar">
+    Open **[Personas](https://app.spatius.ai/personas)** in Studio and click **`+ New persona`**. Under **Build → Avatar**, choose a **[Spectrum](/avatars/generations)** Public Avatar for emotions and listening reactions, or select a Prism Avatar.
   </Step>
-  <Step title="Enable Intelligence, choose a voice, and try a call">
-    Open **Intelligence** and enable managed conversation (**`50 credits / min`** launch rate on visitor calls—50% off the 100 credits/min list price; Studio preview test calls do not currently consume credits). Pick an instruction template or write your own prompt, choose a voice, and—when using a Spectrum Avatar—configure [Emotions and listening](/persona/emotions-and-listening). Start a test call in the preview, listen for the greeting, and ask a question by voice or text.
+  <Step title="Turn on Intelligence and test in preview">
+    Open **Intelligence**, pick a prompt template or write your own instructions, choose a voice, and enable [Emotions and listening](/persona/emotions-and-listening). Start a preview call right inside Studio to verify the greeting and replies (preview test calls do not currently consume credits).
   </Step>
-  <Step title="Set the background and publish">
-    Open **Background**, check the framing in the preview, and click **Publish** (first publish locks the Persona's generation to Prism or Spectrum). **Integrate** opens with the **Persona ID** (`psn_...`) for this configuration and the **Avatar ID** (UUID) for the selected appearance.
+  <Step title="Choose a background and publish">
+    Open **Background**, check the framing, and click **Publish**. Your Persona goes **Live** and reveals its **Persona ID** (`psn_...`) for hosted channels and its underlying **Avatar ID** (UUID) for custom integrations.
   </Step>
-  <Step title="Open the link as a visitor">
-    In **Integrate**, turn on **Share link** and copy the `/p/...` URL (or scan its QR code). Open it in a separate browser session, start a call, and ask a question. Confirm that you see the Avatar and hear the published greeting and reply, then check the record under **Usage → Sessions**.
+  <Step title="Share or embed">
+    Under **Integrate**, enable **Share link** to copy the `/p/...` URL or QR code, or switch to **[Web embed](/persona/web-embed)** to paste an `<iframe>` into your site. Open the link in an incognito window to verify the visitor experience.
   </Step>
 </Steps>
 
-If the preview works but the visitor link does not, check that the Persona status is **Live** and **Share link** is enabled. If visitors still hear an earlier greeting, publish your pending changes and reopen the link. To place the call window inside your own site, follow [Embed](/persona/web-embed).
+<Note>
+Published Personas lock their generation (**Spectrum** or **Prism**) on first publish—you can freely swap Avatars of the same generation anytime without breaking live links. Hosted visitor calls bill at **50 credits/min** (launch rate); see [Pricing and credits](/pricing/overview).
+</Note>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Embed on your website" icon="code" href="/persona/web-embed" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Publish checklist" icon="circle-check" href="/persona/launch-checklist" />
+</CardGroup>

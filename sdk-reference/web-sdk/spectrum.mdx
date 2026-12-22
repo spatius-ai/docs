@@ -1,30 +1,23 @@
 ---
-title: "Web SDK Spectrum (@alpha)"
+title: "Web SDK — Spectrum (@alpha)"
 sidebarTitle: "Spectrum (@alpha)"
-description: "Install the Web @alpha packages and connect Spectrum Avatars over RTC with WebGPU (or WebGL2 fallback), listening, and emotion callbacks."
+description: "API reference for @spatius/avatarkit@alpha and @spatius/avatarkit-rtc@alpha: WebGPU/WebGL2 rendering, emotions, listening, and RTC events."
 ---
 
-<Warning>
-This page covers the **Spectrum Web `@alpha`** release for **RTC Mode**. The other Web reference pages describe the stable Prism `1.x` release. Always install both `@alpha` packages together—never combine `@spatius/avatarkit-rtc@alpha` with stable `1.x` `@spatius/avatarkit`. Spectrum supports **RTC Mode only** (no Direct Mode), and these Web `@alpha` APIs do not establish feature parity with iOS, Android, or Flutter.
-</Warning>
+Use the paired **`@alpha`** Web packages to render **Spectrum** Avatars over RTC (LiveKit recommended) with five official emotions and automatic listening animations.
 
-## Requirements and installation
+<Note>
+Always install `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together—never mix `@alpha` with Prism `1.x`. Spectrum supports **RTC Mode only** (no Direct Mode) on Web today.
+</Note>
 
-- **Browser runtime:** **WebGPU** is recommended over **HTTPS** or `localhost` (verified for best performance); `@spatius/avatarkit@2.0.0-alpha.4+` also includes a **WebGL2** fallback backend (performance parity with WebGPU is not guaranteed).
-- **Avatar generation:** Use a **Spectrum** Avatar ID with matching server-side Spectrum session setup (see [Spectrum vs Prism](/avatars/generations)). Passing a Prism Avatar ID or stale 1.x configuration fails with a version mismatch error.
-- **RTC provider:** LiveKit is the verified RTC path for Spectrum. Agora compressed motion reception requires separate validation; patches applied in demos are not bundled in the published npm adapter.
-
-Install both `@alpha` packages and the LiveKit client together (use **`@spatius/avatarkit@2.0.0-alpha.4+`**, which adds parsing for server-provided post-processing configuration, paired with **`@spatius/avatarkit-rtc@2.0.0-alpha.3`**):
+## Installation & build setup
 
 ```bash
 npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
 ```
 
-Keep your lockfile after testing (see [Changelog](/resources/versions#spectrum-web-preview-alpha) for published `@alpha` tags), and verify [RTC adapter peer dependencies](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=code) when choosing `livekit-client` versions.
-
-### Build configuration (embedded WASM)
-
-For Vite, register the Vite plugin from the installed `@alpha` package:
+- **Browser runtime:** **WebGPU** over HTTPS or `localhost` is recommended for best performance; `@spatius/avatarkit@alpha` (`2.0.0-alpha.4+`) also includes a built-in **WebGL2** fallback.
+- **Embedded WASM:** Renderer WebAssembly is bundled automatically—register the Vite plugin from the installed `@alpha` package (no manual `.wasm` file copy required):
 
 ```typescript title="vite.config.ts"
 import { defineConfig } from 'vite'
@@ -33,15 +26,11 @@ import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
 export default defineConfig({ plugins: [avatarkitVitePlugin()] })
 ```
 
-The Spectrum Web `@alpha` embeds its renderer WebAssembly module. Unlike the stable Prism `1.x` [Web toolchain](/sdk-reference/web-sdk/toolchain), you do **not** need to copy two separate renderer `.wasm` files manually. Keep the Vite plugin from the same installed `@alpha` package so bundler handling matches the runtime.
+Check [Packages & releases](/resources/versions#spectrum-web-preview-alpha) for published `@alpha` tags on npm.
 
-## LiveKit token permission (forward-compatible protocol setup)
+## LiveKit viewer token grant
 
-<Note>
-  Published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce `canUpdateOwnMetadata` or emit the five protocol negotiation error codes listed below, and no fixed enforcement timeline is promised. Granting `canUpdateOwnMetadata: true` on viewer tokens now is safe and keeps your token service forward-compatible if automatic `spatius.rx_protocols` negotiation rolls out later.
-</Note>
-
-When protocol negotiation is enabled in a future RTC release, Spectrum uses LiveKit Participant Attributes (`spatius.rx_protocols`). To stay forward-compatible, grant `canUpdateOwnMetadata: true` on viewer room tokens:
+Include `canUpdateOwnMetadata: true` on viewer tokens to stay forward-compatible with upcoming automatic `spatius.rx_protocols` negotiation:
 
 ```typescript
 token.addGrant({
@@ -54,13 +43,11 @@ token.addGrant({
 })
 ```
 
-Once protocol negotiation is enforced in a future `@alpha` release, omitting `canUpdateOwnMetadata: true` will reject connections with `LIVEKIT_METADATA_PERMISSION_REQUIRED`, and pre-populating attributes in the JWT will not bypass the grant check.
+*(Note: `@spatius/avatarkit-rtc@2.0.0-alpha.3` does not enforce this grant yet; adding it now is safe and avoids breaking changes when negotiation activates.)*
 
-## RTC setup
+## Connect an `AvatarPlayer`
 
-The client lifecycle remains initialize → load → wait for `onFirstRendering` → connect. Your server must start a matching Spectrum session (for example `AvatarSession(model="spectrum")` in [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar)) in the same room and region. Join from the browser with its own short-lived viewer token and participant identity—never reuse the avatar publisher's identity.
-
-Provide a container with a nonzero size, call this helper from a user-gesture flow for audio playback, and retain the returned cleanup function:
+Follow `initialize` → `load` → wait for `onFirstRendering` → `connect`. Pair this client with a matching Spectrum server session (`AvatarSession(model="spectrum")` in [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar)).
 
 ```typescript
 import {
@@ -120,23 +107,13 @@ export async function connectSpectrumAvatar(
 }
 ```
 
-Obtain `connection` from an authenticated backend endpoint. Keep Spatius API Keys and LiveKit signing secrets on the server. Choose the region during initialization as described in [Available regions](/api-reference/overview#available-regions).
+Call `await player.startPublishing()` only **after** `await player.connect(connection)` succeeds. Do not call `controller.start()` or `controller.send()` in RTC Mode.
 
-The RTC adapter plays remote audio and delivers motion data to the renderer automatically. Do **not** call `controller.start()` or `controller.send()` in RTC Mode, and do not play a second copy of the remote audio track.
-
-Microphone publishing is separate from connecting: call `await player.startPublishing()` and `await player.stopPublishing()` only after `await player.connect(connection)` succeeds and your voice worker subscribes to that microphone track.
-
-## Server-driven listening and emotions
-
-With a Spectrum LiveKit worker, the adapter automatically applies server-side `userSpeakStart`, `userSpeakEnd`, and `setExpression` signals to drive listening poses and the five official emotions (UI names: Neutral, Happy, Sad, Angry, Surprised; runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always read `avatar.available_emotions` / `avatar.availableEmotions` instead of hardcoding `angry` or `surprised`; see [Emotions and listening](/persona/emotions-and-listening)). Without server controls, the client cannot infer user speech timing from reply audio alone.
-
-`triggerReaction` is observable through `conversation-updated`, but this `@alpha` build does not render that reaction; do not treat receipt of that event as confirmation that a reaction played.
-
-## RTC callbacks
+## Events & callbacks
 
 ```typescript
 player.on('emotion-changed', (change) => {
-  // state: 'idle' | 'speaking'; transitions count as 'idle'.
+  // state: 'idle' | 'speaking'; transitions report 'idle'
   console.log(change.state, change.emotion, change.reqId, change.conversationId)
 })
 player.on('conversation-updated', (update) => {
@@ -147,32 +124,33 @@ player.on('stalled', (context) => {
 })
 ```
 
-| Event | Payload and meaning |
+| Event | Payload & behavior |
 | --- | --- |
-| `emotion-changed` | `{ state, emotion, reqId, conversationId }`. Reports the currently displayed emotion and `'idle' \| 'speaking'` state, including changes during idle. Subscribing also emits the current value when available. |
-| `conversation-updated` | `{ event, reqId, conversationId, connectionId, revision }`. Reports an accepted LiveKit server control; `reqId` belongs to that control request. |
-| `stalled` | `{ reqId, conversationId }`. Motion data delivery has stalled. |
+| `emotion-changed` | `{ state, emotion, reqId, conversationId }`. Active displayed emotion (`neutral`, `happy`, `sad`, `anger`, `surprise`) and `'idle' \| 'speaking'` state. Replaces Prism `1.x` `conversation-state-changed`. |
+| `conversation-updated` | `{ event, reqId, conversationId, connectionId, revision }`. Accepted server control signal. |
+| `stalled` | `{ reqId, conversationId }`. Motion data delivery stalled. |
+| `error` | Connection, asset, or playback error. |
 
-`conversationId` identifies local playback and can be `null` before playback starts. For `emotion-changed` and `stalled`, `reqId` is the latest accepted control request ID and can also be `null`. These two IDs are independent—**they are not a verified mapping between a control request and a displayed frame**. Do not use them to correlate billing or reply completion.
+Remove listeners with `player.off(event, handler)`. Note that `reqId` and `conversationId` are independent (nullable) identifiers—do not use them for billing or reply-completion correlation.
 
-Use `emotion-changed` for Spectrum's displayed `idle` / `speaking` state and active emotion rather than copying Prism `1.x` `conversationState` / `conversation-state-changed` patterns into a new Spectrum integration. Remove listeners with `player.off(event, handler)` using the same function reference.
+<span id="protocol-negotiation-errors" />
 
-## Protocol negotiation errors (planned RTC release)
+## Protocol negotiation errors *(planned RTC release)*
 
-Subscribe to `player.on('error', ...)` to handle connection and playback errors. The five protocol negotiation codes below are **not emitted by `@spatius/avatarkit-rtc@2.0.0-alpha.3`** and apply once automatic `spatius.rx_protocols` negotiation rolls out:
+Subscribe to `player.on('error', ...)`. The five codes below apply once automatic `spatius.rx_protocols` negotiation rolls out (not emitted by `2.0.0-alpha.3`):
 
-| Error code | Cause | How to fix |
+| Error code | Cause | Fix |
 | --- | --- | --- |
-| `LIVEKIT_METADATA_PERMISSION_REQUIRED` | The LiveKit viewer token lacks `canUpdateOwnMetadata: true`. | Re-issue the viewer JWT with `canUpdateOwnMetadata: true` and reconnect. |
-| `LIVEKIT_ATTRIBUTE_WRITE_FAILED` | Writing the `spatius.rx_protocols` participant attribute failed. | Verify room connectivity and token grants, then reconnect. |
-| `UNSUPPORTED_PROTOCOL` | No overlapping Spectrum protocol version between client SDK and server stream. | Upgrade `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together to matching versions. |
-| `PROTOCOL_INFO_TIMEOUT` | No protocol version metadata arrived within 3 seconds of subscribing. | Confirm your server started a Spectrum session (`model="spectrum"`) and that both sides use the same room and Avatar ID. |
-| `INVALID_PROTOCOL_INFO` | Corrupted or inconsistent protocol metadata on the stream. | Stop playback, check server version alignment, and reconnect. |
+| `LIVEKIT_METADATA_PERMISSION_REQUIRED` | Viewer JWT lacks `canUpdateOwnMetadata: true`. | Re-issue token with `canUpdateOwnMetadata: true`. |
+| `LIVEKIT_ATTRIBUTE_WRITE_FAILED` | Writing `spatius.rx_protocols` attribute failed. | Verify room connectivity and token grants, then reconnect. |
+| `UNSUPPORTED_PROTOCOL` | Client and server protocol versions do not overlap. | Upgrade both `@alpha` packages together. |
+| `PROTOCOL_INFO_TIMEOUT` | No protocol metadata arrived within 3 seconds. | Confirm the server started `model="spectrum"` in the same room. |
+| `INVALID_PROTOCOL_INFO` | Corrupted protocol metadata on stream. | Stop playback, verify version alignment, and reconnect. |
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Emotions and listening" icon="face-smile" href="/persona/emotions-and-listening" />
-  <Card title="LiveKit agent setup" icon="server" href="/livekit-agents/server#use-a-spectrum-avatar" />
-  <Card title="Troubleshooting" icon="wrench" href="/resources/troubleshooting" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="LiveKit Agent setup" icon="server" href="/livekit-agents/server#use-a-spectrum-avatar" />
+  <Card title="Client errors" icon="triangle-exclamation" href="/resources/client-error" />
 </CardGroup>

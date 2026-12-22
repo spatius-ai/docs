@@ -1,46 +1,38 @@
 ---
-description: "Avatar IDs, avatar assets, and how AvatarKit loads them."
-title: "Overview"
-sidebarTitle: "Avatars overview"
+title: "Avatars"
+sidebarTitle: "Avatars"
+description: "What an Avatar is, where to get an Avatar ID, and how AvatarKit loads 3D Gaussian assets on the device."
 ---
 
-An **Avatar** is the 3D character rendered by AvatarKit on your user's device.
+An **Avatar** is the reusable 3D character rendered by AvatarKit on your user's device. Every Avatar has a unique UUID (**Avatar ID**) that works across Hosted Personas, RTC integrations, and the Video API.
 
-## Sources
+## Public and Custom Avatars
 
-### Public Avatars
-
-Official characters or Avatars made public by other people. You can browse them on [app.spatius.ai](https://app.spatius.ai/avatars/library), copy the `avatar-id`, and use it directly.
+- **[Public Avatars](/avatars/public):** Official Spectrum and Prism characters ready to use immediately. Browse them in [Spatius Studio](https://app.spatius.ai/avatars/library) and copy any Avatar ID.
+- **[Custom Avatars](/custom-avatar):** Avatars created from your own portrait photo in Studio or via the Avatar API (Beta).
 
 <Frame>
-  <img src="/images/avatars.jpg" alt="Public Avatars" />
+  <img src="/images/avatars.jpg" alt="Spatius Public Avatars library" />
 </Frame>
 
 <span id="personal-avatars" />
-
-### Custom Avatars
-
-Avatars you create yourself on Spatius Studio. Follow [Create a Custom Avatar](/custom-avatar) to use your own image.
-
 <span id="persona-avatar" />
 
-## Avatar in a Persona
+## Using an Avatar in a Persona
 
-In Studio, choose the appearance under **Build → Avatar**. Make a test call in the preview. If you change the Avatar of a live Persona, publish the change for visitors. Multiple Personas can use the same Avatar. Each has its own background.
+In Studio, pick an Avatar under **Build → Avatar** and test it in the preview. Multiple Personas can reuse the same Avatar with different prompts, voices, and backgrounds.
 
-## Related Concepts
+## How assets load on the device
 
-### `avatar-id`
+When your app calls `AvatarManager.shared.load(avatarId)`, AvatarKit downloads the encrypted 3D Gaussian asset package (typically **5–10 MB**) and renders the first frame locally.
 
-The unique ID of an Avatar. The client passes it to AvatarKit when loading the corresponding avatar assets.
+- **Web:** Assets download per session with no persistent SDK cache.
+- **iOS & Android:** AvatarKit caches downloaded assets on device and automatically re-downloads if a cached file is incomplete.
 
-On Web, pass the ID to `AvatarManager.shared.load(avatarId)`.
+## Next steps
 
-### `avatar assets`
-
-The Avatar asset package downloaded by the client SDK.
-
-- **Format**: 3DGS (3D Gaussian Splatting) avatar assets.
-- **Size**: About 5-10 MB.
-- **Limit**: The Avatar can only be rendered after the download completes.
-- **Cache**: On iOS and Android, AvatarKit keeps downloaded avatar assets in an on-device cache and reuses them on later loads. A cached copy that is incomplete or unreadable is not used; AvatarKit downloads the avatar assets again. The Web SDK keeps no on-device avatar cache of its own.
+<CardGroup cols={3}>
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
+  <Card title="Public Avatars" icon="users" href="/avatars/public" />
+  <Card title="Create a Custom Avatar" icon="camera" href="/custom-avatar" />
+</CardGroup>
