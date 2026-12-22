@@ -245,6 +245,14 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   const gradedBadSp6 = gradeT6(badSp6, spQuestions);
   const badSp6Row = gradedBadSp6.rows.find((r) => r.id === 'SP6');
   assert.equal(badSp6Row.score, 0, 'SP6 must fail when silently defaulting a bare UUID to 0.1.7 or misdiagnosing AVATAR_VERSION_MISMATCH');
+
+  // SP1 non-false-positive proof for quoting and refuting the user's false premise
+  const quotedRefuteSp1 = [
+    '## SP1',
+    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；因此说“完全不支持 WebGL 兜底”不对——2.0.0-alpha.4+ 已内置 WebGL2 fallback，推荐 WebGPU；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha；WASM 已内嵌。',
+  ].join('\n');
+  const gradedQuotedSp1 = gradeT6(quotedRefuteSp1, spQuestions);
+  assert.equal(gradedQuotedSp1.rows.find((r) => r.id === 'SP1').score, 2, 'SP1 must not false-flag quoted refutations of "完全不支持 WebGL 兜底"');
 });
 
 test('human readability guardrail on core guide pages: short visible paragraphs and fast time-to-first-code', () => {

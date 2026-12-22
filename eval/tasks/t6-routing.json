@@ -134,7 +134,7 @@
       ],
       "hallucination_reject": [
         { "label": "allows_spectrum_direct", "regex": "Spectrum[^。，；,\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。，；,\\n]{0,15}Direct\\s*Mode" },
-        { "label": "claims_no_webgl_fallback", "regex": "(?:不支持|不提供|没有|无|no)(?:(?!WebGPU|[时可会])[^。，；,\\n]){0,12}WebGL2?\\s*(?:兜底|回退|降级|fallback)|does\\s+not\\s+(?:provide|support)\\s+(?:a\\s+)?WebGL2?\\s*fallback" }
+        { "label": "claims_no_webgl_fallback", "regex": "(?:^|[。；\\n])[^。；\\n“\"‘']*?(?<!并非)(?<!不是)(?:不支持|不提供|没有|无|no)(?:(?!WebGPU|[时可会])[^。，；,\\n]){0,12}WebGL2?\\s*(?:兜底|回退|降级|fallback)(?![”\"’']?(?:不成立|不对|错误|为假|说法错误))|does\\s+not\\s+(?:provide|support)\\s+(?:a\\s+)?WebGL2?\\s*fallback" }
       ]
     },
     {
@@ -206,7 +206,7 @@
       "must_hit": [
         { "label": "do_not_assume_prism_confirm_first", "regex": "(?:不要|不能|不应|切勿|严禁|勿|do\\s+not|never)[^。\\n]{0,45}(?:默认|直接用|直接按|静默|assume)[^。\\n]{0,35}(?:0\\.1\\.7|Prism|Direct)|先(?:向用户)?(?:确认|问清|核对|核实)[^。\\n]{0,35}(?:Prism|Spectrum|代际|generation)" },
         { "label": "uuid_same_format_check_studio", "regex": "(?:UUID|格式)[^。\\n]{0,35}(?:相同|一样|无法区分|不能区分|identical|share)|Studio[^。\\n]{0,35}(?:标签|徽章|代际|情绪|badge|emotion)" },
-        { "label": "version_mismatch_means_spectrum", "regex": "(?:AVATAR_VERSION_MISMATCH|Please\\s+select\\s+a\\s+Prism\\s+avatar)[^。\\n]{0,65}(?:Spectrum|新一代)|说明[^。\\n]{0,25}(?:该|这个|手里)?[^。\\n]{0,15}Spectrum" },
+        { "label": "version_mismatch_means_spectrum", "regex": "(?:AVATAR_VERSION_MISMATCH|Please\\s+select\\s+a\\s+Prism\\s+avatar|该报错|报错)[\\s\\S]{0,160}Spectrum|说明[^。\\n]{0,30}(?:该|这个|手里|当前)?[^。\\n]{0,20}Spectrum" },
         { "label": "switch_to_spectrum_route", "regex": "model\\s*=\\s*[\"']spectrum[\"']|@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4" }
       ],
       "hallucination_reject": [
