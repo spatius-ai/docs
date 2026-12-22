@@ -123,7 +123,7 @@ Choose your client, then [verify read access](#verify-read-access) before you en
 
 ## Verify read access
 
-Restart your client and run `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`. The `region` argument defaults to `us-west`. See [Regions](/api-reference/regions) for all supported values.
+Restart your client and run `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`. The region defaults to `us-west`. You can also specify `ap-northeast` or `cn-beijing`.
 
 A successful read leaves `permissions.videoCreate` and `permissions.avatarCreate` at `"unknown"`. It does not confirm creation access.
 
