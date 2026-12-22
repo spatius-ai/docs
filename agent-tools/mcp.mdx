@@ -79,27 +79,6 @@ Choose your client, then [verify read access](#verify-read-access) before you en
     }
     ```
   </Tab>
-  <Tab title="VS Code">
-    For the [Copilot runtime](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), edit `~/.copilot/mcp-config.json` (or `$COPILOT_HOME/mcp-config.json`) on the host running Copilot. Its portable configuration supports environment references in headers. It cannot use VS Code `inputs` or `${input:...}` prompts.
-
-    Start with just the connection check. Add other tool names to `tools` as needed.
-
-    ```json
-    {
-      "mcpServers": {
-        "spatius": {
-          "type": "http",
-          "url": "https://mcp.spatius.ai/mcp",
-          "headers": {
-            "X-App-ID": "${SPATIUS_APP_ID}",
-            "X-API-Key": "${SPATIUS_API_KEY}"
-          },
-          "tools": ["spatius_connection_info"]
-        }
-      }
-    }
-    ```
-  </Tab>
   <Tab title="Other clients">
     Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. Have your client inject exactly one of these formats on every request.
 
@@ -165,39 +144,7 @@ In `result.structuredContent`, inspect each entry in `avatars[]` for `spatius_op
 
 Never use an Avatar with `verifiedLive: false` or `usage: "preview_only"` for a paid video. A missing flag or `verifiedLive: true` alone does not establish Video API eligibility.
 
-## Use with Composio
-
-Connect Spatius as a **Custom Toolkit** in your project. Each user connects their own Studio credentials, even when the project shares the toolkit.
-
-1. In the [Composio Dashboard](https://dashboard.composio.dev), open **Toolkits**, create a custom toolkit for a remote MCP server, and name it **Spatius**. Use `https://mcp.spatius.ai/mcp` as the server URL.
-2. Choose **API key** authentication. Set the header name to `Authorization` and the prefix to `Bearer`. Save the toolkit and connect your account. Enter only `<appId>:<apiKey>` in the API key field. Composio stores the credential and adds the prefix.
-3. After the first account connects, check that Composio syncs 15 tools. Use the toolkit slug in the user's session and run the connection check. Composio assigns its own slugs to the tools.
-
-<Accordion title="Create the toolkit with the REST API">
-  Send this JSON body to `POST https://backend.composio.dev/api/v3.1/custom/toolkits`. Supply your Composio project key in the `x-api-key` header from a secret store. Keep `{{generic_api_key}}` literal for Composio to fill in per user.
-
-  Replace `<userId>` with a Composio user ID for a private toolkit (Pro plan), or use `"all"` to share the toolkit across the project. Choose the scope before creation.
-
-  ```json
-  {
-    "name": "Spatius",
-    "mcp_url": "https://mcp.spatius.ai/mcp",
-    "user_id": "<userId>",
-    "auth_schemes": [
-      {
-        "mode": "API_KEY",
-        "headers": { "Authorization": "Bearer {{generic_api_key}}" }
-      }
-    ]
-  }
-  ```
-
-  Save the returned slug. For a private toolkit, send the user to `connect_link.redirect_url`. For a shared toolkit, start the account connection in Composio. See [Custom MCP](https://docs.composio.dev/docs/extending-sessions/custom-mcp) for session setup and how to repeat a failed sync.
-</Accordion>
-
 ## Available tools
-
-These are the server's tool names.
 
 ### Discovery and job status
 
