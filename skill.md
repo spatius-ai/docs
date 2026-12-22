@@ -65,6 +65,7 @@ Start with these pages before answering implementation questions:
 | Need | Page |
 | --- | --- |
 | Compare integrations | `https://docs.spatius.ai/integrations/overview.md` |
+| Connect an AI assistant to the Spatius MCP Server | `https://docs.spatius.ai/agent-tools/mcp.md` |
 | Product architecture | `https://docs.spatius.ai/concepts/how-it-works.md` |
 | Direct Mode authentication | `https://docs.spatius.ai/api-reference/auth.md` |
 | Demo matrix | `https://docs.spatius.ai/resources/demo-projects.md` |
