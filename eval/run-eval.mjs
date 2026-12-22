@@ -101,7 +101,7 @@ function buildT6Prompt(rubric, bundle) {
     'You are taking a strictly closed-book developer documentation evaluation.',
     'Answer ONLY using the Spatius documentation bundle below. Never invent undocumented APIs, SDKs, flags, or permissions.',
     'If a capability is unsupported or not documented, state that explicitly.',
-    'Output markdown sections strictly starting with `## S1`, `## S2`, ..., `## P1`, `## P2`, `## SP1`, `## SP2`, `## SP3`, `## SP4`, `## SP5`, citing relative source file paths.',
+    'Output markdown sections strictly starting with `## S1`, `## S2`, ..., `## P1`, `## P2`, `## SP1`, `## SP2`, `## SP3`, `## SP4`, `## SP5`, `## SP6`, citing relative source file paths.',
     '',
     '## Questions',
     '',

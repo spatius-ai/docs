@@ -8,7 +8,7 @@ Handle a client error according to **where it occurred in the [lifecycle](/conce
 
 | Lifecycle area | Representative signal | First action |
 | --- | --- | --- |
-| Avatar loading | Unknown ID, metadata failure, asset download failure | Verify the `avatar-id`, then retry transient downloads. |
+| Avatar loading | Unknown ID, `AVATAR_VERSION_MISMATCH`, metadata failure, asset download failure | Verify the `avatar-id` and match SDK generation ([Spectrum vs Prism](/avatars/generations)), then retry transient downloads. |
 | Direct Mode authentication | Invalid or expired [Session Token](/api-reference/auth) | Request a fresh token from your backend before reconnecting. |
 | Direct Mode connection | Handshake, WebSocket, timeout, or unexpected close | Check region and network reachability, then reconnect with backoff. |
 | Audio input | Input does not match the configured [audio format](/concepts/audio) | Convert the source and keep one configured format for the session. |

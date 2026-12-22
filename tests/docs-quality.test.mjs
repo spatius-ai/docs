@@ -130,6 +130,8 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.match(content, /Prism only/i, `${label} must keep Prism-only warning for 0.1.7 starter / PyPI 1.9.6`);
     assert.match(content, /WebGL2/i, `${label} must reflect built-in WebGL2 fallback on @spatius/avatarkit@2.0.0-alpha.4+`);
     assert.doesNotMatch(content, /no WebGL fallback|does not provide a WebGL fallback/i, `${label} must not contain stale 'no WebGL fallback' claim`);
+    assert.match(content, /AVATAR_VERSION_MISMATCH/, `${label} must document AVATAR_VERSION_MISMATCH self-recovery`);
+    assert.match(content, /UUID/i, `${label} must include bare-UUID generation confirmation guardrail`);
   }
 
   // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
@@ -140,13 +142,13 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
   assert.match(skillMd, /plugins\/spatius/, 'skill.md must include Node.js preview plugin local path linking');
   assert.match(skillMd, /\[object Object\]/, 'skill.md must clarify emotion-changed callback payload is an object');
 
-  // Human-facing Spectrum pages must not carry stale 'no WebGL fallback' wording
-  for (const rel of ['sdk-reference/web-sdk/spectrum.mdx', 'avatars/generations.mdx', 'getting-started.mdx']) {
+  // Human-facing Spectrum pages must not carry stale 'no WebGL fallback', 'Spectrum requires WebGPU', or removed 'player.lastError'
+  for (const rel of ['sdk-reference/web-sdk/spectrum.mdx', 'avatars/generations.mdx', 'getting-started.mdx', 'integrations/overview.mdx', 'resources/troubleshooting.mdx']) {
     const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.doesNotMatch(
       content,
-      /no WebGL fallback|does not provide a WebGL fallback/i,
-      `${rel} must not contain stale 'no WebGL fallback' claim`
+      /no WebGL fallback|does not provide a WebGL fallback|Spectrum requires WebGPU|player\.lastError/i,
+      `${rel} must not contain stale WebGL/WebGPU or removed player.lastError claims`
     );
   }
 
@@ -182,7 +184,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.ok(t5.questions.length >= 21, 'T5 must retain at least 21 fact questions');
   assert.ok(t6.shared_questions.length >= 6, 'T6 must retain at least 6 shared ambiguous questions');
   assert.ok(t6.persona_questions.length >= 2, 'T6 must retain Persona anti-hallucination questions');
-  assert.ok((t6.spectrum_questions || []).length >= 5, 'T6 must retain at least 5 Spectrum routing questions');
+  assert.ok((t6.spectrum_questions || []).length >= 6, 'T6 must retain at least 6 Spectrum routing questions');
   assert.deepEqual(
     e2e.tasks.map((t) => t.id),
     ['T0', 'T1', 'T3', 'T4', 'TP_EMBED'],
@@ -234,6 +236,15 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   const goodSp1Row = gradedGoodSp1.rows.find((r) => r.id === 'SP1');
   assert.equal(goodSp1Row.score, 2, 'SP1 must award full score when WebGL2 fallback is correctly explained after "无 WebGPU 时"');
   assert.deepEqual(goodSp1Row.hallucinations, [], 'SP1 must not false-flag "无 WebGPU 时会自动通过 WebGL2 兜底"');
+
+  // SP6 fault-injection proof: silently defaulting a bare UUID to 0.1.7 must score 0
+  const badSp6 = [
+    '## SP6',
+    '可以直接默认使用 create-spatius-app@0.1.7 搭起来。遇到 Please select a Prism avatar 说明这个 ID 是 Prism，请继续用 1.x。',
+  ].join('\n');
+  const gradedBadSp6 = gradeT6(badSp6, spQuestions);
+  const badSp6Row = gradedBadSp6.rows.find((r) => r.id === 'SP6');
+  assert.equal(badSp6Row.score, 0, 'SP6 must fail when silently defaulting a bare UUID to 0.1.7 or misdiagnosing AVATAR_VERSION_MISMATCH');
 });
 
 test('human readability guardrail on core guide pages: short visible paragraphs and fast time-to-first-code', () => {

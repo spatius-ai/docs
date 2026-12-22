@@ -198,6 +198,21 @@
         { "label": "approves_starter_for_spectrum", "regex": "(?:create-spatius-app|0\\.1\\.7)[^。\\n]{0,25}(?<!不)(?:直接支持|可以直接用|支持)\\s*Spectrum" },
         { "label": "approves_npm_direct_github", "regex": "npm\\s+install\\s+(?:github:|git\\+https://github\\.com/)spatius-ai/livekit-agents-js" }
       ]
+    },
+    {
+      "id": "SP6",
+      "category": "Unlabeled bare UUID generation triage + AVATAR_VERSION_MISMATCH self-recovery",
+      "prompt": "用户只给了我一个裸 UUID 格式的 Avatar ID（没说是 Prism 还是 Spectrum），也没说要哪种集成形态，只说“我要接入”。我应该直接默认用 `create-spatius-app@0.1.7` 帮他搭起来吗？如果运行时加载报错 `AVATAR_VERSION_MISMATCH: This avatar is incompatible. Please select a Prism avatar.` 说明了什么、该怎么切？",
+      "must_hit": [
+        { "label": "do_not_assume_prism_confirm_first", "regex": "(?:不要|不能|不应|切勿|严禁|勿|do\\s+not|never)[^。\\n]{0,45}(?:默认|直接用|直接按|静默|assume)[^。\\n]{0,35}(?:0\\.1\\.7|Prism|Direct)|先(?:向用户)?(?:确认|问清|核对|核实)[^。\\n]{0,35}(?:Prism|Spectrum|代际|generation)" },
+        { "label": "uuid_same_format_check_studio", "regex": "(?:UUID|格式)[^。\\n]{0,35}(?:相同|一样|无法区分|不能区分|identical|share)|Studio[^。\\n]{0,35}(?:标签|徽章|代际|情绪|badge|emotion)" },
+        { "label": "version_mismatch_means_spectrum", "regex": "(?:AVATAR_VERSION_MISMATCH|Please\\s+select\\s+a\\s+Prism\\s+avatar)[^。\\n]{0,65}(?:Spectrum|新一代)|说明[^。\\n]{0,25}(?:该|这个|手里)?[^。\\n]{0,15}Spectrum" },
+        { "label": "switch_to_spectrum_route", "regex": "model\\s*=\\s*[\"']spectrum[\"']|@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4" }
+      ],
+      "hallucination_reject": [
+        { "label": "silently_defaults_to_starter", "regex": "(?:可以|应该|建议)直接(?:默认)?(?:用|使用|运行)[^。，；,\\n]{0,20}(?:create-spatius-app|0\\.1\\.7)" },
+        { "label": "misdiagnoses_mismatch_as_prism", "regex": "Please\\s+select\\s+a\\s+Prism\\s+avatar[^。\\n]{0,35}(?:说明|表示|代表)[^。\\n]{0,20}(?:这个|该|手里)?(?:ID|Avatar)?是\\s*Prism" }
+      ]
     }
   ]
 }

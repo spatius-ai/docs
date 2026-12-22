@@ -14,7 +14,7 @@ Every pull request that modifies Spatius documentation must satisfy three non-ne
 - **Closed-book QA and ambiguous-intent suites (`eval/tasks/`):**
   - `T0` (`e2e-specs.json`): credentials preparation guide across LiveKit, Direct Mode, and Video API.
   - `T5` (`t5-facts.json`): 21 factual and boundary questions covering billing, regions, audio format, retries, Persona, Spectrum, and rendering prerequisites.
-  - `T6` (`t6-routing.json`): 13 ambiguous, natural-language developer requests (`S1–S6`, `P1–P2`, `SP1–SP5`) that test route selection, runtime emotion strings, preview package installs, and anti-hallucination traps across Prism, Spectrum RTC, Direct Mode, Video API, native RTC boundaries, security rules, and hosted Persona embedding.
+  - `T6` (`t6-routing.json`): 14 ambiguous, natural-language developer requests (`S1–S6`, `P1–P2`, `SP1–SP6`) that test route selection, bare-UUID generation triage, `AVATAR_VERSION_MISMATCH` self-recovery, runtime emotion strings, preview package installs, and anti-hallucination traps across Prism, Spectrum RTC, Direct Mode, Video API, native RTC boundaries, security rules, and hosted Persona embedding.
   - `TP_EMBED` (`e2e-specs.json`): hosted Persona iframe integration check confirming `allow="microphone; autoplay"`, exact Origin rules, and zero fabricated SDK or `postMessage` APIs.
 
 ### Layer 2 — Private isolated end-to-end harness (before major releases)

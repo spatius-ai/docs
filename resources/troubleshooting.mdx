@@ -55,11 +55,19 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 **Fix.** Restore `avatarkitVitePlugin()` for Vite or `withAvatarkit` for Next.js. Serve the SIMD and non-SIMD assets at their expected paths. Reload and confirm that the requested file is a separate response with `200` and `Content-Type: application/wasm`. [Web toolchain](/sdk-reference/web-sdk/toolchain)
 
+### Avatar loading fails with `AVATAR_VERSION_MISMATCH`
+
+**Likely cause.** The Avatar ID belongs to the other generation (Prism vs Spectrum). Both generations use plain UUIDs, so a Spectrum ID fails on Prism `1.x` / `create-spatius-app@0.1.7` / Direct Mode, and a Prism ID fails on Spectrum `@alpha`.
+
+**Confirm.** Read the error detail: `"Please select a Prism avatar."` means your ID is a **Spectrum** Avatar loaded by a Prism client or worker; `"Please select a Spectrum avatar."` means your ID is a **Prism** Avatar loaded by a Spectrum client or worker.
+
+**Fix.** Match your SDK and route to the Avatar's generation. For a Spectrum ID, switch to [LiveKit Server (`model="spectrum"`)](/livekit-agents/server#use-a-spectrum-avatar) and [Web SDK Spectrum (`@alpha`)](/sdk-reference/web-sdk/spectrum). For a Prism ID, use stable `1.x` packages and default Prism `AvatarSession()` (see [Spectrum vs Prism](/avatars/generations)).
+
 ### Spectrum LiveKit connection fails with protocol or metadata permission errors
 
-**Likely cause.** The LiveKit viewer token is missing `canUpdateOwnMetadata: true`, the browser lacks WebGPU, or `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` are mismatched with `1.x` packages or a Prism session.
+**Likely cause.** The LiveKit viewer token is missing `canUpdateOwnMetadata: true`, the browser lacks WebGPU and WebGL2 support, or `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` are mismatched with `1.x` packages or a Prism session.
 
-**Confirm.** Inspect `player.on('error', ...)` or `player.lastError` for `LIVEKIT_METADATA_PERMISSION_REQUIRED`, `LIVEKIT_ATTRIBUTE_WRITE_FAILED`, `UNSUPPORTED_PROTOCOL`, `PROTOCOL_INFO_TIMEOUT`, or `INVALID_PROTOCOL_INFO`. Confirm `navigator.gpu` is available over HTTPS or `localhost`.
+**Confirm.** Inspect `player.on('error', ...)` for `LIVEKIT_METADATA_PERMISSION_REQUIRED`, `LIVEKIT_ATTRIBUTE_WRITE_FAILED`, `UNSUPPORTED_PROTOCOL`, `PROTOCOL_INFO_TIMEOUT`, or `INVALID_PROTOCOL_INFO`. Confirm WebGPU (recommended) or WebGL2 is available over HTTPS or `localhost`.
 
 **Fix.** Re-issue the LiveKit viewer JWT with `canUpdateOwnMetadata: true`, install matching `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` packages, and confirm the worker starts `AvatarSession(model="spectrum")` with a Spectrum Avatar ID. See [Web SDK Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors).
 

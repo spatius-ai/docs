@@ -26,6 +26,15 @@ The first skill covers integration and credentials. The second helps the assista
 
 ### Paste this task into your coding assistant
 
+**Start from an Avatar ID (any generation)**
+
+```text
+Integrate Spatius Avatar ID <YOUR_AVATAR_ID> using the docs at https://docs.spatius.ai
+(read /llms.txt and /skill.md first). Before writing code, confirm with me whether this
+Avatar is Spectrum or Prism and which route I want (hosted Persona, LiveKit/Agora voice
+agent, or Direct Mode), then follow the matching guide and verification checks.
+```
+
 **Hosted Persona**
 
 ```text
@@ -62,9 +71,9 @@ AvatarSession(model="spectrum"), register avatar.expression_tool() after avatar.
 and read runtime emotion strings from avatar.available_emotions / availableEmotions
 (current Spectrum Avatars return neutral, happy, sad, anger, surprise—never hardcode
 angry or surprised without checking). On the Web client, install @spatius/avatarkit@alpha
-(2.0.0-alpha.4+) and @spatius/avatarkit-rtc@alpha together (do not mix with 1.x), verify
-WebGPU over HTTPS/localhost, and subscribe to emotion-changed. Do not use Direct Mode or
-create-spatius-app@0.1.7 for Spectrum.
+(2.0.0-alpha.4+) and @spatius/avatarkit-rtc@alpha together (do not mix with 1.x), use
+WebGPU over HTTPS/localhost (recommended; WebGL2 fallback is included in 2.0.0-alpha.4+),
+and subscribe to emotion-changed. Do not use Direct Mode or create-spatius-app@0.1.7 for Spectrum.
 ```
 
 ### Apply the rules for the task you chose

@@ -14,6 +14,8 @@ For a hosted conversation, build a Persona in Studio, try a call and publish. Th
 
 ## Choose one path and check the result
 
+**Before generating code from a bare Avatar ID (UUID):** Prism and Spectrum Avatar IDs look identical as UUIDs. If a user gives only an Avatar ID and asks to integrate without stating its generation or route, do **not** silently default to `create-spatius-app@0.1.7`, Prism `1.x`, or Direct Mode—first confirm (1) **Spectrum vs Prism** (check the Avatar's generation badge or emotion controls in Studio) and (2) **hosted Persona vs LiveKit/Agora voice agent vs Direct Mode**.
+
 Start with [Choose how to integrate](https://docs.spatius.ai/integrations/overview.md). For an existing-agent integration, hear the agent answer before connecting the Avatar.
 
 | Task | Start here | Success looks like | Common error and correction |
@@ -80,6 +82,7 @@ Before deployment, follow the [production checklist](https://docs.spatius.ai/pro
 
 ## Common gotchas (Spectrum & Prism)
 
+- **Bare UUID generation triage & `AVATAR_VERSION_MISMATCH` self-recovery:** Prism and Spectrum Avatar IDs share the same UUID format. Never silently assume Prism when a user provides only a UUID. If runtime loading fails with `AVATAR_VERSION_MISMATCH`, treat it as a generation mismatch and switch routes immediately: `"This avatar is incompatible. Please select a Prism avatar."` means the ID is a **Spectrum** Avatar (switch to LiveKit `model="spectrum"`, preview plugin branch, and paired `@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha`—not `0.1.7` or Direct Mode); `"This avatar is incompatible. Please select a Spectrum avatar."` means the ID is a **Prism** Avatar (switch to stable `1.x` packages and default Prism `AvatarSession()`).
 - **Spectrum is RTC Mode only (and not `create-spatius-app@0.1.7`):** never wire Spectrum Avatars to Direct Mode or the `0.1.7` Prism starter. Direct Mode and `0.1.7` apply to Prism only.
 - **Spectrum LiveKit plugin preview install (before upstream release):** PyPI `livekit-plugins-spatius` (`1.9.6` / `2.0.0b3`) supports Prism only, and npm `@livekit/agents-plugin-spatius` is not yet published. Before upstream PRs merge, install Spectrum LiveKit plugins from the public preview branches in `/livekit-agents/server.md#install`.
 - **Forward-compatible `canUpdateOwnMetadata: true` on LiveKit viewer tokens:** published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce this grant or emit the five protocol negotiation error codes (`LIVEKIT_METADATA_PERMISSION_REQUIRED`, etc.), and no fixed enforcement rollout date is promised. Granting `canUpdateOwnMetadata: true` now is safe and keeps your token server forward-compatible if automatic `spatius.rx_protocols` negotiation rolls out later.

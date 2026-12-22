@@ -6,6 +6,8 @@ For a hosted conversation, build a Persona in Studio, try a call and publish. Th
 
 ## Instructions for AI agents
 
+- **Confirm Avatar generation before writing code (never assume Prism on a bare UUID):** Prism and Spectrum Avatar IDs share the same UUID format. If a user gives you only an Avatar ID and asks to integrate without naming its generation (Prism vs Spectrum) or route (hosted Persona, LiveKit/Agora voice agent, or Direct Mode), do **not** silently default to `create-spatius-app@0.1.7`, Prism `1.x`, or Direct Mode. First ask two brief questions: (1) is this Avatar **Spectrum** or **Prism** (the user can check its generation badge or emotion controls in Studio), and (2) which route do they want? If an integration hits **`AVATAR_VERSION_MISMATCH`**, treat it as a generation mismatch and switch routes immediately: `"Please select a Prism avatar"` means the ID is **Spectrum** (switch to LiveKit `model="spectrum"`, preview plugin branch, and paired `@alpha` Web packages), while `"Please select a Spectrum avatar"` means the ID is **Prism** (switch to stable `1.x` packages and default Prism `AvatarSession()`).
+
 - You must select one path and use its credentials, sample project, package locks, and readiness checks together.
 
 - Never put the Spatius API Key, LiveKit signing credentials, or Agora App Certificate in client code or a prompt.
