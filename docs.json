@@ -67,7 +67,8 @@
                 "pages": [
                   "direct-mode/client"
                 ]
-              }
+              },
+              "integrations/mcp"
             ]
           },
           {

@@ -37,6 +37,7 @@ words:
   - backend
   - boolean
   - composable
+  - Composio
   - config
   - Convo
   - convoai
@@ -100,6 +101,7 @@ words:
   - Serverside
   - shadcn
   - spatius
+  - Streamable
   - toolchain
   - tokenless
   - tts

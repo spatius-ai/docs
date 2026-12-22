@@ -1,0 +1,141 @@
+---
+title: "Spatius Remote MCP and Composio"
+sidebarTitle: "Remote MCP and Composio"
+description: "Connect an agent to the hosted Spatius MCP server, verify read access, and explore 15 tools for Avatars, videos, and SDK setup."
+---
+
+Use the Spatius Model Context Protocol (MCP) server from a [Composio Custom Toolkit](#connect-with-composio) or a [coding assistant](#connect-a-coding-assistant). You can look up Avatars and voices, check video jobs, or generate starter files without running a local server.
+
+## Endpoint and authentication
+
+Use **Streamable HTTP** and send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. The separate endpoint at `docs.spatius.ai/mcp` serves documentation searches.
+
+Get the App ID and API key from the same application in [Spatius Studio](https://app.spatius.ai). Choose **one** format for every request.
+
+| Client | HTTP headers |
+| --- | --- |
+| Single token | `Authorization: Bearer <appId>:<apiKey>` |
+| Separate headers | `X-App-ID: <appId>` and `X-API-Key: <apiKey>` |
+
+For raw HTTP requests, also send `Content-Type: application/json` and `Accept: application/json, text/event-stream`.
+
+<Warning>
+Use a dedicated Studio application so you can rotate its key independently. Keep credentials in a secret store and send them only in headers. Never put them in URLs, prompts, tool arguments, client-side code, or source control.
+</Warning>
+
+## Connect with Composio
+
+1. [Create a custom toolkit](https://docs.composio.dev/reference/api-reference/toolkits/postCustomToolkits) with the request body below. Replace `<userId>` with the Composio user ID for a private toolkit (Pro plan). To share the toolkit with everyone in the project, use `"all"` instead. Choose the scope before creation because you cannot change it later.
+
+   ```json
+   {
+     "name": "Spatius",
+     "mcp_url": "https://mcp.spatius.ai/mcp",
+     "user_id": "<userId>",
+     "auth_schemes": [
+       {
+         "mode": "API_KEY",
+         "headers": { "Authorization": "Bearer {{generic_api_key}}" }
+       }
+     ]
+   }
+   ```
+
+2. Save the returned toolkit slug. For a private toolkit, open the returned `connect_link.redirect_url`. For a shared toolkit, start the account connection for the user in Composio.
+3. In the **API key** field, enter only `<appId>:<apiKey>` using the Studio values. Leave `{{generic_api_key}}` in the template. Composio substitutes the value and adds the `Bearer` prefix.
+4. After the first account connects, check that Composio syncs **15 tools**. Include the returned toolkit slug in the user's session and [verify read access](#verify-read-access).
+
+See [Composio Custom MCP](https://docs.composio.dev/docs/extending-sessions/custom-mcp) for session configuration and how to repeat a failed sync with an active account.
+
+## Connect a coding assistant
+
+Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` in the environment that launches your assistant. Add the matching entry to your project configuration, then restart the assistant.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Use `.mcp.json` in the project root.
+
+    ```json
+    {
+      "mcpServers": {
+        "spatius": {
+          "type": "http",
+          "url": "https://mcp.spatius.ai/mcp",
+          "headers": {
+            "Authorization": "Bearer ${SPATIUS_APP_ID}:${SPATIUS_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Use `.cursor/mcp.json` in the project root.
+
+    ```json
+    {
+      "mcpServers": {
+        "spatius": {
+          "url": "https://mcp.spatius.ai/mcp",
+          "headers": {
+            "Authorization": "Bearer ${env:SPATIUS_APP_ID}:${env:SPATIUS_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Verify read access
+
+Ask your agent to run only `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`. The region defaults to `us-west`. You can also specify `ap-northeast` or `cn-beijing`.
+
+<Note>
+Tool discovery and read access do not confirm permission to create videos or Avatars. The check returns `"unknown"` for both creation permissions. Keep human approval enabled for paid operations and token issuance.
+</Note>
+
+## Available tools
+
+These are the server's tool names. Composio assigns its own slugs to the tools it syncs.
+
+### Discovery and job status
+
+| Tool | Purpose |
+| --- | --- |
+| `spatius_connection_info` | Check credentials, region, and read permissions. |
+| `spatius_options` | Find public and owned Avatars and curated video voices. Filter voices by language or gender. |
+| `spatius_avatar_list` | Page through public and owned Avatars. Follow `nextPageToken` even on empty pages. |
+| `spatius_avatar_get` | Look up an Avatar by ID, including its cover and background. |
+| `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
+| `spatius_avatar_job_get` | Poll an Avatar job by `jobId` every 5–10 seconds and retrieve the resulting `avatarId`. |
+| `spatius_video_list` | List video jobs by status and page. |
+| `spatius_video_get` | Check progress, billing, and errors. A successful job also returns a fresh, short-lived MP4 URL. |
+
+### Creation and session tokens
+
+| Tool | Purpose |
+| --- | --- |
+| `spatius_video_create` | Submit a paid video job with `avatarId` and exactly one of `audioUrl` or `script` (`text` and `voiceId`). Poll with `spatius_video_get` every 15 seconds. |
+| `spatius_avatar_create` | Create an Avatar from a portrait `imageUrl`. Confirm image rights first. This requires separate approval and reserves Avatar Creations quota. |
+| `spatius_session_token_create` | Issue a Direct Mode session token for a region. The default lifetime is 3,600 seconds. Keep the token out of logs and chat. |
+
+<Warning>
+Confirm cost and access before submitting a job. Never use preview-only Avatars for paid videos. Supply a UUID as `requestId` for each new video and save it with the request body. Never automatically resubmit a creation request.
+</Warning>
+
+### SDK and documentation
+
+| Tool | Purpose |
+| --- | --- |
+| `spatius_scaffold` | Generate starter files and commands for `web-livekit`, `web-agora`, `web-direct`, `ios`, or `android`. |
+| `spatius_integration_guide` | Get setup, audio, and lifecycle guidance for `livekit`, `agora`, `direct`, or `video-api`. |
+| `spatius_docs_search` | Search the public Spatius documentation. |
+| `spatius_docs_read` | Read a documentation page by its `.mdx` path. |
+
+## Troubleshooting
+
+- **Server unreachable** — Check `GET https://mcp.spatius.ai/healthz` for `ok`. This check does not verify credentials.
+- **401** — Remove query parameters and duplicate headers. Check the Studio pair, use one header format, and separate the Bearer values with a single colon.
+- **403 on Avatar creation** — Check enrollment and [API access restrictions](/api-reference/errors). Do not retry until you have access.
+- **Video submission timed out** — Check `spatius_video_list` first. If the outcome remains uncertain, [retry with the identical body and request ID](/api-reference/video-generation#access-and-safe-retries).
