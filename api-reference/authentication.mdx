@@ -13,7 +13,7 @@ Every Spatius API request must carry two headers:
 
 Both values come from your application in [Spatius Studio](https://app.spatius.ai), the same credentials you use for `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. The pair must match exactly: the API key must be the one bound to the given App ID, and the application's owner account must be active. Avatar creation requires separate enrollment. Video access is available by default, subject to plan and account restrictions. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits.
 
-The [Subscription API](/api-reference/subscription/get-account-subscription) uses the same header pair and returns the App owner's account-wide subscription. It does not require Avatar creation enrollment, a Studio login session, or a user ID parameter. Reading a subscription does not grant creation access.
+The [Subscription API](/api-reference/subscription/get-account-subscription) and [Credits API](/api-reference/credits/get-credit-balance) use the same header pair. Both read the App owner's account without a user ID, Studio login, or Avatar creation enrollment.
 
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.
@@ -32,19 +32,18 @@ curl --request POST 'https://console.spatius.ai/v1/open/avatars' \
   }'
 ```
 
-## CLI automation (pending release)
+## CLI automation
 
-The CLI's App-only read mode is pending release. To query your subscription, use a CLI release that supports this mode. A `404` does not mean your account is on the Free plan.
-
-Have your secret manager inject both `SPATIUS_APP_ID` and `SPATIUS_API_KEY` into the CLI process, then run:
+With a CLI release that supports these commands, have your secret manager inject both `SPATIUS_APP_ID` and `SPATIUS_API_KEY` into the CLI process. Run the first command for the plan and the second for the available balance:
 
 ```bash
 spatius subscription get
+spatius credits get
 ```
 
-For this command, the complete, valid, non-empty pair takes precedence over saved setup credentials. The CLI sends `X-App-ID` and `X-API-Key` without a Studio login, setup, saved profile, or Bearer header. Partial, empty, or malformed values fail before a request. Authentication or service failures do not fall back to saved credentials or Studio.
+The CLI uses the pair instead of saved credentials. It rejects incomplete or malformed values before sending a request. If the request fails, the CLI does not switch accounts or credentials.
 
-These variables configure the client process; they are not new backend environment variables or server configuration settings. Keep their values out of command arguments, shell history, logs, and repositories. With neither variable set, the CLI retains its existing authentication behavior. Custom Avatar lists still use Studio authentication. This mode does not enable App-only creation or video workflows, or interactive Bearer authentication for subscription queries.
+Keep credentials out of command arguments, shell history, logs, and repositories. If you omit both variables, these commands use the App selected during Studio setup.
 
 ## Authentication failures
 

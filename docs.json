@@ -182,6 +182,14 @@
             }
           },
           {
+            "group": "Credits API",
+            "icon": "coins",
+            "openapi": {
+              "source": "/openapi/credits-open-api.json",
+              "directory": "api-reference"
+            }
+          },
+          {
             "group": "Video API",
             "icon": "video",
             "pages": [

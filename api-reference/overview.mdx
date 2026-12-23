@@ -1,16 +1,17 @@
 ---
 title: "Spatius API"
 sidebarTitle: "Overview"
-description: "Create custom avatars, generate downloadable MP4 videos, and query your account's subscription with the Spatius API."
+description: "Create custom avatars, generate MP4 videos, and check your subscription and credit balance with the Spatius API."
 ---
 
-The Spatius API lets your backend create and manage avatars, generate downloadable videos from an existing Avatar and audio or a script, and query your account's current plan and entitlements.
+Use the Spatius API from your backend with an [App ID and API key](/api-reference/authentication).
 
 | API group | Input | Result |
 | --- | --- | --- |
 | Avatar API | Source image URL | A custom Avatar for SDK integrations. |
 | [Video API](/api-reference/video-generation) | Avatar ID and audio URL or script | An asynchronous job and a downloadable MP4. |
 | [Subscription API](/api-reference/subscription/get-account-subscription) | App credentials | Current plan, subscription status, entitlements, and pending cancellation or downgrade. |
+| [Credits API](/api-reference/credits/get-credit-balance) | App credentials | Available credits or an indication that credits are unlimited. |
 
 ```
 https://console.spatius.ai/v1/open
@@ -22,7 +23,7 @@ Avatar creation access requires enrollment through [Studio feedback](https://app
 
 ## Query your subscription
 
-`GET /subscription` reads the App owner's account-wide subscription without separate enrollment. It requires the subscription-query release in your environment. It returns the monthly credit allocation, not remaining credits or usage history. Manage subscription changes and purchases in [Studio](https://app.spatius.ai).
+`GET /subscription` returns the App owner's plan and monthly credit allocation. To check how many credits remain, use [`GET /credits`](/api-reference/credits/get-credit-balance). All Apps under the same account share the balance. Manage subscription changes and purchases in [Studio](https://app.spatius.ai).
 
 Replace the credential placeholders with the matching App ID and API key. Run this request on your backend only.
 
