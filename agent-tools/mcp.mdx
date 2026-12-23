@@ -1,7 +1,7 @@
 ---
 title: "Spatius MCP Server"
 sidebarTitle: "MCP Server"
-description: "Connect an AI assistant to Spatius to find Avatars and voices, check jobs, generate videos, and set up AvatarKit."
+description: "List your own Avatars, create Avatars and videos, and check job status."
 contextual:
   options:
     - copy
@@ -12,15 +12,15 @@ contextual:
     - grok
 ---
 
-Connect your agent to the hosted Spatius Remote MCP server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. V1 accepts only an App ID and API key in HTTP headers. It does not support browser sign-in (OAuth) or dynamic client registration (DCR).
+Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. Configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
 
 <Note>
-Use `mcp.spatius.ai/mcp` for these 15 tools. The documentation site's connection shortcuts install `docs.spatius.ai/mcp` for documentation search only.
+Use `mcp.spatius.ai/mcp` for eight tools based on the Avatar and Video OpenAPI specifications. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
 </Note>
 
 ## Before you start
 
-Create a dedicated application in [Spatius Studio](https://app.spatius.ai) so you can rotate its key independently. Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` from that same application in the environment that launches your client.
+Create a dedicated application in [Spatius Studio](https://app.spatius.ai) so you can rotate its key independently. Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` from that same application in the trusted environment that launches your MCP client.
 
 <Warning>
 If credentials are missing, ask the user to set the variables locally. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
@@ -28,7 +28,7 @@ If credentials are missing, ask the user to set the variables locally. Never ask
 
 ## Connect a client
 
-Choose your client, then [verify read access](#verify-read-access) before you enable any paid actions.
+Choose your client, then [verify read access](#verify-read-access). Review what the agent can read and [check costs](#costs-and-approvals) before submitting a job.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -94,7 +94,7 @@ Choose your client, then [verify read access](#verify-read-access) before you en
       "jsonrpc": "2.0",
       "id": 1,
       "method": "tools/call",
-      "params": { "name": "spatius_connection_info", "arguments": {} }
+      "params": { "name": "spatius_video_list", "arguments": { "pageSize": 1 } }
     }
     ```
   </Tab>
@@ -102,95 +102,113 @@ Choose your client, then [verify read access](#verify-read-access) before you en
 
 ## Verify read access
 
-Restart your client and run `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`.
+Restart your client and call `spatius_video_list` with `{"pageSize": 1}`. Initialization and `tools/list` check the credential format only. They cannot verify the App ID and key pair, quota, or account access.
 
-The tool echoes the `region` you pass (`us-west`, `ap-northeast`, or `cn-beijing`) and defaults to `us-west` if you omit it. It does not detect your account’s region.
+On success, `result.isError` is `false`. Check `result.structuredContent.pagination` and, if present, `result.structuredContent.jobs`. An empty page can still mean success. If `result.isError` is `true`, [check the tool error](#tool-errors).
 
-A successful read leaves `permissions.videoCreate` and `permissions.avatarCreate` at `"unknown"`. It does not confirm creation access.
+Success confirms only that read. Call `spatius_avatar_list` separately to check access to your own Avatars. Neither read confirms creation access.
 
 ## Prompts to try
 
 ```text
-Run only spatius_connection_info. Show the region used for this call and my read permissions.
+Read one page of my video jobs with spatius_video_list and pageSize 1. Make no other calls.
 ```
 
 ```text
-Show me available public Spatius Avatars and English voices for a demo. Flag preview-only Avatars. Do not create anything.
+List the Spatius Avatars I own and show their IDs. Do not create anything.
 ```
 
 ```text
-Show my queued and processing Spatius video jobs and summarize their progress.
+Show my queued and processing video jobs. Report progress.stage when available. Do not infer a percentage.
 ```
 
 ```text
-Generate a web-livekit starter and list the environment variable names I need. Leave all secrets blank.
-```
-
-```text
-Draft a product video. Show me the Avatar, voice, script, and estimated cost. Wait for my explicit approval before submitting.
+Draft a video request with my avatarId and either my audioUrl or a script with my text and voiceId.
+Link to the official video pricing page and wait for my explicit approval before submitting.
 ```
 
 ## Costs and approvals
 
 <Warning>
-Get explicit approval before creating a video or Avatar or issuing a session token. Never resubmit a creation request automatically.
+Get explicit human approval before creating a video or Avatar. The MCP server does not enforce this step. Never resubmit a creation request automatically.
 </Warning>
 
-- **Videos** — Check [video generation pricing](/pricing/video-generation) and confirm the account can use the selected Avatar and voice. Save a UUID as `requestId` with the original request body before submitting. If omitted, the server generates an ID that you may lose on timeout.
+- **Videos** — Check [video generation pricing](/pricing/video-generation). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
 - **Custom Avatars** — [Apply for access](https://app.spatius.ai/feedback/create), confirm image rights, and check [Avatar Creation pricing](/pricing/custom-avatar-creation). An accepted request reserves quota.
-- **Session tokens** — Return tokens only to the intended client. Keep them out of chat and logs.
 
-### Identify preview-only Avatars
-
-In `result.structuredContent`, inspect each entry in `avatars[]` for `spatius_options` and `spatius_avatar_list`, or the single `avatar` object for `spatius_avatar_get`.
-
-Never use an Avatar with `verifiedLive: false` or `usage: "preview_only"` for a paid video. A missing flag or `verifiedLive: true` alone does not establish Video API eligibility.
+Avatar list and detail calls cover Avatars owned by your account. For a public Avatar, copy its ID from [Studio](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering. For script input, supply a voice ID available to your speech service. There is no API-key voice list. If you lack a voice ID, use an audio URL instead.
 
 ## Available tools
 
-### Discovery and job status
+### Reads and job status
+
+For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as the next `pageToken`, even after an empty page. Keep the same `pageSize` and filters.
 
 | Tool | Purpose |
 | --- | --- |
-| `spatius_connection_info` | Check credentials and read permissions. Returns the supplied or default region. |
-| `spatius_options` | Find public and owned Avatars and curated video voices. Filter voices by language or gender. |
-| `spatius_avatar_list` | Page through public and owned Avatars. Pass any nonempty `pagination.nextPageToken` as `pageToken` on the next call, even after an empty page. |
-| `spatius_avatar_get` | Look up an Avatar by ID and retrieve available metadata. |
+| `spatius_avatar_list` | Page through Avatars your account owns. |
+| `spatius_avatar_get` | Look up one of your own Avatars by `avatarId`. |
 | `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
-| `spatius_avatar_job_get` | Poll an Avatar job by `jobId` every 5–10 seconds and retrieve the resulting `avatarId`. |
-| `spatius_video_list` | List video jobs by status and page. |
-| `spatius_video_get` | Check progress, billing, and errors. A successful job also returns a fresh, short-lived MP4 URL. |
+| `spatius_avatar_job_get` | Poll by `jobId` every 5–10 seconds. Use `job.avatarId` only after success. |
+| `spatius_video_list` | List video jobs by status and page across your account's apps and Studio. |
+| `spatius_video_get` | Check progress and errors. Billing fields may be absent. Only a successful, unexpired job can return a download link. Check `videoUrlExpiresAt` for link expiry. On `503`, repeat this read. |
 
-### Creation and session tokens
+Refreshing the link does not extend the retention deadline in `job.expiresAt`. Download the MP4 without App credentials.
 
-| Tool | Purpose |
-| --- | --- |
-| `spatius_video_create` | Submit a paid video job with `avatarId` and exactly one of `audioUrl` or `script` (`text` and `voiceId`). Use the optional `requestId` (UUID) for idempotent retries. Poll with `spatius_video_get` every 15 seconds. |
-| `spatius_avatar_create` | Create an Avatar from a portrait `imageUrl`. Confirm image rights first. This requires separate approval and reserves Avatar Creations quota. |
-| `spatius_session_token_create` | Issue a Direct Mode session token for a region. The default lifetime is 3,600 seconds. Keep the token out of logs and chat. |
-
-### SDK and documentation
+### Creation
 
 | Tool | Purpose |
 | --- | --- |
-| `spatius_scaffold` | Generate starter files and commands for `web-livekit`, `web-agora`, `web-direct`, `ios`, or `android`. |
-| `spatius_integration_guide` | Get setup, audio, and lifecycle guidance for `livekit`, `agora`, `direct`, or `video-api`. |
-| `spatius_docs_search` | Search the public Spatius documentation. |
-| `spatius_docs_read` | Read a documentation page by its `.mdx` path. |
+| `spatius_video_create` | Submit `avatarId` and exactly one of `audioUrl` or `script`. Include `script.text` and `script.voiceId` for scripts. Optional fields include `script.language` and `script.speed`. For retries, reuse the original `requestId` (optional UUID) and identical body. Poll with `spatius_video_get` about every 15 seconds. |
+| `spatius_avatar_create` | Create an Avatar from a portrait `imageUrl` and an optional `name`. Confirm image rights and access approval first. Acceptance reserves Avatar Creations quota. |
 
 ## Troubleshooting
 
 ### HTTP errors
 
+Transport errors return a non-2xx HTTP status and a JSON body such as `{"isError":true,"status":401,"stage":"transport"}`. The body status matches the HTTP status.
+
 - **401 or missing credentials** — Confirm both variables come from the same Studio application. If the client sends literal `${...}` references or omits a header, check its variable syntax and restart it from the configured environment. Desktop apps may not inherit shell variables. Remove query parameters and avoid mixing header formats.
 - **405 in a browser** — Opening `/mcp` sends a `GET`. Use a Streamable HTTP client that sends `POST`. For a health check, `GET https://mcp.spatius.ai/healthz` returns `ok` without testing credentials.
+- **400 or 413** — For `400`, check the request body, protocol version, and `tools/call` envelope. For `413`, keep the body within 512 KiB.
+- **403 or 404** — Check the `Origin` header for `403` and the endpoint path for `404`.
+- **502 or 504** — The server encountered a processing error or timed out before tool execution.
+
+### JSON-RPC errors
+
+Check for a top-level `error` before reading `result`. The MCP SDK can return HTTP `200` with a protocol error such as `{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}`. For HTTP `406`, check `Accept`. For `415`, check `Content-Type`. A successful `notifications/initialized` returns HTTP `202` with no body.
 
 ### Tool errors
 
-If a tool fails during execution, the HTTP response is `200` and `result.isError` is `true`. Check `result.structuredContent.status` for the tool error code.
+A failed tool call returns HTTP `200` with `result.isError` set to `true`. Read `isError`, `stage`, and `status` in `result.structuredContent`. The text in `result.content[0].text` contains the same JSON.
 
-- **402** — Check your video credit balance or remaining Avatar Creations in Studio before submitting a new job.
-- **403 on Avatar creation** — Check enrollment and [API access restrictions](/api-reference/errors).
-- **429** — Check rate limits and active jobs. Wait at least 15 seconds and let a job finish if you reached the concurrency limit.
-- **504 on video creation** — Check `spatius_video_list` first. If the job exists, follow it with `spatius_video_get`. Only after ruling out a duplicate and getting user approval, [retry with the original request ID and identical body](/api-reference/video-generation#access-and-safe-retries). If you lack the original `requestId` or cannot determine the outcome, stop.
-- **504 on Avatar creation** — Check `spatius_avatar_job_list` first. Follow an existing job with `spatius_avatar_job_get`. Avatar creation has no `requestId` for safe retries. If the outcome is unclear, stop and check with support.
+| Stage | Status | Meaning |
+| --- | --- | --- |
+| `validation` | `400` | Local input check failed. Inspect `fields` for field paths, `name` for an unknown tool, or `arguments` for an invalid object. |
+| `upstream` | API HTTP status | The API rejected the request. The server preserves the status even for non-JSON responses. |
+| `response` | `502` | The server could not safely return the response. It may contain invalid JSON, an unexpected structure, or sensitive data. |
+| `network` | `502` | The connection failed or the server refused a redirect. |
+| `timeout` | `504` | The call timed out or the caller canceled it. |
+
+For `upstream` and `response`, look for optional `error.code`, `error.message`, `error.requestId` (API body), and `xRequestId` (API `X-Request-ID` header) in `structuredContent`. The server includes only safe details. Both IDs identify requests for support. Neither replaces the video creation key.
+
+### Upstream status codes
+
+- **401** — Verify that the App ID and API key form a valid pair in Studio.
+- **402** — Check video credits (`insufficient_credits`) or Avatar Creations (`insufficient_avatar_units`).
+- **403** — Check [API access restrictions](/api-reference/errors), enrollment, whether video or Avatar creation is paused, and access to the selected Avatar.
+- **404** — Verify the ID and which account owns the resource.
+- **409** — Check the original job and compare the original request body with the retry. A different body can conflict with the same `requestId`.
+- **429** — Back off for `rate_limit_exceeded`. For `concurrency_limit_exceeded`, wait for an active job to finish.
+- **503 on video details** — Retry `spatius_video_get` to refresh the link. Do not create another video.
+
+### Failed jobs
+
+A successful read can return `job.status` of `failed`. Check `job.error` for `code`, `message`, and `retryable` when available. The server can omit unsafe details. Even if `retryable` is true, get human approval before submitting another job. For a terminal video failure, fix the cause and use a new UUID after approval.
+
+### Uncertain creation results
+
+Check existing jobs before considering any retry, including after a timeout. Never assume a missing list entry rules out a submission.
+
+- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/api-reference/video-generation#access-and-safe-retries).
+- **Avatar** — Check `spatius_avatar_job_list` and follow an existing job with `spatius_avatar_job_get`. Avatar creation has no retry key. Reconcile the outcome manually and contact support if it remains unclear.
