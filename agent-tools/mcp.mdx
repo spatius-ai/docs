@@ -87,7 +87,7 @@ Choose your client, then [verify read access](#verify-read-access) before you en
     | Single token | `Authorization: Bearer <appId>:<apiKey>` |
     | Separate headers | `X-App-ID: <appId>` and `X-API-Key: <apiKey>` |
 
-    For raw HTTP, also send `Content-Type: application/json` and `Accept: application/json, text/event-stream`. After MCP initialization, send this read-only request.
+    For raw HTTP, also send `Content-Type: application/json` and `Accept: application/json, text/event-stream`. After initialization, include `MCP-Protocol-Version` on every subsequent request. Set it to the negotiated version from `result.protocolVersion` in the `initialize` response. Then try this read-only request.
 
     ```json
     {
@@ -102,18 +102,20 @@ Choose your client, then [verify read access](#verify-read-access) before you en
 
 ## Verify read access
 
-Restart your client and run `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`. The region defaults to `us-west`. You can also specify `ap-northeast` or `cn-beijing`.
+Restart your client and run `spatius_connection_info` with `{}`. Expect `authenticated: true` and check `permissions.videoRead` and `permissions.avatarRead`.
+
+The tool echoes the `region` you pass (`us-west`, `ap-northeast`, or `cn-beijing`) and defaults to `us-west` if you omit it. It does not detect your account’s region.
 
 A successful read leaves `permissions.videoCreate` and `permissions.avatarCreate` at `"unknown"`. It does not confirm creation access.
 
 ## Prompts to try
 
 ```text
-Run only spatius_connection_info. Tell me my region and read permissions.
+Run only spatius_connection_info. Show the region used for this call and my read permissions.
 ```
 
 ```text
-Find three Avatars and English voices for a demo. Flag preview-only Avatars. Do not create anything.
+Show me available public Spatius Avatars and English voices for a demo. Flag preview-only Avatars. Do not create anything.
 ```
 
 ```text
@@ -150,9 +152,9 @@ Never use an Avatar with `verifiedLive: false` or `usage: "preview_only"` for a 
 
 | Tool | Purpose |
 | --- | --- |
-| `spatius_connection_info` | Check credentials, region, and read permissions. |
+| `spatius_connection_info` | Check credentials and read permissions. Returns the supplied or default region. |
 | `spatius_options` | Find public and owned Avatars and curated video voices. Filter voices by language or gender. |
-| `spatius_avatar_list` | Page through public and owned Avatars. Follow `nextPageToken` even on empty pages. |
+| `spatius_avatar_list` | Page through public and owned Avatars. Pass any nonempty `pagination.nextPageToken` as `pageToken` on the next call, even after an empty page. |
 | `spatius_avatar_get` | Look up an Avatar by ID and retrieve available metadata. |
 | `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
 | `spatius_avatar_job_get` | Poll an Avatar job by `jobId` every 5–10 seconds and retrieve the resulting `avatarId`. |
@@ -178,10 +180,17 @@ Never use an Avatar with `verifiedLive: false` or `usage: "preview_only"` for a 
 
 ## Troubleshooting
 
+### HTTP errors
+
 - **401 or missing credentials** — Confirm both variables come from the same Studio application. If the client sends literal `${...}` references or omits a header, check its variable syntax and restart it from the configured environment. Desktop apps may not inherit shell variables. Remove query parameters and avoid mixing header formats.
+- **405 in a browser** — Opening `/mcp` sends a `GET`. Use a Streamable HTTP client that sends `POST`. For a health check, `GET https://mcp.spatius.ai/healthz` returns `ok` without testing credentials.
+
+### Tool errors
+
+If a tool fails during execution, the HTTP response is `200` and `result.isError` is `true`. Check `result.structuredContent.status` for the tool error code.
+
 - **402** — Check your video credit balance or remaining Avatar Creations in Studio before submitting a new job.
 - **403 on Avatar creation** — Check enrollment and [API access restrictions](/api-reference/errors).
-- **405 in a browser** — Opening `/mcp` sends a `GET`. Use a Streamable HTTP client that sends `POST`. For a health check, `GET https://mcp.spatius.ai/healthz` returns `ok` without testing credentials.
 - **429** — Check rate limits and active jobs. Wait at least 15 seconds and let a job finish if you reached the concurrency limit.
-- **Video timeout** — Check `spatius_video_list` first. If the job exists, follow it with `spatius_video_get`. Only after ruling out a duplicate and getting user approval, [retry with the original request ID and identical body](/api-reference/video-generation#access-and-safe-retries). If you lack the original `requestId` or cannot determine the outcome, stop.
-- **Avatar timeout** — Check `spatius_avatar_job_list` first. Follow an existing job with `spatius_avatar_job_get`. Avatar creation has no `requestId` for safe retries. If the outcome is unclear, stop and check with support.
+- **504 on video creation** — Check `spatius_video_list` first. If the job exists, follow it with `spatius_video_get`. Only after ruling out a duplicate and getting user approval, [retry with the original request ID and identical body](/api-reference/video-generation#access-and-safe-retries). If you lack the original `requestId` or cannot determine the outcome, stop.
+- **504 on Avatar creation** — Check `spatius_avatar_job_list` first. Follow an existing job with `spatius_avatar_job_get`. Avatar creation has no `requestId` for safe retries. If the outcome is unclear, stop and check with support.
