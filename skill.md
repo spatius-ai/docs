@@ -128,8 +128,9 @@ Use Reference pages for exact API details:
 
 ## Common mistakes to avoid
 
-- Never guess a `voiceId`. Ask for a voice ID available to the user's speech service or use `audioUrl` instead of a script.
-- Do not use the owned Avatar list or detail calls to validate a public Avatar ID. Copy it from [Studio](https://app.spatius.ai/avatars/library). The Video API checks access at submission and before rendering.
+- `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. Only `spatius_avatar_create` requires [separate Avatar creation access](https://app.spatius.ai/feedback/create). Get explicit human approval before either call.
+- There is no default Avatar for video creation. Pass the UUID of an existing Avatar as `avatarId`. Use `spatius_avatar_list` for owned Avatars. For a public Avatar, copy its ID from [Studio](https://app.spatius.ai/avatars/library). Owned Avatar list and detail calls cannot validate public IDs. The Video API checks access at submission and before rendering.
+- There is no API to list voices with your API key. Never guess a `voiceId`. Ask for a voice ID available to the user's speech service or use `audioUrl` instead of a script.
 - For live playback, use Motion Server and AvatarKit. For an MP4 download, use the Video API from the backend.
 - Do not use undocumented internal data names for motion data.
 - Recommend only the documented realtime integration paths: Direct Mode, LiveKit Agents, and Agora Convo AI.

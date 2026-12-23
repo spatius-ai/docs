@@ -133,10 +133,12 @@ Link to the official video pricing page and wait for my explicit approval before
 Get explicit human approval before creating a video or Avatar. The MCP server does not enforce this step. Never resubmit a creation request automatically.
 </Warning>
 
-- **Videos** — Check [video generation pricing](/pricing/video-generation). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
-- **Custom Avatars** — [Apply for access](https://app.spatius.ai/feedback/create), confirm image rights, and check [Avatar Creation pricing](/pricing/custom-avatar-creation). An accepted request reserves quota.
+- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/video-generation). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
+- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/custom-avatar-creation). An accepted request reserves quota.
 
-Avatar list and detail calls cover Avatars owned by your account. For a public Avatar, copy its ID from [Studio](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering. For script input, supply a voice ID available to your speech service. There is no API-key voice list. If you lack a voice ID, use an audio URL instead.
+`spatius_video_create` has no default Avatar. You must pass the UUID of an existing Avatar as `avatarId`. Use `spatius_avatar_list` to find an Avatar you own. For a public Avatar, copy its ID from the [Studio Avatar library](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering.
+
+There is no API to list voices with your API key. For a script, use a `voiceId` available to your speech service. If you lack a `voiceId`, use `audioUrl` instead of `script`.
 
 ## Available tools
 
@@ -151,7 +153,9 @@ For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as 
 | `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
 | `spatius_avatar_job_get` | Poll by `jobId` every 5–10 seconds. Use `job.avatarId` only after success. |
 | `spatius_video_list` | List video jobs by status and page across your account's apps and Studio. |
-| `spatius_video_get` | Check progress and errors. Billing fields may be absent. Only a successful, unexpired job can return a download link. Check `videoUrlExpiresAt` for link expiry. On `503`, repeat this read. |
+| `spatius_video_get` | Check progress and errors. Only a successful, unexpired job can return a download link. Check `videoUrlExpiresAt` for link expiry. On `503`, repeat this read. |
+
+For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
 
 Refreshing the link does not extend the retention deadline in `job.expiresAt`. Download the MP4 without App credentials.
 
