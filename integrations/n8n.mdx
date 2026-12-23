@@ -12,12 +12,18 @@ Use n8n's built-in nodes today. Choose **MCP Client** to call a specific Spatius
 **Coming soon.** Spatius develops and maintains the official Spatius node for n8n, `@spatius/n8n-nodes-spatius`. The npm link will appear here after publication.
 </Note>
 
-Select **Spatius API** as the credential and enter your **App ID** and **API Key**. The planned node supports these operations.
+Select **Spatius API** and enter the **App ID** and **API Key** from the same application. The credential editor shows the App ID so you can identify the application. It keeps the API key masked.
+
+The credential test sends a read-only `GET /avatars?pagination.pageSize=1` request. It asks for at most one Avatar and creates no jobs. A successful test confirms Avatar list access only. It can succeed even if you own no Avatars.
+
+The planned node supports these operations.
 
 | Resource | Operations |
 | --- | --- |
 | Video | Create, Get Job, Get Many Jobs, Download |
 | Avatar | Create, Get, Get Many, Get Job, Get Many Jobs |
+
+To try a read-only operation, choose **Avatar → Get Many**, leave **Return All** off, and set **Limit** to `1`. The node maps this setting to the API's pagination parameters.
 
 For **Video → Create**, configure the following fields.
 
@@ -38,7 +44,7 @@ The node will also support use as an AI Agent tool. To connect an agent today, u
 
 ## Before you start
 
-Create a dedicated application in [Spatius Studio](https://app.spatius.ai). Save its matching [App ID and API key](/api-reference/authentication) in n8n credentials. Keep both values out of workflow JSON, prompts, tool arguments, and logs. Limit access to execution data, which can include private inputs and temporary download links.
+Create a dedicated application in [Spatius Studio](https://app.spatius.ai). Save its matching [App ID and API key](/api-reference/authentication) in n8n credentials. Keep the API key out of workflow JSON, prompts, tool arguments, logs, and screenshots. Redact the visible App ID before sharing screenshots. Limit access to execution data, which can include private inputs and temporary download links.
 
 - **Video** access is on by default, subject to your plan, balance, and account restrictions. You can use an existing Avatar without applying for Avatar creation. Queued and processing videos share your plan's active job limit across apps and Studio. The [creation limits](/api-reference/video-generation#limits) cap new jobs at 20 per minute, 200 per hour, and 2,000 per rolling 24 hours. Your account limits may be lower. Back off on HTTP `429`.
 - **Video generation** costs [300 credits per minute](/pricing/video-generation) at the standard rate. Add decoded audio and requested idle time, round up to a whole second, and multiply by 5 credits. Fixed transitions are free. Check `job.billingStatus` to confirm a refund.
@@ -82,7 +88,7 @@ Use one input item per execution. Start with **Manual Trigger** and add [HTTP Re
 
 ### 1. Save an API credential
 
-For **Create video** and **Get job** only, select **Authentication → Generic Credential Type → Custom Auth**. Paste the following into the [credential editor](https://docs.n8n.io/integrations/builtin/credentials/httprequest#using-custom-auth) and replace the placeholders there. Use this credential only for `https://console.spatius.ai/v1/open`. Disable redirects on both API requests.
+For **Create video** and **Get job**, select **Authentication → Generic Credential Type → Custom Auth**. Paste the following into the [credential editor](https://docs.n8n.io/integrations/builtin/credentials/httprequest#using-custom-auth) and replace the placeholders there. Use this credential only for `https://console.spatius.ai/v1/open`. Disable redirects on requests that use this credential.
 
 ```json
 {
@@ -92,6 +98,14 @@ For **Create video** and **Get job** only, select **Authentication → Generic C
   }
 }
 ```
+
+To check read access before creating a video, use a separate HTTP Request node with this credential. Set **Method** to **GET** and run only that node.
+
+```text
+https://console.spatius.ai/v1/open/avatars?pagination.pageSize=1
+```
+
+Use `pagination.pageSize=1` to request at most one Avatar. The query parameter `limit=1` does not restrict the number of results.
 
 ### 2. Create video
 
