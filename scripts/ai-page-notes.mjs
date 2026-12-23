@@ -25,6 +25,7 @@ export const AI_PAGE_NOTES = {
   'livekit-agents/quickstart': [
     'Spectrum vs Prism split: `create-spatius-app@0.1.7` pins Prism `1.x` packages and supports Prism Avatar IDs ONLY. For Spectrum Avatar IDs, use the Spectrum tab (preview plugin branch + `model="spectrum"` + Web `@alpha` packages).',
     'LiveKit Cloud does not host a default `spatius-agent` worker—always run your own Python/Node worker process alongside the token server.',
+    'Audio quality, latency & emotions: wire `silero.VAD.load()`, `noise_cancellation.BVC()` in `room_io.RoomOptions`, language-appropriate STT/TTS, nearby `SPATIUS_REGION`, and explicit system instructions to call `set_reply_expression` before every reply (or call `avatar.set_reply_expression(...)` programmatically to skip the extra LLM tool-call roundtrip).',
     'Prism `0.1.7` CLI gotcha: `--package-manager npm` requires `npm 11+` (Node 22 often ships with `npm 10`). Upgrade npm (`npm install -g npm@11`), pass `pnpm`/`bun`, or use the minimal Inference worker + Web client instead of copying raw templates (their scripts invoke `pnpm`). Use `npm install` rather than `npm ci`, and `uv sync --directory agent --frozen --extra dev`.',
   ],
   'livekit-agents/server': [
@@ -50,5 +51,14 @@ export const AI_PAGE_NOTES = {
   'direct-mode/quickstart': [
     'Direct Mode is Prism ONLY—never wire a Spectrum Avatar ID to Direct Mode.',
     'Web billing & autoplay rules: disable the Play button until `onFirstRendering`, `await view.controller.initializeAudioContext()` before `start()` inside a user click handler, reuse the 1-hour regional Session Token, and call `view.controller.close()` on `playing -> idle` for single-phrase pages so wall-clock billing stops.',
+  ],
+  'agora-convoai/overview': [
+    'Spectrum over Agora RTC works today on Web (`@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha` `AgoraProvider`) paired with `spatius-ai/ten-framework@feat/spatius-sdk-1-2` (`"model": "spectrum"`) or `spatius>=1.2.1` `AgoraTransportConfig`. Managed Agora Convo AI (`vendor: "spatius"`) and native iOS/Android remain Prism only.',
+  ],
+  'agora-convoai/client': [
+    'For Spectrum on Agora Web, install paired `@spatius/avatarkit@alpha` (`2.0.0-alpha.4+`) + `@spatius/avatarkit-rtc@alpha` (`2.0.0-alpha.3`) + `agora-rtc-sdk-ng`, register `avatarkitVitePlugin()`, wait for `onFirstRendering`, subscribe to `emotion-changed` (`change.state`, `change.emotion`), and wrap `connect`/`startPublishing` in `try/catch` cleanup. `AgoraProvider` automatically enables `ENABLE_VIDEO_SEI` and `ENABLE_FULL_LINK_AV_SYNC`. Native iOS and Android are Prism only.',
+  ],
+  'agora-convoai/ten-extension': [
+    'For Spectrum in TEN Framework, clone `spatius-ai/ten-framework@feat/spatius-sdk-1-2`, set `"spectrum_controls": true` and `"params.model": "spectrum"` (see example graph `spatius_spectrum_vad`). For custom Python backends without TEN, construct `session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` (synchronous), call `await session.init()` and `await session.start()`, then `await session.begin_reply(emotion)` before `await session.send_audio(pcm, end=...)`.',
   ],
 };

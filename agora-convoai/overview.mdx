@@ -1,50 +1,45 @@
 ---
 title: "Agora Convo AI Integration"
 sidebarTitle: "Overview"
-description: "Use Agora Convo AI and Spatius to build voice avatars."
+description: "Connect a Spectrum or Prism Avatar to an Agora RTC channel with TEN Framework, Convo AI, or the Spatius server SDK."
 ---
 
-import { AgoraConvoAiDiagram } from '/snippets/spatius-diagrams.jsx'
+import { AgoraConvoAiDiagram } from '/snippets/spatius-diagrams.jsx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
+Use this integration when your voice agent runs on Agora RTC or TEN Framework. Spatius streams synchronized audio and SEI motion data into your Agora channel, and AvatarKit renders the 3D Avatar locally on the user's device.
 
-Use this integration when you have an Agora voice agent or need to control its model and voice. If you want Spatius to run the conversation, start with a Persona.
+<BuildWithAiPrompt
+  title="Wire Agora + Spatius with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — confirms Spectrum vs Prism and wires AgoraProvider cleanly."
+  prompt="Integrate a Spatius Avatar over Agora RTC using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Spectrum (Web @alpha + TEN preview branch or spatius server SDK AgoraTransportConfig) or Prism (Web/iOS/Android + Convo AI or TEN). Keep SPATIUS_API_KEY and AGORA_APP_CERTIFICATE server-side, assign distinct Agora UIDs for user, agent, and avatar publisher, and wire AgoraProvider cleanly."
+/>
 
-## What you'll build
+## Spectrum vs Prism on Agora
 
-Add an Avatar to an Agora conversation that already works. Users on Web, iOS, and Android can hear the agent's reply and see the Avatar speak in sync. The [support matrix](/reference/sdk-capabilities#integration-support) lists the packaged providers.
+| Generation | Server options | Client platforms |
+| --- | --- | --- |
+| **Spectrum** *(Recommended · Web)* | [TEN Framework preview branch](/agora-convoai/ten-extension) (`model: "spectrum"`) or `spatius` server SDK (`AgoraTransportConfig`) | Web (`@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha` `AgoraProvider`) |
+| **Prism** *(GA · Multi-platform)* | [Agora Convo AI provider](/agora-convoai/convo-ai-agent) or [TEN Framework](/agora-convoai/ten-extension) | Web, iOS, and Android ([support matrix](/reference/sdk-capabilities#integration-support)) |
 
-## Before you start
-
-First test your voice agent without the Avatar. Join its channel with your existing client, allow the microphone, ask a question, and listen for the spoken answer. Agora's [test and validation steps](https://docs.agora.io/en/ai/build/build-server-client#test-and-validate) show how to check that the agent joined and receives speech. If you use Agora Agent Studio, you can also [test the agent there](https://docs.agora.io/en/ai/studio/quickstart). If the agent cannot answer, fix voice input and output first. If you have no agent and want to build your first Web conversation, use the starter.
-
-<SpatiusCredentials />
-
-## Steps
-
-1. Pick one backend. For an Agora Convo AI agent, configure the Spatius avatar provider. For an existing TEN graph, wire the TEN extension. Issue channel tokens on your backend and give each participant its own UID.
-2. Connect the client on your platform and check the channel, reply audio, and lip movements.
-
-## Architecture
+## How it works
 
 <Frame>
   <AgoraConvoAiDiagram />
 </Frame>
 
-The avatar provider or TEN extension sends avatar speech audio to Motion Server. AvatarKit receives synchronized audio and motion data from the Agora channel and renders the avatar locally.
+Your backend signs distinct Agora RTC tokens and UIDs for the user, voice agent, and Spatius avatar publisher. Motion Server publishes synchronized audio and video SEI motion frames into the channel, and `AgoraProvider` extracts them on the client.
 
-## Verify a reply
+## Setup order
 
-Join the channel from the client and ask a question. The client, agent, and Avatar publisher must share a channel and have distinct UIDs. Listen for one answer and watch the face speak in sync. If no answer arrives, check microphone publication and the participant tokens. If there is audio without a face, check the Avatar publisher, first frame and Web WASM response. See the client checks.
-
-## Before production
-
-Keep provider signing credentials on the backend. Test a fresh connection on your deployed client and review the [go-live checklist](/production/checklist). To replace the test face, create an Avatar from your photo.
+1. **Verify your voice agent first.** Confirm your agent answers in the Agora channel before adding an Avatar.
+2. **Connect the backend.** Configure the TEN extension (Spectrum or Prism), the Convo AI avatar provider (Prism), or a custom backend using `spatius` `AgoraTransportConfig`.
+3. **Connect the client.** Join the same channel with `AgoraProvider` on Web (`@alpha` for Spectrum, `1.x` for Prism) or iOS/Android (Prism), and complete the [Go-live checklist](/production/checklist) before shipping.
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Convo AI Agent" icon="robot" href="/agora-convoai/convo-ai-agent" />
-  <Card title="TEN Extension" icon="puzzle-piece" href="/agora-convoai/ten-extension" />
+  <Card title="TEN server" icon="puzzle-piece" href="/agora-convoai/ten-extension" />
+  <Card title="Convo AI server" icon="robot" href="/agora-convoai/convo-ai-agent" />
   <Card title="Client" icon="globe" href="/agora-convoai/client" />
 </CardGroup>

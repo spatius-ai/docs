@@ -19,7 +19,7 @@ Start with one question: **who should run the AI conversation?**
 | | Hosted Persona | LiveKit / Agora *(Recommended)* | Direct Mode |
 | --- | --- | --- | --- |
 | **Who runs STT / LLM / TTS?** | Spatius | Your voice agent | Your app supplies audio |
-| **Avatar generation** | **Spectrum** & Prism | **Spectrum** (LiveKit) & Prism (LiveKit, Agora) | Prism only |
+| **Avatar generation** | **Spectrum** & Prism | **Spectrum** (LiveKit & Agora Web) & Prism (LiveKit, Agora) | Prism only |
 | **Client setup** | Zero SDK (link or `<iframe>`) | AvatarKit + RTC adapter | AvatarKit core SDK |
 | **Client platforms** | Web | Web (Spectrum & Prism); iOS, Android (Prism Agora) | Web, iOS, Android, Flutter |
 | **Custom tools & UI events** | Static knowledge (40k chars), declarative iframe | Full backend tools, dynamic context, client callbacks | Full app control |
@@ -36,7 +36,7 @@ Start with one question: **who should run the AI conversation?**
 
 <CardGroup cols={2}>
   <Card title="LiveKit Agents" icon="plug" href="/livekit-agents/quickstart">Recommended developer path for **Spectrum** (emotions + listening) and Prism voice agents.</Card>
-  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an existing Agora Convo AI agent or TEN Framework graph on Web, iOS, or Android.</Card>
+  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an Agora RTC or TEN Framework voice agent (Spectrum Web `@alpha`; Prism Web, iOS, Android).</Card>
   <Card title="Direct Mode (Prism)" icon="waveform" href="/direct-mode/quickstart">Drive a Prism Avatar directly from your own 16-bit PCM audio stream or clips.</Card>
   <Card title="Video API (MP4)" icon="film" href="/video/generate">Submit an audio URL or script and download a lip-synced MP4—no client SDK required.</Card>
 </CardGroup>

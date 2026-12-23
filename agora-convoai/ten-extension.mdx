@@ -1,20 +1,57 @@
 ---
 title: "TEN Framework Extension"
-description: "Configure spatius_avatar_python in a TEN Framework graph."
+description: "Configure spatius_avatar_python for Spectrum or Prism in a TEN Framework graph over Agora."
 sidebarTitle: "TEN server"
 ---
 
 ## Before you start
 
-Use this backend after your agent answers a question in its channel. [Check the voice agent](/agora-convoai/overview#before-you-start). For a managed Convo AI agent, use the [avatar provider](/agora-convoai/convo-ai-agent).
+Use this backend after your TEN voice agent answers in its Agora channel. For a managed Convo AI agent (Prism), use the [Convo AI provider](/agora-convoai/convo-ai-agent).
 
-### Get your credentials
+Prepare your [Spatius credentials](/credentials#spatius-studio) plus your Agora App ID and App Certificate. Keep `SPATIUS_API_KEY` and `AGORA_APP_CERTIFICATE` on the server only.
 
-Prepare your [Spatius credentials](/credentials#spatius-studio) and the App ID and certificate from step 1 of Agora credentials. Keep the Spatius API Key and Agora App Certificate in the TEN environment. The graph below configures speech itself and needs no published Pipeline ID.
+## Configure `spatius_avatar_python`
 
-## Configure
+<Tabs>
+<Tab title="Spectrum (Preview branch)">
 
-```json
+Spectrum support (`model: "spectrum"`, per-reply emotions, and VAD listening events) is available on the public preview branch `spatius-ai/ten-framework@feat/spatius-sdk-1-2` (example graph: `spatius_spectrum_vad`).
+
+```bash
+git clone --depth 1 --branch feat/spatius-sdk-1-2 https://github.com/spatius-ai/ten-framework.git
+```
+
+Set `spectrum_controls: true` and `params.model: "spectrum"` on the `spatius_avatar_python` node:
+
+```json title="property.json (node excerpt)"
+{
+  "type": "extension",
+  "name": "avatar",
+  "addon": "spatius_avatar_python",
+  "property": {
+    "channel": "your-agora-channel",
+    "spectrum_controls": true,
+    "params": {
+      "model": "spectrum",
+      "spatius_api_key": "${env:SPATIUS_API_KEY|}",
+      "spatius_app_id": "${env:SPATIUS_APP_ID|}",
+      "spatius_avatar_id": "${env:SPATIUS_AVATAR_ID|}",
+      "agora_appid": "${env:AGORA_APP_ID}",
+      "agora_appcert": "${env:AGORA_APP_CERTIFICATE|}",
+      "agora_uid": "${env:SPATIUS_AGORA_UID|5678}",
+      "agora_token": "${env:SPATIUS_AGORA_TOKEN|}",
+      "sample_rate": 16000
+    }
+  }
+}
+```
+
+Building a custom Python backend without TEN? Create `session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` (`spatius>=1.2.1`, synchronous), call `await session.init()` and `await session.start()`, then `await session.begin_reply(emotion)` before `await session.send_audio(pcm, end=...)`.
+
+</Tab>
+<Tab title="Prism (GA)">
+
+```json title="property.json (params)"
 {
   "params": {
     "spatius_api_key": "${env:SPATIUS_API_KEY|}",
@@ -32,11 +69,14 @@ Prepare your [Spatius credentials](/credentials#spatius-studio) and the App ID a
 }
 ```
 
-Provide either `agora_token` or `agora_appcert`. Keep the App Certificate on the backend, give the avatar publisher its own UID, and match `sample_rate` to the TTS output. See [Regions](/api-reference/overview#available-regions) for optional region values.
+</Tab>
+</Tabs>
+
+Provide either `agora_token` or `agora_appcert`, give the avatar publisher its own UID distinct from the user and agent, and match `sample_rate` to your TTS output. See [Regions](/api-reference/overview#available-regions) for optional region settings.
 
 ## Wire the graph
 
-Place `spatius_avatar_python` after the component that produces final avatar speech audio.
+Place `spatius_avatar_python` after the component that produces final avatar speech audio:
 
 | TEN input | Purpose |
 | --- | --- |
@@ -44,11 +84,9 @@ Place `spatius_avatar_python` after the component that produces final avatar spe
 | `data_in: tts_audio_end` | Marks the end of the current response. |
 | `cmd_in: flush` | Interrupts the current response. |
 
-The extension and every client must join the same Agora channel. Give the avatar publisher, conversational agent, and each client a different UID. Generate client RTC tokens on your backend; never put the Agora App Certificate in the app.
-
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Client" icon="globe" href="/agora-convoai/client" />
-  <Card title="Audio" icon="waveform" href="/concepts/audio" />
+  <Card title="Agora client" icon="globe" href="/agora-convoai/client" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
 </CardGroup>
