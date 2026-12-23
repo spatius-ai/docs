@@ -1,10 +1,17 @@
 ---
 title: "Generate a Video"
 sidebarTitle: "Overview"
-description: "Turn an existing Avatar and audio or a script into a downloadable MP4."
+description: "Generate a transparent video for editing or an MP4 with a background image."
 ---
 
-Submit an Avatar ID and either an audio URL or a script, poll the job, and download the MP4 when it is ready. You can also supply a background image and control the output size, framing, color, and idle time.
+Submit an Avatar ID and either an audio URL or a script. Choose the output with `backgroundUrl`.
+
+| Goal | Request | Downloads from the job detail |
+| --- | --- | --- |
+| Add your own background later | Omit `backgroundUrl` | Transparent WebM (VP9) at `videoUrl` and transparent MP4 (HEVC) at `hevcVideoUrl` |
+| Get a finished video | Set `backgroundUrl` to a public image URL | One MP4 at `videoUrl` with the background applied |
+
+Both transparent formats come with one charge. For a solid background, supply an image of that color. An empty URL is invalid. If Spatius cannot load the image, the job fails.
 
 <Note>
 Use an [App ID and API key](/api-reference/authentication) from your account. Video API access is available by default, independently of Avatar creation access, subject to your plan, balance, and account restrictions. An administrator can suspend new video requests without removing access to existing jobs.
@@ -13,12 +20,12 @@ Use an [App ID and API key](/api-reference/authentication) from your account. Vi
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /v1/open/videos` | Accept a job and return `jobId`, `status`, and `createdAt`. |
-| `GET /v1/open/video-jobs/{jobId}` | Read progress, failure details, and a fresh download URL when ready. |
+| `GET /v1/open/video-jobs/{jobId}` | Read progress, failure details, and fresh download links when ready. |
 | `GET /v1/open/video-jobs` | List your account's jobs, newest first, with optional status filters. |
 
 ## Create, poll, and download
 
-This Bash example requires `curl`, `jq`, and `uuidgen`. Replace the credential and source URL placeholders. The source URL must return a supported audio file with the correct Content-Type.
+This Bash example generates a transparent video. It requires `curl`, `jq`, and `uuidgen`. Replace the App credentials, Avatar ID, and audio URL. To use a background image, add `backgroundUrl` to the request body.
 
 ```bash
 set -euo pipefail
@@ -50,7 +57,12 @@ while true; do
   case "$STATUS" in
     succeeded)
       DOWNLOAD_URL=$(jq -er '.videoUrl' <<< "$DETAIL")
-      curl --fail --location --show-error "$DOWNLOAD_URL" --output video.mp4
+      if HEVC_URL=$(jq -er '.hevcVideoUrl' <<< "$DETAIL"); then
+        curl --fail --location --show-error "$DOWNLOAD_URL" --output video.webm
+        curl --fail --location --show-error "$HEVC_URL" --output video-hevc.mp4
+      else
+        curl --fail --location --show-error "$DOWNLOAD_URL" --output video.mp4
+      fi
       break ;;
     failed|expired) exit 1 ;;
     *) sleep 15 ;;
@@ -58,7 +70,7 @@ while true; do
 done
 ```
 
-`avatarId` is required. Supply exactly one of `audioUrl` or `script`. Add `backgroundUrl`, `name`, or `video` settings when needed. The [Create a Video reference](/api-reference/videos/create-a-video) lists every field and response.
+For all request fields, see [Create a Video](/api-reference/videos/create-a-video).
 
 ## Access and safe retries
 
@@ -72,13 +84,9 @@ Apps owned by the same account share video jobs, retry keys, and limits. A job o
 | Same `requestId` and normalized input | Return the existing job's current status without counting another creation. |
 | Same `requestId`, different input | Return `409` with `conflict`. |
 
-Omitted `video.width`, `video.height`, and `video.fit` are distinct from explicit values for retry comparison. For example, omitting `video` and sending `video: {width: 1024, height: 1024, fit: "crop"}` with the same `requestId` returns `409`, even when both would produce the same output. Other omitted presentation settings remain equivalent to their documented defaults.
+Keep the UUID and body unchanged when retrying a timeout. Omitting `video.width` or `video.height` differs from setting it explicitly, even if the output size is the same. Changing the background also requires a new `requestId`.
 
-Keep the UUID and request body unchanged when retrying a timeout or uncertain response. To render again after a terminal failure, use a new UUID. The body field `requestId` is your retry key; `error.requestId` and the response header `X-Request-ID` identify an individual HTTP request for support.
-
-<Note>
-Requests accepted before the change to background-based sizing used fixed defaults for omitted dimensions and fit. Replaying one of those requests after the change can return `409` even with the original body. Check the existing job before choosing a new `requestId`, which creates another render.
-</Note>
+If a retry returns `409`, check the original job first. Use a new UUID to render again after a terminal failure. For support, `error.requestId` and the `X-Request-ID` response header identify an individual HTTP request.
 
 ## Media requirements
 
@@ -95,31 +103,39 @@ Keep source URLs accessible for the preparation window of up to **30 minutes**; 
 
 | Field in `video` | Default | Allowed values |
 | --- | --- | --- |
-| `width`, `height` | Derived from the background image when available; otherwise 1024 for each omitted dimension. See the sizing rules below. | Even integers from 64 to 1920; combined area at most 2,073,600 pixels. |
-| `fit` | `contain` when both dimensions are omitted and the background image's dimensions are available; otherwise `crop`. | `crop`, `contain` |
-| `backgroundColor` | `#000000` | Six-digit RGB hex color. |
-| `backgroundFit` | `cover` | `cover`, `contain`, `stretch` |
-| `leadInSeconds`, `leadOutSeconds` | 0 | Finite numbers from 0 to 10; additional idle time. |
+| `width`, `height` | From the image when available, otherwise 1024 per omitted dimension | Even integers from 64 to 1920, up to 2,073,600 pixels total |
+| `avatarPosition` | Center `{"x": 0.5, "y": 0.5}` | Each coordinate ranges from 0 to 1, measured from the top left |
+| `avatarScale` | 1 | 0.2 to 3, relative to the shorter side of the frame |
+| `backgroundFit` | `cover` | With an image only. `cover` fills the frame and crops the excess. `contain` shows the whole image with black bars. `stretch` resizes it to fill the frame. |
+| `leadInSeconds`, `leadOutSeconds` | 0 | 0 to 10 seconds of extra idle time each |
 
 ### Output sizing
 
-- **Omit both dimensions:** Spatius uses the background image's pixel dimensions when available. It scales oversized images down proportionally to fit the dimension and pixel-area limits, then rounds each dimension down to an even number, with a minimum of 64 pixels. An omitted `fit` becomes `contain`.
-- **Supply one dimension:** When the background image's dimensions are available, Spatius derives the missing dimension from its aspect ratio and applies the same even-number rounding and 64-pixel minimum. An omitted `fit` remains `crop`. The resulting dimensions must meet the limits; an invalid derived size can fail the job during preparation.
-- **Supply both dimensions:** Spatius uses those dimensions. An omitted `fit` remains `crop`.
-- **No background image, or its dimensions cannot be read:** Each omitted dimension falls back to 1024, and an omitted `fit` becomes `crop`.
+- **Without image dimensions**, each omitted value defaults to 1024. A transparent video defaults to 1024 × 1024.
+- **With an image**, omit both dimensions to use the image size. Spatius scales oversized images down proportionally. Supply one dimension to derive the other from the image's aspect ratio. Spatius rounds derived sizes down to even numbers with a minimum of 64 pixels. An invalid derived size can fail the job during preparation.
+- **With both dimensions set**, Spatius uses the requested size.
 
-An explicit `fit` always takes precedence. For example, a 1920 × 1080 background with `width`, `height`, and `fit` omitted produces a 1920 × 1080 video using `contain`. To request a fixed square output, send `video: {width: 1024, height: 1024, fit: "crop"}`.
-
-Opening and closing transitions are included even when additional idle time is zero. Output duration can therefore exceed audio duration, with timing rounded to video frames. Fixed transitions are not billable; user-specified idle time is billable. Spatius manages encoding settings.
+Fixed opening and closing transitions can make the video longer than the audio. Spatius bills additional idle time and excludes fixed transitions.
 
 ### Free composition
 
-Set `video.avatarPosition` or `video.avatarScale` to position the Avatar freely; either field overrides `fit`. Position `x` and `y` are fractions from 0 to 1 measured from the frame's top-left corner. When only scale is supplied, the center is `(0.5, 0.5)`. Scale ranges from 0.2 to 3 and defaults to 1 when only position is supplied.
+The Avatar occupies a square with side length `min(width, height) × avatarScale`. Set both `x` and `y` to place its center. If you supply a position but omit a coordinate, that coordinate defaults to 0. Spatius crops anything outside the frame.
 
-The square Avatar layer has side length `min(width, height) × avatarScale`. Its center is `(x × width, y × height)`; content outside the frame is cropped. Omitting both fields preserves the existing `fit` behavior.
+This request places the Avatar on the right side of a 1920 × 1080 video and applies a background image.
 
 ```json
-{"video":{"width":1920,"height":1080,"avatarPosition":{"x":0.73,"y":0.5},"avatarScale":0.9}}
+{
+  "avatarId": "d385dd22-9200-4806-94a0-dce464ca916d",
+  "audioUrl": "https://example.com/media/speech.wav",
+  "backgroundUrl": "https://example.com/media/studio.jpg",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "backgroundFit": "cover",
+    "avatarPosition": {"x": 0.73, "y": 0.5},
+    "avatarScale": 0.9
+  }
+}
 ```
 
 ## Script input
@@ -128,8 +144,8 @@ Instead of `audioUrl`, send `script.text` and `script.voiceId`. Text must be non
 
 ```json
 {
-  "avatarId": "<your-avatar-id>",
-  "script": {"text": "Welcome to our product introduction.", "voiceId": "<your-voice-id>", "language": "en", "speed": 1.0},
+  "avatarId": "d385dd22-9200-4806-94a0-dce464ca916d",
+  "script": {"text": "Welcome to our product introduction.", "voiceId": "example-voice", "language": "en", "speed": 1.0},
   "video": {"width": 1920, "height": 1080}
 }
 ```
@@ -142,15 +158,15 @@ Speech synthesis runs asynchronously. Provider availability, voice support, and 
 | --- | --- |
 | `queued` | Accepted and waiting to start. |
 | `processing` | Preparing media or rendering. Inspect `job.progress.stage`. |
-| `succeeded` | MP4 ready; the detail response includes `videoUrl` and `videoUrlExpiresAt`. |
+| `succeeded` | Read the download links at the top level of the detail response. |
 | `failed` | Terminal failure; inspect `job.error`. No new render starts automatically. |
 | `expired` | Output has expired, or a submission remained unresolved for seven days. |
 
 Poll every **15 seconds**. Progress stages describe work, not percentages or completion estimates. [List Video Jobs](/api-reference/video-jobs/list-video-jobs) accepts repeated filters such as `statuses=queued&statuses=processing` and uses the [shared pagination rules](/api-reference/errors#pagination). List responses contain summaries without download links.
 
-Output is currently retained for **30 days after successful generation**. Use `job.expiresAt` as the retention deadline. Detail reads return fresh links, valid for **up to 15 minutes**. Use `videoUrlExpiresAt` for the individual link; it can expire earlier than the retention deadline. Download without App authentication headers and save the MP4 in your own storage if you need it longer.
+Download files **without App credentials**. Earlier jobs with an opaque background still return a single MP4 at `videoUrl`. Check `videoUrlExpiresAt` for the primary link and `hevcVideoUrlExpiresAt` for the HEVC link. Each link lasts up to **15 minutes**. If a link expires or a refresh returns `503`, repeat the detail request. The job remains successful.
 
-If a link refresh returns `503`, retry the detail request; the saved job remains successful. After output expiry, the job returns `expired` without a link, while history remains available. Refreshing a link does not extend retention.
+Spatius keeps files for **30 days after successful generation**. Refreshing a link does not extend `job.expiresAt`. Save the files before that deadline. Expired jobs remain in history without download links.
 
 ## Job errors
 
