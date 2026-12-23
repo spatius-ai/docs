@@ -157,7 +157,7 @@ For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as 
 
 For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
 
-Refreshing the link does not extend the retention deadline in `job.expiresAt`. Download the MP4 without App credentials.
+Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-a-video-job). Refreshing links does not extend `job.expiresAt`.
 
 ### Creation
 

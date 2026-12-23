@@ -22,7 +22,7 @@ Ask only for missing details. Never ask the user to paste an API key into chat.
 | Try a complete scenario locally | Run [spatius-scenario-demo](https://github.com/spatius-ai/spatius-scenario-demo). Its backend has no authentication. Keep it local for testing. |
 | Add a live Avatar to an existing app | Choose the integration below and install the SDK for the target platform. |
 | Look up an Avatar, create an Avatar or video, or check a job now | Use the Spatius MCP Server. Get human approval before submitting a job. |
-| Add Avatar creation or downloadable MP4 generation to an app | Implement the asynchronous Avatar or Video API on the backend. |
+| Add Avatar creation or video generation to an app | Implement the asynchronous Avatar or Video API on the backend. |
 | Look up documentation | Search the documentation MCP server or open the relevant guide below. |
 
 For the scenario demo, follow the [Web](https://docs.spatius.ai/quickstarts/web-sdk.md),
@@ -174,7 +174,8 @@ For a video, prepare the request before seeking approval.
    Owned Avatar list and detail calls cannot validate public IDs. The Video API checks access at submission and before rendering.
 2. Provide exactly one of a publicly accessible `audioUrl` or a `script` with `text` and `voiceId`.
    There is no API to list voices with an API key. Never guess a voice ID. Ask for a valid ID or use audio.
-3. Generate and save the optional UUID `requestId` with the original request body.
+3. Omit `backgroundUrl` for transparent video, or supply a public image URL for a single MP4. Use `video.backgroundFit` to scale the image and `video.avatarPosition` and `video.avatarScale` to frame the Avatar.
+4. Generate and save the optional UUID `requestId` with the original request body.
    MCP neither generates nor returns this key. Without the key, each submission creates a new request.
 
 For either creation, show the inputs and relevant pricing link. **Wait for explicit human approval before submitting.**
@@ -185,9 +186,10 @@ Never submit a job to test credentials. Never resubmit automatically.
 Save the returned `jobId`. Poll the detail endpoint or corresponding MCP tool until the job reaches a terminal state.
 
 - **Avatar** — Poll every 5–10 seconds. Read `job.avatarId` only after success.
-- **Video** — Poll about every 15 seconds. On success, download the MP4 from the top-level `videoUrl` **without app authentication headers**.
-  Check `videoUrlExpiresAt`. If the short-lived link expires or the detail call returns `503`, repeat `GET /video-jobs/{jobId}` or `spatius_video_get`.
-  Never create another job to refresh the link. Refreshing the link does not extend output retention.
+- **Video** — Poll about every 15 seconds. Download files **without app authentication headers**.
+  For transparent jobs, `videoUrl` returns WebM and REST job details also include `hevcVideoUrl` for the transparent MP4. Other jobs return a single MP4 at `videoUrl`.
+  Check `videoUrlExpiresAt` for the primary file and `hevcVideoUrlExpiresAt` for the HEVC file. On expiry or `503`, repeat `GET /video-jobs/{jobId}`. For the primary file you can also repeat `spatius_video_get`.
+  Never create a new job to refresh links. Refreshing does not extend output retention.
 - **Failure** — Inspect `job.status` and `job.error`. A successful read can describe a failed job.
 
 ### Recover from a submission timeout
