@@ -18,6 +18,17 @@ test -s "$stage/assets/index.html"
 
 # Serve the source specifications and Mintlify redirects alongside the HTML.
 cp -R "$stage/docs/openapi" "$stage/assets/"
+cp "$stage/docs/skill.md" "$stage/assets/"
+# Mint links to /llms.txt in the page metadata but can omit it from static exports.
+if [[ ! -f "$stage/assets/llms.txt" ]]; then
+  (
+    cd "$stage/assets"
+    printf '# Spatius\n\n## Documentation\n\n'
+    find . -name index.html ! -path ./index.html | sort |
+      sed -E 's|^\./(.*)/index\.html$|- [\1](/\1)|'
+  ) > "$stage/assets/llms.txt"
+fi
+
 node --input-type=module <<'JS' > "$stage/assets/_redirects"
 import { readFileSync } from "node:fs";
 const { redirects = [] } = JSON.parse(readFileSync("docs.json", "utf8"));
