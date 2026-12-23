@@ -100,6 +100,14 @@ Choose your client, then [verify read access](#verify-read-access). Review what 
   </Tab>
 </Tabs>
 
+<Tip>
+Install the [Spatius Agent Skill](https://docs.spatius.ai/skill.md) to help your agent choose among the three real-time integration paths, follow SDK conventions for each platform, and apply MCP best practices.
+
+```bash
+npx skills add https://docs.spatius.ai
+```
+</Tip>
+
 ## Verify read access
 
 Restart your client and call `spatius_video_list` with `{"pageSize": 1}`. Initialization and `tools/list` check the credential format only. They cannot verify the App ID and key pair, quota, or account access.
