@@ -74,7 +74,8 @@
             "group": "Agent Tools",
             "icon": "wrench",
             "pages": [
-              "agent-tools/mcp"
+              "agent-tools/mcp",
+              "integrations/n8n"
             ]
           },
           {

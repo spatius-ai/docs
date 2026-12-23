@@ -1,0 +1,152 @@
+---
+title: "Spatius for n8n"
+sidebarTitle: "n8n"
+description: "Check Avatar and video jobs with MCP or build an n8n workflow that generates a video and saves the MP4."
+---
+
+Use n8n's built-in nodes today. Choose **MCP Client** to call a specific Spatius tool, **MCP Client Tool** to let an AI Agent choose from a list of tools, or **HTTP Request** to control polling and file downloads.
+
+## Official Spatius node
+
+<Note>
+**Coming soon.** Spatius develops and maintains the official Spatius node for n8n, `@spatius/n8n-nodes-spatius`. The npm link will appear here after publication.
+</Note>
+
+The planned node uses a **SpatiusApi** credential with your App ID and API key. You can plan a workflow around these operations.
+
+| Resource | Operations |
+| --- | --- |
+| Video | Create, Get Job, Get Many Jobs, Download Video |
+| Avatar | Create, Get, Get Many, Get Job, Get Many Jobs |
+
+For **Video → Create**, choose an Avatar **From list** (your own Avatars) or **By ID** (including an accessible public Avatar). Supply either `script` with `text` and `voiceId`, or `audioUrl`. **Wait for Completion** defaults to off. Keep the returned job ID for **Get Job**. If you need the file, use **Download Video** after success to pass the MP4 to the next node as `binary.data`.
+
+For **Avatar → Create**, supply a portrait `imageUrl` and an optional `name`. Poll **Avatar → Get Job** every 5–10 seconds. Use `job.avatarId` only after the job succeeds. **Get** and **Get Many** cover Avatars you own.
+
+The node will also support use as an AI Agent tool. To connect an agent today, use the [MCP setup below](#connect-to-spatius-over-mcp).
+
+## Before you start
+
+Create a dedicated application in [Spatius Studio](https://app.spatius.ai). Save its matching [App ID and API key](/api-reference/authentication) in n8n credentials. Keep both values out of workflow JSON, prompts, tool arguments, and logs. Limit access to execution data, which can include private inputs and temporary download links.
+
+- **Video** access is on by default, subject to your plan, balance, and account restrictions. You can use an existing Avatar without applying for Avatar creation. Queued and processing videos share your plan's active job limit across apps and Studio. The [creation limits](/api-reference/video-generation#limits) cap new jobs at 20 per minute, 200 per hour, and 2,000 per rolling 24 hours. Your account limits may be lower. Back off on HTTP `429`.
+- **Video generation** costs [300 credits per minute](/pricing/video-generation) at the standard rate. Add decoded audio and requested idle time, round up to a whole second, and multiply by 5 credits. Fixed transitions are free. Check `job.billingStatus` to confirm a refund.
+- **Custom Avatar creation** requires [separate approval](https://app.spatius.ai/feedback/create). Confirm image rights before submitting a public portrait `imageUrl`. Acceptance reserves [Avatar Creations quota](/pricing/custom-avatar-creation). Generating a video uses no Avatar Creations.
+
+## Connect to Spatius over MCP
+
+Both n8n clients connect directly to the [Spatius MCP Server](/agent-tools/mcp). Use a node version with **Server Transport** and **Multiple Headers Auth**. If you only see an SSE endpoint, update n8n and add a new instance of the node.
+
+1. Set **Server Transport** to **HTTP Streamable** (Streamable HTTP).
+2. Enter `https://mcp.spatius.ai/mcp` in **MCP Endpoint URL** for MCP Client or **Endpoint** for MCP Client Tool.
+3. Set **Authentication** to **Multiple Headers Auth**. Create a credential with two **Name** and **Value** pairs, `X-App-ID` for the App ID and `X-API-Key` for its key.
+
+Alternatively, for MCP only, choose **Bearer Auth** and enter `<appId>:<apiKey>` as the token. n8n adds the `Bearer` prefix. Use one method per connection. Spatius MCP does not support OAuth.
+
+### Call one tool in a workflow
+
+Add [MCP Client](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcpclient) after a Manual Trigger. Set **Tool** to `spatius_video_list`, choose **Input Mode → JSON**, and enter this read-only input.
+
+```json
+{"pageSize": 1}
+```
+
+Run the node and check `structuredContent.pagination`. An empty page can be successful. Discovering tools alone doesn't validate your key pair. A successful list call confirms read access only. Use `spatius_video_get` with a `jobId` to check one job.
+
+### Let an AI Agent choose a tool
+
+Connect [MCP Client Tool](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.toolmcp) to the **Tool** connector of an AI Agent with a chat model. Set **Tools to Include → Selected** and select only `spatius_avatar_list` and `spatius_video_list`. Try this prompt.
+
+```text
+List the Avatars I own and show their IDs. Make no changes.
+```
+
+<Warning>
+Keep creation tools out of a read-only agent. Require human approval before calling `spatius_video_create` or `spatius_avatar_create`. The server doesn't enforce approval. Never let the agent resubmit a creation automatically.
+</Warning>
+
+## Generate and download a video over HTTP
+
+Use one input item per execution. Start with **Manual Trigger** and add [HTTP Request](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest) nodes with the names below. Keep the default body-only response and stop on HTTP errors. Set a workflow timeout (for example, 15 minutes). In each request’s **Options**, set **Timeout** in milliseconds to limit the wait for response headers.
+
+### 1. Save an API credential
+
+For **Create video** and **Get job** only, select **Authentication → Generic Credential Type → Custom Auth**. Paste the following into the [credential editor](https://docs.n8n.io/integrations/builtin/credentials/httprequest#using-custom-auth) and replace the placeholders there. Use this credential only for `https://console.spatius.ai/v1/open`. Disable redirects on both API requests.
+
+```json
+{
+  "headers": {
+    "X-App-ID": "<app-id>",
+    "X-API-Key": "<api-key>"
+  }
+}
+```
+
+### 2. Create video
+
+Name the node **Create video**. Set **Method** to **POST**, enable **Send Body**, and choose **JSON → Using JSON**.
+
+```text
+https://console.spatius.ai/v1/open/videos
+```
+
+Replace the Avatar ID with a UUID from your account or the [Studio Avatar library](https://app.spatius.ai/avatars/library). Generate a new UUID for this submission and save it with the body before running the workflow. Replace the example URL with your audio file.
+
+```json
+{
+  "avatarId": "<avatar-uuid>",
+  "requestId": "<new-request-uuid>",
+  "audioUrl": "https://example.com/speech.wav"
+}
+```
+
+Use a public HTTP(S) media URL that serves the file directly without extra headers. Keep it accessible for up to 30 minutes. Audio can be up to 500 MiB and 20 minutes. See [media requirements](/api-reference/video-generation#media-requirements). For speech synthesis, replace the `audioUrl` field with `"script": {"text": "Hello!", "voiceId": "<voice-id>"}`.
+
+<Warning>
+Submitting can incur charges. Leave **Retry On Fail** off. If the response is uncertain, reuse the same optional `requestId` and unchanged body to retrieve the existing job without a second charge. A changed input with the same key can return `409`. Omitting the key or generating a new one creates a new job. See [safe retries](/api-reference/video-generation#access-and-safe-retries).
+</Warning>
+
+### 3. Get job and route by status
+
+Save the top-level `jobId` from **Create video**. Connect **Create video** to **Get job**, set **Method** to **GET**, and paste this URL in **Expression** mode. Referencing the original node keeps the ID stable across the loop.
+
+```text
+https://console.spatius.ai/v1/open/video-jobs/{{ $('Create video').first().json.jobId }}
+```
+
+Connect **Get job** to a **Switch** in **Rules** mode. Compare `{{ $json.job.status }}` as a string. Set **Fallback Output** to **Extra Output** and route it to **Stop And Error** for unexpected statuses.
+
+| Status | Route |
+| --- | --- |
+| `queued` or `processing` | Connect both outputs to the same **If** node below. |
+| `failed` | Stop with **Stop And Error** and inspect `job.error`. |
+| `expired` | Stop with **Stop And Error**. No download is available. |
+| `succeeded` | Continue to **Download MP4**. |
+
+In **If**, check whether this Boolean expression is true.
+
+```text
+{{ $runIndex < 39 }}
+```
+
+- **True** → **Wait** for 15 seconds → **Get job**.
+- **False** → **Stop And Error** with the message `Polling timed out`.
+
+This example stops on the 40th pending response. Stopping n8n does not cancel the render. Resume with the saved job ID. Never loop back to **Create video**.
+
+### 4. Download MP4
+
+Use a **new** HTTP Request node on the success branch. The detail response contains a fresh, top-level `videoUrl`. Job lists omit it.
+
+| Setting | Value |
+| --- | --- |
+| Method | GET |
+| URL (Expression) | `{{ $json.videoUrl }}` |
+| Authentication | None |
+| Send Headers | Off |
+| Options → Response → Response Format | File |
+| Put Output in Field | `data` |
+
+Never forward App credentials to the signed URL. Pass `binary.data` to your storage node. Keep signed URLs out of logs and shared execution exports.
+
+The link lasts **up to 15 minutes**. Check `videoUrlExpiresAt` and repeat **Get job** if the link expires or a link refresh returns `503`. Successful output currently lasts **30 days**. The retention deadline is `job.expiresAt`, and refreshing the link doesn't extend it.
