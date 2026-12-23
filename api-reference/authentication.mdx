@@ -13,7 +13,7 @@ Every Spatius API request must carry two headers:
 
 Both values come from your application in [Spatius Studio](https://app.spatius.ai), the same credentials you use for `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. The pair must match exactly: the API key must be the one bound to the given App ID, and the application's owner account must be active. Avatar creation requires separate enrollment. Video access is available by default, subject to plan and account restrictions. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits.
 
-The [Subscription API](/api-reference/subscription/get-account-subscription) and [Credits API](/api-reference/credits/get-credit-balance) use the same header pair. Both read the App owner's account without a user ID, Studio login, or Avatar creation enrollment.
+The Billing API uses the same header pair to read the App owner's [subscription](/api-reference/subscription/get-account-subscription) or [credit balance](/api-reference/credits/get-credit-balance). Neither request requires a user ID, Studio login, or Avatar creation enrollment.
 
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.

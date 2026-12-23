@@ -9,9 +9,8 @@ Use the Spatius API from your backend with an [App ID and API key](/api-referenc
 | API group | Input | Result |
 | --- | --- | --- |
 | Avatar API | Source image URL | A custom Avatar for SDK integrations. |
+| [Billing API](#check-your-plan-and-credit-balance) | App credentials | The account's subscription and available credits. |
 | [Video API](/api-reference/video-generation) | Avatar ID and audio URL or script | An asynchronous job and a downloadable MP4. |
-| [Subscription API](/api-reference/subscription/get-account-subscription) | App credentials | Current plan, subscription status, entitlements, and pending cancellation or downgrade. |
-| [Credits API](/api-reference/credits/get-credit-balance) | App credentials | Available credits or an indication that credits are unlimited. |
 
 ```
 https://console.spatius.ai/v1/open
@@ -21,20 +20,16 @@ https://console.spatius.ai/v1/open
 Avatar creation access requires enrollment through [Studio feedback](https://app.spatius.ai/feedback/create). Video API access is available by default with your App credentials, subject to plan limits, balance checks, and account restrictions. Video access does not grant Avatar creation access.
 </Warning>
 
-## Query your subscription
+## Check your plan and credit balance
 
-`GET /subscription` returns the App owner's plan and monthly credit allocation. To check how many credits remain, use [`GET /credits`](/api-reference/credits/get-credit-balance). All Apps under the same account share the balance. Manage subscription changes and purchases in [Studio](https://app.spatius.ai).
+All Apps under the same account share a subscription and credit balance.
 
-Replace the credential placeholders with the matching App ID and API key. Run this request on your backend only.
+| Endpoint | When to use it |
+| --- | --- |
+| [`GET /subscription`](/api-reference/subscription/get-account-subscription) | Check the current plan, status, monthly credit allocation, and any scheduled cancellation or downgrade. |
+| [`GET /credits`](/api-reference/credits/get-credit-balance) | Check how many credits remain or whether the account has unlimited credits. |
 
-```bash
-curl --fail-with-body --silent --show-error \
-  'https://console.spatius.ai/v1/open/subscription' \
-  --header 'X-App-ID: <your-app-id>' \
-  --header 'X-API-Key: <your-api-key>'
-```
-
-See [Get Account Subscription](/api-reference/subscription/get-account-subscription) for response fields and examples covering Free accounts, cancellations, and downgrades.
+Manage subscription changes and purchases in [Studio](https://app.spatius.ai).
 
 ## Generate a video
 

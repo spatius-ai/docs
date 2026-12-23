@@ -174,20 +174,12 @@
             }
           },
           {
-            "group": "Subscription API",
+            "group": "Billing API",
             "icon": "credit-card",
-            "openapi": {
-              "source": "/openapi/subscription-open-api.json",
-              "directory": "api-reference"
-            }
-          },
-          {
-            "group": "Credits API",
-            "icon": "coins",
-            "openapi": {
-              "source": "/openapi/credits-open-api.json",
-              "directory": "api-reference"
-            }
+            "pages": [
+              "api-reference/subscription/get-account-subscription",
+              "api-reference/credits/get-credit-balance"
+            ]
           },
           {
             "group": "Video API",
