@@ -15,8 +15,6 @@ Both values come from your application in [Spatius Studio](https://app.spatius.a
 
 The [Subscription API](/api-reference/subscription/get-account-subscription) uses the same header pair and returns the App owner's account-wide subscription. It does not require Avatar creation enrollment, a Studio login session, or a user ID parameter. Reading a subscription does not grant creation access.
 
-Public Avatar discovery through [`GET /public-avatars`](/api-reference/avatars/list-public-avatars) also requires only a valid App credential pair. It does not require creation enrollment or a paid subscription, and remains readable when Avatar creation is disabled. It shares the account's read limits without creating an access policy. This does not change access requirements for owned-avatar or job endpoints.
-
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.
 </Warning>
@@ -36,25 +34,24 @@ curl --request POST 'https://console.spatius.ai/v1/open/avatars' \
 
 ## CLI automation (pending release)
 
-The CLI's App-only read mode is pending release. Use a CLI release that includes this mode and confirm that the target Console environment provides the requested endpoint. Public Avatar discovery is also pending backend release. A `404` does not establish an empty catalog or a Free subscription.
+The CLI's App-only read mode is pending release. To query your subscription, use a CLI release that supports this mode. A `404` does not mean your account is on the Free plan.
 
 Have your secret manager inject both `SPATIUS_APP_ID` and `SPATIUS_API_KEY` into the CLI process, then run:
 
 ```bash
 spatius subscription get
-spatius avatars list --type public --page-size 20
 ```
 
-For these two queries, the complete, valid, non-empty pair takes precedence over saved setup credentials. The CLI sends `X-App-ID` and `X-API-Key` without a Studio login, setup, saved profile, or Bearer header. Partial, empty, or malformed values fail before a request. Authentication or service failures do not fall back to saved credentials or Studio.
+For this command, the complete, valid, non-empty pair takes precedence over saved setup credentials. The CLI sends `X-App-ID` and `X-API-Key` without a Studio login, setup, saved profile, or Bearer header. Partial, empty, or malformed values fail before a request. Authentication or service failures do not fall back to saved credentials or Studio.
 
-These variables configure the client process; they are not new backend environment variables or server configuration settings. Keep their values out of command arguments, shell history, logs, and repositories. With neither variable set, the CLI retains its existing authentication behavior. Custom Avatar lists still use Studio authentication. This mode does not enable App-only creation or video workflows, or interactive Bearer authentication for these Open API queries.
+These variables configure the client process; they are not new backend environment variables or server configuration settings. Keep their values out of command arguments, shell history, logs, and repositories. With neither variable set, the CLI retains its existing authentication behavior. Custom Avatar lists still use Studio authentication. This mode does not enable App-only creation or video workflows, or interactive Bearer authentication for subscription queries.
 
 ## Authentication failures
 
 | Situation | HTTP status | Error code | Message |
 | --- | --- | --- | --- |
 | Either header missing, the pair does not match, or the owner account is inactive | `401` | `unauthorized` | — |
-| Avatar API access is not configured for the account (excludes public discovery) | `403` | `forbidden` | `Open API access is not configured` |
+| Avatar API access is not configured for the account | `403` | `forbidden` | `Open API access is not configured` |
 | Video creation is suspended, or the Avatar is not allowed | `403` | `forbidden` | See [Video access](/api-reference/video-generation#access-and-safe-retries). |
 | Avatar creation is disabled for the account (creation endpoint only) | `403` | `forbidden` | `API Avatar creation is disabled` |
 
