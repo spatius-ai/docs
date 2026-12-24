@@ -151,17 +151,23 @@ Read the [subscription](https://docs.spatius.ai/api-reference/subscription/get-a
 | Search documentation | `https://docs.spatius.ai/mcp` requires no authentication. Never send app credentials here. |
 | Write backend REST code | Use `https://console.spatius.ai/v1/open` with both `X-App-ID` and `X-API-Key` on every API request. See [API authentication](https://docs.spatius.ai/api-reference/authentication.md). |
 
-The Spatius MCP Server exposes eight tools based solely on the
-[Avatar OpenAPI specification](https://docs.spatius.ai/openapi/avatar-open-api.json) and
-[Video OpenAPI specification](https://docs.spatius.ai/openapi/video-open-api.json).
+The Spatius MCP Server exposes ten reads and two creation tools. Check `tools/list` for discovery and `result.isError` after each call. Discovery does not validate the credentials.
 
 | Action | MCP | REST relative to the base URL |
 | --- | --- | --- |
+| Browse public Avatars | `spatius_public_avatar_list` | `GET /public-avatars` |
+| Check Studio and API creations | `spatius_custom_avatar_list` | `GET /custom-avatars` |
+| Read available Credits | `spatius_credits_get` | `GET /credits` |
+| Check plan, limits and scheduled changes | `spatius_subscription_get` | `GET /subscription` |
 | Find owned Avatars | `spatius_avatar_list`, `spatius_avatar_get` | `GET /avatars`, `GET /avatars/{avatarId}` |
 | Create an Avatar | `spatius_avatar_create` | `POST /avatars` |
 | Check Avatar jobs | `spatius_avatar_job_list`, `spatius_avatar_job_get` | `GET /avatar-jobs`, `GET /avatar-jobs/{jobId}` |
 | Create a video | `spatius_video_create` | `POST /videos` |
 | Check video jobs | `spatius_video_list`, `spatius_video_get` | `GET /video-jobs`, `GET /video-jobs/{jobId}` |
+
+The custom list requires an Open API policy. A missing policy returns 403. Reads work even when creation is disabled. Filter by `statuses`. The filtered total is in `pagination.totalCount`, while `counts` covers all statuses. Poll individual jobs using the original `jobId`.
+
+Credits and subscription tools take `{}`. Apps on the same account share the balance and plan. If `balance.isUnlimited` is true, the amount is absent. A failed read means unknown balance. Never infer usage, job eligibility or Avatar Creations quota from monthly or available Credits.
 
 ### Before submitting through MCP or REST
 
@@ -173,8 +179,10 @@ The Spatius MCP Server exposes eight tools based solely on the
 
 For a video, prepare the request before seeking approval.
 
-1. Supply an existing Avatar UUID as `avatarId`. There is no default Avatar.
-   For public Avatars, copy the ID from the [Studio library](https://app.spatius.ai/avatars/library).
+1. Video requires Prism. There is no default Avatar.
+   For public Avatars, keep the default Prism filter in `spatius_public_avatar_list` and pass the selected `id` as `avatarId`.
+   For custom Avatars, take `avatarId` from a `spatius_custom_avatar_list` item with `status=CUSTOM_AVATAR_STATUS_SUCCESS` and `avatarModel=prism`.
+   Never infer the model from `spatius_avatar_list` or a UUID. Check an unknown model in the [Studio library](https://app.spatius.ai/avatars/library).
    Owned Avatar list and detail calls cannot validate public IDs. The Video API checks access at submission and before rendering.
 2. Provide exactly one of a publicly accessible `audioUrl` or a `script` with `text` and `voiceId`.
    There is no API to list voices with an API key. Never guess a voice ID. Ask for a valid ID or use audio.
