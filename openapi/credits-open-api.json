@@ -26,7 +26,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Use this balance for display and low-balance alerts. It does not determine whether a job can start.",
+            "description": "The account's current credit balance.",
             "headers": {
               "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } }
             },
@@ -36,12 +36,7 @@
                   "type": "object",
                   "required": ["balance"],
                   "properties": {
-                    "balance": {
-                      "oneOf": [
-                        { "$ref": "#/components/schemas/LimitedBalance" },
-                        { "$ref": "#/components/schemas/UnlimitedBalance" }
-                      ]
-                    }
+                    "balance": { "$ref": "#/components/schemas/CreditBalance" }
                   }
                 },
                 "examples": {
@@ -127,31 +122,18 @@
       "ApiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key", "description": "The API key bound to the App ID. Use only on your backend." }
     },
     "schemas": {
-      "LimitedBalance": {
-        "title": "Limited credits",
-        "type": "object",
-        "required": ["isUnlimited", "availableCredits"],
-        "additionalProperties": false,
-        "properties": {
-          "isUnlimited": { "type": "boolean", "enum": [false] },
-          "availableCredits": {
-            "type": "string",
-            "format": "int64",
-            "pattern": "^-?[0-9]+$",
-            "description": "Whole credits available after reservations, as a signed integer string. Studio drops the fractional part: 0.5 returns \"0\" and −1.5 returns \"-1\"."
-          }
-        }
-      },
-      "UnlimitedBalance": {
-        "title": "Unlimited credits",
+      "CreditBalance": {
         "type": "object",
         "required": ["isUnlimited"],
         "additionalProperties": false,
         "properties": {
           "isUnlimited": {
             "type": "boolean",
-            "enum": [true],
-            "description": "The account has unlimited credits. The response omits availableCredits. Other plan limits still apply."
+            "description": "Whether the account has unlimited credits."
+          },
+          "availableCredits": {
+            "type": "string",
+            "description": "Available credits as a whole number, rounded toward zero. Required when `isUnlimited` is `false` and omitted when it is `true`."
           }
         }
       },
