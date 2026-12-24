@@ -181,6 +181,14 @@
             }
           },
           {
+            "group": "Billing API",
+            "icon": "credit-card",
+            "pages": [
+              "api-reference/subscription/get-account-subscription",
+              "api-reference/credits/get-credit-balance"
+            ]
+          },
+          {
             "group": "Video API",
             "icon": "video",
             "pages": [

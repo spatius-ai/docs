@@ -137,6 +137,10 @@ Choose the [Agora agent](https://docs.spatius.ai/agora-convoai/convo-ai-agent.md
 Use the same channel and distinct UIDs for the client, agent and avatar publisher.
 Match the provider sample rate to TTS. Generate RTC tokens on the backend and keep the App Certificate there.
 
+## Account billing reads
+
+Read the [subscription](https://docs.spatius.ai/api-reference/subscription/get-account-subscription.md) for plan entitlements and the [credit balance](https://docs.spatius.ai/api-reference/credits/get-credit-balance.md) for available credits. Both use matching `X-App-ID` and `X-API-Key` headers from the backend and return account-wide values. Do not treat `monthlyCredits` as the remaining balance or a failed balance read as zero. Preserve `availableCredits` as an integer string; it is omitted when `isUnlimited` is true. A non-Free subscription can have `billingPeriod: "none"` without invalidating its entitlements.
+
 ## Avatar and Video jobs
 
 ### Choose the interface
