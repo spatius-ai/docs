@@ -1,13 +1,13 @@
 ---
 title: "Spatius Documentation"
 sidebarTitle: "Introduction"
-description: "Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable MP4 videos."
+description: "Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable videos."
 ---
 
 import { SpectrumHeroStrip } from '/snippets/spectrum-hero-strip.jsx';
 import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-Spatius turns speech into lifelike 3D avatar conversations rendered directly on the user's device. Let a hosted **Persona** run the whole call, plug a **Spectrum** or **Prism** Avatar into your own voice agent, or generate an MP4 from audio.
+Spatius turns speech into lifelike 3D avatar conversations rendered directly on the user's device. Let a hosted **Persona** run the whole call, plug a **Spectrum** or **Prism** Avatar into your own voice agent, or generate a video from audio or a script.
 
 <SpectrumHeroStrip />
 
@@ -16,7 +16,7 @@ Spatius turns speech into lifelike 3D avatar conversations rendered directly on 
 <CardGroup cols={3}>
   <Card title="Publish a Persona" icon="user" href="/persona/quickstart">No backend required. Configure an Avatar, voice, and prompt in Studio, then share a link or embed an iframe.</Card>
   <Card title="Connect your voice agent" icon="plug" href="/integrations/overview">Keep your own STT, LLM, and TTS on LiveKit, Agora, or custom audio. Spatius adds the live 3D face.</Card>
-  <Card title="Generate an MP4" icon="film" href="/video/generate">Send an audio URL or script to the Video API and download a lip-synced video.</Card>
+  <Card title="Generate a video" icon="film" href="/video/generate">Download a transparent video or an MP4 with a background image.</Card>
 </CardGroup>
 
 <BuildWithAiPrompt
@@ -24,6 +24,8 @@ Spatius turns speech into lifelike 3D avatar conversations rendered directly on 
   subtitle="Paste into Cursor, Claude Code, or Codex — reads /llms.txt and /skill.md automatically."
   prompt="Integrate Spatius using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me whether I want a Hosted Persona, a Spectrum Avatar over LiveKit RTC, a Prism Avatar integration, or the Video API — and if I give you an Avatar ID, confirm its generation (Spectrum vs Prism) before writing code."
 />
+
+Connect your agent to the [Spatius MCP Server](/agent-tools/mcp) to find Avatars, submit jobs, and check their status.
 
 ## How it works
 

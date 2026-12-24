@@ -23,7 +23,8 @@
               "concepts/how-it-works",
               "avatars/generations",
               "credentials",
-              "resources/build-with-ai"
+              "resources/build-with-ai",
+              "agent-tools/mcp"
             ]
           },
           {

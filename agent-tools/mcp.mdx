@@ -1,0 +1,226 @@
+---
+title: "Spatius MCP Server"
+sidebarTitle: "MCP Server"
+description: "List your own Avatars, create Avatars and videos, and check job status."
+contextual:
+  options:
+    - copy
+    - view
+    - chatgpt
+    - claude
+    - perplexity
+    - grok
+---
+
+Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. Configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
+
+<Note>
+Use `mcp.spatius.ai/mcp` for eight tools based on the Avatar and Video OpenAPI specifications. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
+</Note>
+
+## Before you start
+
+Create a dedicated application in [Spatius Studio](https://app.spatius.ai) so you can rotate its key independently. Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` from that same application in the trusted environment that launches your MCP client.
+
+<Warning>
+If credentials are missing, ask the user to set the variables locally. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
+</Warning>
+
+## Connect a client
+
+Choose your client, then [verify read access](#verify-read-access). Review what the agent can read and [check costs](#costs-and-approvals) before submitting a job.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run this command in a POSIX shell. Keep the single quotes so the shell passes the variable references to Claude Code. Double quotes would expand the values and save the credentials in plain text.
+
+    ```bash
+    claude mcp add --transport http --scope user spatius https://mcp.spatius.ai/mcp --header 'Authorization: Bearer ${SPATIUS_APP_ID}:${SPATIUS_API_KEY}'
+    ```
+
+    For project scope instead, add this entry to `.mcp.json` in the project root.
+
+    ```json
+    {
+      "mcpServers": {
+        "spatius": {
+          "type": "http",
+          "url": "https://mcp.spatius.ai/mcp",
+          "headers": {
+            "Authorization": "Bearer ${SPATIUS_APP_ID}:${SPATIUS_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    Add this section to `~/.codex/config.toml`. The values in `env_http_headers` are environment variable names. Codex reads their values at startup.
+
+    ```toml
+    [mcp_servers.spatius]
+    url = "https://mcp.spatius.ai/mcp"
+    env_http_headers = { "X-App-ID" = "SPATIUS_APP_ID", "X-API-Key" = "SPATIUS_API_KEY" }
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add this entry to `.cursor/mcp.json` in the project root. For a remote server, use environment references in `headers`. The `envFile` setting only works with local stdio servers.
+
+    ```json
+    {
+      "mcpServers": {
+        "spatius": {
+          "url": "https://mcp.spatius.ai/mcp",
+          "headers": {
+            "Authorization": "Bearer ${env:SPATIUS_APP_ID}:${env:SPATIUS_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Other clients">
+    Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. Have your client inject exactly one of these formats on every request.
+
+    | Format | HTTP headers |
+    | --- | --- |
+    | Single token | `Authorization: Bearer <appId>:<apiKey>` |
+    | Separate headers | `X-App-ID: <appId>` and `X-API-Key: <apiKey>` |
+
+    For raw HTTP, also send `Content-Type: application/json` and `Accept: application/json, text/event-stream`. After initialization, include `MCP-Protocol-Version` on every subsequent request. Set it to the negotiated version from `result.protocolVersion` in the `initialize` response. Then try this read-only request.
+
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": { "name": "spatius_video_list", "arguments": { "pageSize": 1 } }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+Install the [Spatius Agent Skill](https://docs.spatius.ai/skill.md) to help your agent choose among the three real-time integration paths, follow SDK conventions for each platform, and apply MCP best practices.
+
+```bash
+npx skills add https://docs.spatius.ai
+```
+</Tip>
+
+## Verify read access
+
+Restart your client and call `spatius_video_list` with `{"pageSize": 1}`. Initialization and `tools/list` check the credential format only. They cannot verify the App ID and key pair, quota, or account access.
+
+On success, `result.isError` is `false`. Check `result.structuredContent.pagination` and, if present, `result.structuredContent.jobs`. An empty page can still mean success. If `result.isError` is `true`, [check the tool error](#tool-errors).
+
+Success confirms only that read. Call `spatius_avatar_list` separately to check access to your own Avatars. Neither read confirms creation access.
+
+## Prompts to try
+
+```text
+Read one page of my video jobs with spatius_video_list and pageSize 1. Make no other calls.
+```
+
+```text
+List the Spatius Avatars I own and show their IDs. Do not create anything.
+```
+
+```text
+Show my queued and processing video jobs. Report progress.stage when available. Do not infer a percentage.
+```
+
+```text
+Draft a video request with my avatarId and either my audioUrl or a script with my text and voiceId.
+Link to the official video pricing page and wait for my explicit approval before submitting.
+```
+
+## Costs and approvals
+
+<Warning>
+Get explicit human approval before creating a video or Avatar. The MCP server does not enforce this step. Never resubmit a creation request automatically.
+</Warning>
+
+- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/overview#video-generation-pricing). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
+- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/overview#custom-avatar-creation-pricing). An accepted request reserves quota.
+
+`spatius_video_create` has no default Avatar. You must pass the UUID of an existing Avatar as `avatarId`. Use `spatius_avatar_list` to find an Avatar you own. For a public Avatar, copy its ID from the [Studio Avatar library](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering.
+
+There is no API to list voices with your API key. For a script, use a `voiceId` available to your speech service. If you lack a `voiceId`, use `audioUrl` instead of `script`.
+
+## Available tools
+
+### Reads and job status
+
+For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as the next `pageToken`, even after an empty page. Keep the same `pageSize` and filters.
+
+| Tool | Purpose |
+| --- | --- |
+| `spatius_avatar_list` | Page through Avatars your account owns. |
+| `spatius_avatar_get` | Look up one of your own Avatars by `avatarId`. |
+| `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
+| `spatius_avatar_job_get` | Poll by `jobId` every 5–10 seconds. Use `job.avatarId` only after success. |
+| `spatius_video_list` | List video jobs by status and page across your account's apps and Studio. |
+| `spatius_video_get` | Check progress and errors. Only a successful, unexpired job can return a download link. Check `videoUrlExpiresAt` for link expiry. On `503`, repeat this read. |
+
+For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
+
+Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-video-job). Refreshing links does not extend `job.expiresAt`.
+
+### Creation
+
+| Tool | Purpose |
+| --- | --- |
+| `spatius_video_create` | Submit `avatarId` and exactly one of `audioUrl` or `script`. Include `script.text` and `script.voiceId` for scripts. Optional fields include `script.language` and `script.speed`. For retries, reuse the original `requestId` (optional UUID) and identical body. Poll with `spatius_video_get` about every 15 seconds. |
+| `spatius_avatar_create` | Create an Avatar from a portrait `imageUrl` and an optional `name`. Confirm image rights and access approval first. Acceptance reserves Avatar Creations quota. |
+
+## Troubleshooting
+
+### HTTP errors
+
+Transport errors return a non-2xx HTTP status and a JSON body such as `{"isError":true,"status":401,"stage":"transport"}`. The body status matches the HTTP status.
+
+- **401 or missing credentials** — Confirm both variables come from the same Studio application. If the client sends literal `${...}` references or omits a header, check its variable syntax and restart it from the configured environment. Desktop apps may not inherit shell variables. Remove query parameters and avoid mixing header formats.
+- **405 in a browser** — Opening `/mcp` sends a `GET`. Use a Streamable HTTP client that sends `POST`. For a health check, `GET https://mcp.spatius.ai/healthz` returns `ok` without testing credentials.
+- **400 or 413** — For `400`, check the request body, protocol version, and `tools/call` envelope. For `413`, keep the body within 512 KiB.
+- **403 or 404** — Check the `Origin` header for `403` and the endpoint path for `404`.
+- **502 or 504** — The server encountered a processing error or timed out before tool execution.
+
+### JSON-RPC errors
+
+Check for a top-level `error` before reading `result`. The MCP SDK can return HTTP `200` with a protocol error such as `{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}`. For HTTP `406`, check `Accept`. For `415`, check `Content-Type`. A successful `notifications/initialized` returns HTTP `202` with no body.
+
+### Tool errors
+
+A failed tool call returns HTTP `200` with `result.isError` set to `true`. Read `isError`, `stage`, and `status` in `result.structuredContent`. The text in `result.content[0].text` contains the same JSON.
+
+| Stage | Status | Meaning |
+| --- | --- | --- |
+| `validation` | `400` | Local input check failed. Inspect `fields` for field paths, `name` for an unknown tool, or `arguments` for an invalid object. |
+| `upstream` | API HTTP status | The API rejected the request. The server preserves the status even for non-JSON responses. |
+| `response` | `502` | The server could not safely return the response. It may contain invalid JSON, an unexpected structure, or sensitive data. |
+| `network` | `502` | The connection failed or the server refused a redirect. |
+| `timeout` | `504` | The call timed out or the caller canceled it. |
+
+For `upstream` and `response`, look for optional `error.code`, `error.message`, `error.requestId` (API body), and `xRequestId` (API `X-Request-ID` header) in `structuredContent`. The server includes only safe details. Both IDs identify requests for support. Neither replaces the video creation key.
+
+### Upstream status codes
+
+- **401** — Verify that the App ID and API key form a valid pair in Studio.
+- **402** — Check video credits (`insufficient_credits`) or Avatar Creations (`insufficient_avatar_units`).
+- **403** — Check [API access restrictions](/api-reference/errors), enrollment, whether video or Avatar creation is paused, and access to the selected Avatar.
+- **404** — Verify the ID and which account owns the resource.
+- **409** — Check the original job and compare the original request body with the retry. A different body can conflict with the same `requestId`.
+- **429** — Back off for `rate_limit_exceeded`. For `concurrency_limit_exceeded`, wait for an active job to finish.
+- **503 on video details** — Retry `spatius_video_get` to refresh the link. Do not create another video.
+
+### Failed jobs
+
+A successful read can return `job.status` of `failed`. Check `job.error` for `code`, `message`, and `retryable` when available. The server can omit unsafe details. Even if `retryable` is true, get human approval before submitting another job. For a terminal video failure, fix the cause and use a new UUID after approval.
+
+### Uncertain creation results
+
+Check existing jobs before considering any retry, including after a timeout. Never assume a missing list entry rules out a submission.
+
+- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/video/generate).
+- **Avatar** — Check `spatius_avatar_job_list` and follow an existing job with `spatius_avatar_job_get`. Avatar creation has no retry key. Reconcile the outcome manually and contact support if it remains unclear.

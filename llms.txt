@@ -1,8 +1,8 @@
 # Spatius
 
-> Build a hosted Persona, connect a voice agent to an Avatar, or render an MP4.
+> Build a hosted Persona, connect a voice agent to an Avatar, or render a video.
 
-For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate off 100 credits/min; enabling Spectrum emotions and listening adds no extra charge; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts—accepts `audioUrl` in WAV/MP3/M4A/AAC/Ogg Opus or `script` up to 30,000 characters within the 20-minute production audio limit, with 30-day MP4 retention).
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate off 100 credits/min; enabling Spectrum emotions and listening adds no extra charge; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec, with 30-day output retention).
 
 ## Instructions for AI agents
 
@@ -71,11 +71,12 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 ## Documentation — Get started
 
-- [Introduction](https://docs.spatius.ai/getting-started.md) — Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable MP4 videos.
+- [Introduction](https://docs.spatius.ai/getting-started.md) — Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable videos.
 - [How Spatius works](https://docs.spatius.ai/concepts/how-it-works.md) — Hybrid cloud-to-device 3D Gaussian rendering: Motion Server streams compact motion data, and AvatarKit renders locally.
 - [Spectrum vs Prism](https://docs.spatius.ai/avatars/generations.md) — Choose between Spectrum (next-gen expressive Web avatars) and Prism (multi-platform GA avatars).
 - [Credentials](https://docs.spatius.ai/credentials.md) — Find the IDs, server secrets, and client tokens for your Spatius integration.
 - [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md) — Connect Cursor, Claude Code, Codex, or VS Code to Spatius docs MCP, agent skills, and ready-to-paste Spectrum and Prism prompts.
+- [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) — List owned Avatars, create Avatars or videos with explicit approval, and check job status. Never send credentials to the documentation MCP server.
 
 ## Documentation — Hosted Persona
 
@@ -103,7 +104,7 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 ## Documentation — Generate videos
 
-- [Generate a video](https://docs.spatius.ai/video/generate.md) — Check whether an MP4 fits your use case, prepare the input, submit the job, and download the finished video.
+- [Generate a video](https://docs.spatius.ai/video/generate.md) — Omit `backgroundUrl` for transparent WebM and HEVC MP4, or supply an image for a single MP4.
 
 ## Documentation — Resources
 

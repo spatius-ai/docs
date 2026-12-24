@@ -1,23 +1,32 @@
 ---
 title: "Generate a video"
-sidebarTitle: "MP4 from audio or script"
-description: "Turn an existing Avatar and an audio URL or script into a downloadable MP4."
+sidebarTitle: "Video from audio or script"
+description: "Generate a transparent video for editing or an MP4 with a background image."
 ---
 
-Use the **Video API** when you need a downloadable MP4—such as a prerecorded welcome or product clip. Viewers play the file directly with no client SDK. For live two-way speech, [choose a realtime path](/integrations/overview).
+Submit an Avatar ID and either an audio URL or a script. For live two-way speech, [choose a realtime path](/integrations/overview).
+
+| Goal | Request | Downloads |
+| --- | --- | --- |
+| Transparent video | Omit `backgroundUrl` | Transparent WebM (VP9) at `videoUrl` and transparent MP4 (HEVC) at `hevcVideoUrl` |
+| Applied background | Set `backgroundUrl` to a public image URL | One MP4 at `videoUrl` |
+
+Both transparent formats come with one charge. For a solid background, supply an image of that color.
+
+An empty URL is invalid. If Spatius cannot load the image, the job fails.
 
 ## At a glance
 
 | Requirement | Specification |
 | --- | --- |
-| **Access & concurrency** | Enabled by default across all Studio accounts (separate from Avatar API Beta). **Free:** 1 concurrent job with watermark. **Paid:** 10 concurrent jobs, no watermark. **Enterprise:** per contract. |
-| **Input (pick one)** | `audioUrl` (**WAV, MP3, M4A, AAC ADTS, or Ogg Opus**, up to **500 MiB** and **20 minutes**) **or** `script` (up to **30,000 characters**, synthesized up to **20 minutes**). |
-| **Cost** | **300 credits / billed minute** (**5 credits / second**). Billed duration = decoded audio + requested leading/trailing idle (`0–10` s each), rounded up to whole seconds. Fixed transitions are free. |
-| **Retention & auth** | Finished MP4s are retained for **30 days** (`job.expiresAt`). Use your App's `X-App-ID` and `X-API-Key` headers for API calls (see [request headers](/api-reference/overview#request-headers)); omit auth headers when downloading `videoUrl`. |
+| **Access & concurrency** | Available by default, independent of Avatar API Beta. **Free:** 1 watermarked job. **Paid:** 10 concurrent jobs without watermark. **Enterprise:** per contract. |
+| **Input** | `audioUrl` (WAV, MP3, M4A, AAC ADTS, or Ogg Opus, **500 MiB** maximum) or `script` (**30,000 characters** maximum). Both allow **20 minutes** of audio. |
+| **Cost** | **300 credits/minute** (**5 credits/second**). Round decoded audio plus requested idle time up to whole seconds. Fixed transitions are free. |
+| **Retention & auth** | Save files within **30 days** (`job.expiresAt`). Use [App credentials](/api-reference/overview#request-headers) for API calls only, never for downloads. |
 
 ## Create, poll, and download
 
-Submit a job (`POST /v1/open/videos`), poll progress (`GET /v1/open/video-jobs/{jobId}`), and download the signed `videoUrl`. List jobs anytime with `GET /v1/open/video-jobs`.
+This Bash example generates a transparent video. It requires `curl`, `jq`, and `uuidgen`. Replace the App credentials, Avatar ID, and audio URL.
 
 ```bash
 set -euo pipefail
@@ -49,7 +58,12 @@ while true; do
   case "$STATUS" in
     succeeded)
       DOWNLOAD_URL=$(jq -er '.videoUrl' <<< "$DETAIL")
-      curl --fail --location --show-error "$DOWNLOAD_URL" --output video.mp4
+      if HEVC_URL=$(jq -er '.hevcVideoUrl' <<< "$DETAIL"); then
+        curl --fail --location --show-error "$DOWNLOAD_URL" --output video.webm
+        curl --fail --location --show-error "$HEVC_URL" --output video-hevc.mp4
+      else
+        curl --fail --location --show-error "$DOWNLOAD_URL" --output video.mp4
+      fi
       break ;;
     failed|expired) exit 1 ;;
     *) sleep 15 ;;
@@ -58,7 +72,7 @@ done
 ```
 
 <Note>
-Use the same `X-App-ID` and `X-API-Key` headers for both the Avatar API and Video API. When downloading from `videoUrl`, request the signed link directly **without** `X-App-ID` or `X-API-Key`.
+Download `videoUrl` and `hevcVideoUrl` directly **without** `X-App-ID` or `X-API-Key`.
 </Note>
 
 - Required fields: `avatarId` (UUID, never a `psn_` Persona ID) plus exactly one of `audioUrl` or `script`.
@@ -84,12 +98,13 @@ Synthesized speech runs asynchronously and shares the same **20-minute** audio l
 | --- | --- |
 | `queued` | Accepted and waiting to start. |
 | `processing` | Preparing media or rendering; check `job.progress.stage`. |
-| `succeeded` | MP4 ready; detail response returns fresh `videoUrl` and `videoUrlExpiresAt`. |
+| `succeeded` | Read the download links at the top level of the detail response. |
 | `failed` | Terminal failure; inspect `job.error`. No automatic retry runs. |
-| `expired` | Past `job.expiresAt` retention window. |
+| `expired` | Output has expired, or a submission remained unresolved for seven days. |
 
 - **Polling:** poll every **15 seconds** (stages describe work, not percentages). [List Video Jobs](/api-reference/video-jobs/list-video-jobs) supports repeated filters (`statuses=queued&statuses=processing`) and omits download links.
-- **Retention & link expiry:** MP4 files stay available for **30 days** (`job.expiresAt`), while each signed `videoUrl` expires in **up to 15 minutes** (`videoUrlExpiresAt`). Retry the detail request on `503` to refresh a link; refreshing does not extend retention.
+- **Links:** Check `videoUrlExpiresAt` and, for transparent video, `hevcVideoUrlExpiresAt`. Each signed link lasts up to **15 minutes**. Earlier jobs with opaque backgrounds return one MP4 at `videoUrl`.
+- **Retention:** Save files within **30 days** of successful generation. If a link expires or a refresh returns `503`, repeat the detail request. Refreshing does not extend `job.expiresAt`. Expired jobs remain in history without links.
 
 ## Details, limits, and error codes
 
@@ -115,7 +130,7 @@ Expand any section below for retry rules, media specs, sizing formulas, error co
     | Same `requestId`, different input | Return HTTP `409` (`conflict`). |
 
     - **Retry rule:** keep the UUID (`requestId`) and request body identical when retrying timeouts or uncertain responses. After a terminal failure, generate a new UUID.
-    - **Sizing comparison:** omitted `video.width`, `video.height`, and `video.fit` differ from explicit values—replaying an omitted `video` body with explicit `{width: 1024, height: 1024, fit: "crop"}` under the same `requestId` returns `409`. Legacy requests submitted before background-based sizing may also return `409` on replay; inspect the existing job before creating a new `requestId`.
+    - **Sizing comparison:** omitting `video.width` or `video.height` differs from setting it explicitly, even if the output size is identical. Changing the background requires a new `requestId`. Check the original job first if a retry returns `409`.
     - **Support IDs:** `requestId` in the body is your retry key; `error.requestId` and header `X-Request-ID` identify one HTTP request. For `403` responses, verify headers, Avatar access, and account status.
   </Accordion>
 
@@ -134,21 +149,26 @@ Expand any section below for retry rules, media specs, sizing formulas, error co
     | Field in `video` | Default | Allowed values |
     | --- | --- | --- |
     | `width`, `height` | Derived from background image when available; otherwise `1024` | Even integers `64`–`1920`; combined area ≤ `2,073,600` pixels |
-    | `fit` | `contain` if both dimensions omitted and background readable; else `crop` | `crop`, `contain` |
-    | `backgroundColor` | `#000000` | Six-digit RGB hex |
-    | `backgroundFit` | `cover` | `cover`, `contain`, `stretch` |
+    | `avatarPosition` | Center `{"x": 0.5, "y": 0.5}` | Each coordinate ranges from 0 to 1, measured from the top left |
+    | `avatarScale` | 1 | 0.2 to 3, relative to the shorter side of the frame |
+    | `backgroundFit` | `cover` | With an image only. `cover` fills the frame and crops the excess. `contain` shows the whole image with black bars. `stretch` resizes it to fill the frame. |
     | `leadInSeconds`, `leadOutSeconds` | `0` | Finite numbers `0`–`10` (billed as part of output duration) |
 
     **Output sizing rules:**
-    - **Omit both dimensions:** derives from background image pixels (scaled proportionally to fit area limits, rounded down to even integers, minimum 64 px); omitted `fit` becomes `contain`.
-    - **Supply one dimension:** derives the other from the background aspect ratio (even rounding, min 64 px); omitted `fit` stays `crop`.
-    - **Supply both dimensions (or no readable background):** uses supplied values (or `1024` fallback); omitted `fit` stays `crop`. Explicit `fit` always wins (for example, a 1920×1080 background with omitted fields produces 1920×1080 `contain`; send `{width: 1024, height: 1024, fit: "crop"}` for fixed square output).
+    - **Without image dimensions**, each omitted value defaults to 1024. A transparent video defaults to 1024 × 1024.
+    - **With an image**, omit both dimensions to use the image size. Spatius scales oversized images down proportionally. Supply one dimension to derive the other from the image's aspect ratio. Spatius rounds derived sizes down to even numbers with a minimum of 64 pixels. An invalid derived size can fail the job during preparation.
+    - **With both dimensions set**, Spatius uses the requested size.
     - Fixed opening/closing transitions are included and excluded from billing; user-requested idle time is billed. Spatius manages encoding settings.
 
-    **Free composition (`avatarPosition` / `avatarScale`):** overrides `fit`. Position `x`/`y` are fractions `0`–`1` from top-left (default center `(0.5, 0.5)`). Scale ranges `0.2`–`3` (default `1`). Side length is `min(width, height) × avatarScale`; overflow is cropped.
+    **Free composition:** The Avatar occupies a square with side length `min(width, height) × avatarScale`. Set both `x` and `y` to place its center. If you supply a position but omit a coordinate, that coordinate defaults to 0. Spatius crops anything outside the frame.
 
     ```json
-    {"video":{"width":1920,"height":1080,"avatarPosition":{"x":0.73,"y":0.5},"avatarScale":0.9}}
+    {
+      "avatarId": "<your-avatar-id>",
+      "audioUrl": "https://example.com/media/speech.wav",
+      "backgroundUrl": "https://example.com/media/background.png",
+      "video": {"width":1920,"height":1080,"avatarPosition":{"x":0.73,"y":0.5},"avatarScale":0.9}
+    }
     ```
   </Accordion>
 
@@ -182,7 +202,8 @@ Expand any section below for retry rules, media specs, sizing formulas, error co
     | Reads per second / burst | 20 / 40 |
 
     - **Concurrency:** queued and processing jobs share your plan's active-video limit across all Apps and Studio projects (Free: 1 with watermark; Paid: 10 without watermark), separate from realtime concurrency. Excess submissions return HTTP `429` (`concurrency_limit_exceeded`); replaying an accepted `requestId` still returns the existing job.
-    - **Billing records:** generating video does not use Avatar Creations. Cost is **300 credits/min** (`5 credits/sec`; see [Pricing and credits](/pricing/overview#video-generation-pricing)). Inspect `billedSeconds`, `credits`, `billingStatus`, and `source` (`api` or `studio`) on each job. Missing billing values on older jobs mean unknown, not zero; a failed job alone does not prove a refund.
+    - **Request limits:** Video API counters are independent of the Avatar API. Accepted jobs count even if they fail. Replays that return an existing job do not count again.
+    - **Billing records:** generating video does not use Avatar Creations. Inspect `billedSeconds`, `credits`, `billingStatus`, and `source` (`api` or `studio`) on `job` in the detail response or each item in `jobs` in the list response. Missing billing values on older jobs mean unknown, not zero; a failed job alone does not prove a refund. See [Pricing and credits](/pricing/overview#video-generation-pricing).
     - **Scope limits:** this version supports URL inputs, `script` synthesis, and polling—public uploads, webhooks/callbacks, cancellation, and permanent storage are not available.
   </Accordion>
 </AccordionGroup>

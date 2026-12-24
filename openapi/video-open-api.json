@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius Video API",
     "version": "1.0.0",
-    "description": "Generate an MP4 from an existing Avatar and either an audio URL or a script. Open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark), subject to plan limits, balance checks, and account restrictions. Set the [authentication headers](/api-reference/overview#request-headers) before submitting.\n\nPoll the job until it succeeds, then download the file. Follow the [video generation guide](/video/generate#create-poll-and-download) for the complete sequence."
+    "description": "Generate transparent video or an MP4 with a background image. Use App credentials. Account restrictions, plan concurrency and billing apply. See the [Video generation guide](/video/generate#create-poll-and-download) and [Authentication](/api-reference/overview#request-headers)."
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
     },
     {
       "name": "Video Jobs",
-      "description": "Read video job history and get fresh MP4 download links."
+      "description": "Read video job history and get fresh download links."
     }
   ],
   "paths": {
@@ -32,10 +32,16 @@
       "post": {
         "operationId": "createVideo",
         "summary": "Create Video",
+        "x-mint": {
+          "href": "/api-reference/videos/create-video",
+          "metadata": {
+            "sidebarTitle": "Create Video"
+          }
+        },
         "tags": [
           "Videos"
         ],
-        "description": "Accepts an Avatar ID and exactly one of audioUrl or script. Media processing happens asynchronously; poll every 15 seconds. Video API access is open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark), separate from Avatar API Beta access. Queued and processing jobs share the account's plan-based video concurrency across Apps and Studio projects, separately from realtime connections. New jobs at capacity return 429 concurrency_limit_exceeded. Reuse requestId and the unchanged body to retry uncertain submissions without creating another job or charge, including at capacity. Use a new requestId after a terminal failure. Task billing is applied before rendering; read billingStatus to confirm charges and refunds.",
+        "description": "Supply an Avatar ID and exactly one of audioUrl or script. Omit backgroundUrl for transparent WebM and HEVC MP4, or provide an image URL for a single MP4. Both transparent files belong to one billable job.\n\nPoll every 15 seconds. Queued and processing jobs share the account’s video concurrency limit across Apps and Studio. At capacity, new jobs return 429 concurrency_limit_exceeded. Retry uncertain submissions with the same requestId and body, even at capacity. After a terminal failure, use a new requestId. Check billingStatus for charges and refunds.",
         "requestBody": {
           "required": true,
           "content": {
@@ -96,12 +102,6 @@
           "402": {
             "$ref": "#/components/responses/InsufficientCredits"
           }
-        },
-        "x-mint": {
-          "href": "/api-reference/videos/create-video",
-          "metadata": {
-            "sidebarTitle": "Create Video"
-          }
         }
       }
     },
@@ -109,10 +109,16 @@
       "get": {
         "operationId": "getVideoJob",
         "summary": "Get Video Job",
+        "x-mint": {
+          "href": "/api-reference/video-jobs/get-video-job",
+          "metadata": {
+            "sidebarTitle": "Get Video Job"
+          }
+        },
         "tags": [
           "Video Jobs"
         ],
-        "description": "Returns a job owned by the authenticated account. Other Apps owned by that account can read it; cross-account reads return 404.\n\nSuccessful, unexpired jobs include a fresh download URL. If refreshing the link fails, the request returns 503 while the saved job remains succeeded. Output expiry returns expired without a link. Download the MP4 before job.expiresAt; refreshing a link does not extend retention.",
+        "description": "Apps on the same account can read the job. Cross-account reads return 404.\n\nFor a successful, unexpired job, videoUrl points to a WebM for transparent output or an MP4 for a video with a background image. Transparent jobs also return an HEVC MP4 at hevcVideoUrl. Each link lasts up to 15 minutes and expires by job.expiresAt. Download without App credentials. On 503, repeat this read to refresh the links. Refreshing does not extend retention. Expired jobs have no links.",
         "parameters": [
           {
             "name": "jobId",
@@ -127,7 +133,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Job detail, with a fresh MP4 URL when available.",
+            "description": "Job details and signed download links for available files.",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,8 +157,10 @@
                     "credits": "50",
                     "billingStatus": "charged"
                   },
-                  "videoUrl": "https://example.com/output/video.mp4?signature=example",
-                  "videoUrlExpiresAt": "2026-09-12T09:16:00Z"
+                  "videoUrl": "https://example.com/output/video.webm?signature=example",
+                  "videoUrlExpiresAt": "2026-09-12T09:16:00Z",
+                  "hevcVideoUrl": "https://example.com/output/video-hevc.mp4?signature=example",
+                  "hevcVideoUrlExpiresAt": "2026-09-12T09:16:00Z"
                 }
               }
             }
@@ -178,12 +186,6 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        },
-        "x-mint": {
-          "href": "/api-reference/video-jobs/get-video-job",
-          "metadata": {
-            "sidebarTitle": "Get Video Job"
-          }
         }
       }
     },
@@ -191,6 +193,12 @@
       "get": {
         "operationId": "listVideoJobs",
         "summary": "List Video Jobs",
+        "x-mint": {
+          "href": "/api-reference/video-jobs/list-video-jobs",
+          "metadata": {
+            "sidebarTitle": "List Video Jobs"
+          }
+        },
         "tags": [
           "Video Jobs"
         ],
@@ -271,12 +279,6 @@
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
           }
-        },
-        "x-mint": {
-          "href": "/api-reference/video-jobs/list-video-jobs",
-          "metadata": {
-            "sidebarTitle": "List Video Jobs"
-          }
         }
       }
     }
@@ -334,7 +336,7 @@
       },
       "VideoSettings": {
         "type": "object",
-        "description": "Optional presentation settings. When both dimensions are omitted and the background image dimensions are available, output follows the image size, scaled down proportionally to fit the limits and rounded down to even dimensions with a minimum of 64 pixels. If only one dimension is supplied, the missing dimension follows the background aspect ratio with the same rounding and minimum. Without usable background dimensions, each omitted dimension falls back to 1024. An invalid derived size can fail the job during preparation. Explicit dimensions must be even, from 64 to 1920, with an effective product at most 2,073,600 pixels; request validation substitutes 1024 for an omitted dimension. Omitted width, height, and fit remain distinct from explicit values for retry comparison. Encoding settings are managed by Spatius. Opening and closing transitions are included even when lead-in and lead-out are zero. See [Output sizing](/video/generate#output-sizing).",
+        "description": "Control output size, Avatar placement, background image scaling, and idle time. The frame can contain up to 2,073,600 pixels. Request validation uses 1024 for each omitted dimension. The final size can depend on the image. An invalid derived size can fail the job during preparation. Fixed opening and closing transitions apply even when idle time is zero. See [Output sizing](/video/generate#output-sizing).",
         "properties": {
           "width": {
             "type": "integer",
@@ -342,7 +344,7 @@
             "minimum": 64,
             "maximum": 1920,
             "multipleOf": 2,
-            "description": "Output width in pixels. If omitted, derive from the background image according to the output sizing rules; fall back to 1024 when background image dimensions are unavailable. Omission is distinct from an explicit value for retry comparison."
+            "description": "Output width in pixels. If omitted, Spatius derives it from the image dimensions when available, otherwise it uses 1024. Setting it explicitly changes the input for retries."
           },
           "height": {
             "type": "integer",
@@ -350,25 +352,11 @@
             "minimum": 64,
             "maximum": 1920,
             "multipleOf": 2,
-            "description": "Output height in pixels. If omitted, derive from the background image according to the output sizing rules; fall back to 1024 when background image dimensions are unavailable. Omission is distinct from an explicit value for retry comparison."
-          },
-          "fit": {
-            "type": "string",
-            "description": "How the Avatar fits the output frame. If omitted, use contain when both width and height are omitted and background image dimensions are available; otherwise use crop. An explicit value takes precedence and is distinct from omission for retry comparison.",
-            "enum": [
-              "crop",
-              "contain"
-            ]
-          },
-          "backgroundColor": {
-            "type": "string",
-            "description": "Six-digit RGB hex color.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "default": "#000000"
+            "description": "Output height in pixels. If omitted, Spatius derives it from the image dimensions when available, otherwise it uses 1024. Setting it explicitly changes the input for retries."
           },
           "backgroundFit": {
             "type": "string",
-            "description": "How the background image fits the output frame.",
+            "description": "Applies only to a background image. Use cover to fill the frame and crop excess, contain to show the whole image with black bars, or stretch to fill the frame without preserving the aspect ratio.",
             "enum": [
               "cover",
               "contain",
@@ -400,7 +388,7 @@
             "minimum": 0.2,
             "maximum": 3,
             "default": 1,
-            "description": "Square Avatar layer size relative to the shorter output edge. Setting this or avatarPosition overrides fit. Position defaults to the center when omitted."
+            "description": "Side length of the square Avatar layer as a multiple of the shorter frame dimension. A scale of 1 spans the shorter side."
           }
         }
       },
@@ -417,7 +405,7 @@
           },
           "audioUrl": {
             "type": "string",
-            "description": "Public HTTP(S) audio URL: WAV, MP3, M4A, AAC (ADTS), or Ogg Opus, up to 500 MiB. The documented production audio limit is 20 minutes. Use a direct file URL without embedded credentials. Keep signed URLs valid through preparation (up to 30 minutes); each transfer has a five-minute deadline. Generic Content-Types are checked against file contents; HTML and empty files are rejected. Private IP literals and localhost are rejected before job creation; DNS results and redirects are checked during download. Supply audioUrl or script, never both. See [Media requirements](/video/generate#media-requirements).",
+            "description": "Public HTTP(S) audio URL: WAV, MP3, M4A, AAC (ADTS), or Ogg Opus, up to 500 MiB. The documented production audio limit is 20 minutes. Use a direct file URL without embedded credentials. Keep signed URLs valid through preparation (up to 30 minutes); each transfer has a five-minute deadline. Generic Content-Types are checked against file contents; HTML and empty files are rejected. Private IP literals and localhost are rejected before job creation; DNS results and redirects are checked during download. Supply audioUrl or script, never both.",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -425,7 +413,7 @@
           },
           "backgroundUrl": {
             "type": "string",
-            "description": "Optional background image, at most 50 MiB. Use a public HTTP(S) URL without embedded credentials. Signed query parameters are supported. Keep the URL accessible for the preparation window of up to 30 minutes. Each transfer has a five-minute limit. Generic Content-Types are checked against file contents. HTML and empty files are rejected. See [Media requirements](/video/generate#media-requirements). Its pixel dimensions determine omitted output dimensions according to the [Output sizing rules](/video/generate#output-sizing).",
+            "description": "Omit this field for transparent output. Supply a public HTTP(S) image URL for a single MP4 with the background applied. An empty string is invalid. If the image cannot be loaded, the job fails. Use PNG, JPEG, or WebP up to 50 MiB. Signed URLs are supported. Keep the URL accessible for up to 30 minutes and omit embedded credentials. See [Media requirements](/video/generate#media-requirements) and [Output sizing](/video/generate#output-sizing).",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -439,7 +427,7 @@
           },
           "requestId": {
             "type": "string",
-            "description": "Optional retry key, shared across Apps owned by your account. The same requestId and normalized input return the existing job without consuming creation quota again. Different input with the same key returns HTTP 409. Omitted video.width, video.height, and video.fit are distinct from explicit values, even if output is identical. Other omitted presentation settings remain equivalent to their documented defaults. Keep the key and request body unchanged when retrying an uncertain response. Requests accepted before the change to background-based sizing can return 409 on replay even with the original body; check the existing job before submitting a new requestId. Omit this field to create a new job on every call.",
+            "description": "Optional retry key shared across Apps on your account. The same key and normalized input return the existing job without using creation quota again. Changing the input returns 409. Omitting video.width or video.height differs from setting it explicitly. Retry with the original requestId and body. Without a key each call creates a job.",
             "format": "uuid"
           },
           "video": {
@@ -611,7 +599,7 @@
               "refunded",
               "recorded"
             ],
-            "description": "none: no task charge; charged: applied and not marked refunded; refunded: balance refund or record-only usage reversal confirmed; recorded: usage recorded without balance deduction (such as invoiced or contract-billed accounts). Empty or absent on legacy tasks means unknown. Generation failure alone is not proof of refund."
+            "description": "none: no task charge; charged: applied and not marked refunded; refunded: balance refund or record-only usage reversal confirmed; recorded: usage recorded without balance deduction (including postpaid/unlimited accounts). Empty or absent on legacy tasks means unknown. Generation failure alone is not proof of refund."
           },
           "source": {
             "type": "string",
@@ -634,12 +622,22 @@
           },
           "videoUrl": {
             "type": "string",
-            "description": "Fresh signed MP4 download URL, returned only for succeeded, unexpired output. Download without App authentication headers. Use videoUrlExpiresAt for this link. Its lifetime is at most 15 minutes and ends no later than job.expiresAt.",
+            "description": "Signed download URL for the primary file. Transparent jobs return VP9 WebM. Jobs with a background image and earlier opaque jobs return MP4.",
             "format": "uri"
           },
           "videoUrlExpiresAt": {
             "type": "string",
-            "description": "Effective download-link expiry. Omitted when videoUrl is absent.",
+            "description": "Expiry of videoUrl. Omitted when videoUrl is absent.",
+            "format": "date-time"
+          },
+          "hevcVideoUrl": {
+            "type": "string",
+            "description": "Signed download URL for the HEVC MP4 with transparency. Available only for successful, unexpired transparent jobs.",
+            "format": "uri"
+          },
+          "hevcVideoUrlExpiresAt": {
+            "type": "string",
+            "description": "Expiry of hevcVideoUrl. Omitted when hevcVideoUrl is absent.",
             "format": "date-time"
           }
         }
@@ -713,7 +711,7 @@
       },
       "AvatarPosition": {
         "type": "object",
-        "description": "Avatar center as frame fractions measured from the top-left. Setting this overrides fit; omitted coordinates are zero.",
+        "description": "Center of the Avatar as fractions of the frame width and height, measured from the top left. Omit avatarPosition to center the Avatar at (0.5, 0.5). If you supply the object, a missing coordinate defaults to 0.",
         "properties": {
           "x": {
             "type": "number",
@@ -833,7 +831,7 @@
         }
       },
       "Conflict": {
-        "description": "The requestId already identifies different normalized input. Omitted video.width, video.height, and video.fit differ from explicit values. Retry the original body. Requests accepted before the change to background-based sizing can conflict even with the original body; check the existing job before using a new UUID, which creates another render.",
+        "description": "The requestId already identifies different input. Omitting video.width or video.height differs from setting it explicitly. Retry with the original body. Check the existing job before using a new UUID, which creates another render.",
         "content": {
           "application/json": {
             "schema": {

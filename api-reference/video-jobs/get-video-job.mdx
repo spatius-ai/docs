@@ -1,8 +1,8 @@
 ---
 title: "Get Video Job"
 sidebarTitle: "Get Video Job"
-description: "Poll an MP4 generation job and retrieve its temporary download URL when complete."
+description: "Poll a video generation job and retrieve temporary download links when complete."
 openapi: "/openapi/video-open-api.json GET /video-jobs/{jobId}"
 ---
 
-Send `X-App-ID` and `X-API-Key` from your backend ([Authentication](/api-reference/overview#request-headers)). Download `videoUrl` directly without Spatius auth headers ([Generate a video](/video/generate#create-poll-and-download)).
+Send `X-App-ID` and `X-API-Key` from your backend ([Authentication](/api-reference/overview#request-headers)). Download `videoUrl` and, for transparent video, `hevcVideoUrl` directly without Spatius auth headers ([Generate a video](/video/generate#create-poll-and-download)).

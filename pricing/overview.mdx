@@ -17,7 +17,7 @@ Self-serve plans share one unified monthly credit pool across [managed Personas]
 | --- | --- | --- | --- |
 | **Managed Persona calls** | **50 credits / connected minute** (50% launch rate for the first 3 months; 100 credits/min list price) | `$0.05 / connected minute` (prepaid volume from `$0.04/min`) | Wall-clock connected time on visitor calls (including silent time); 1 concurrent session per call. Spectrum emotions and listening add no extra charge. Studio preview test calls do not currently consume credits. |
 | **Realtime Avatar (your agent or Direct)** | **10 credits / connected minute** | `$0.005 / connected minute` (overage) | Wall-clock connected time from connect to disconnect (including idle time). Same rate for Prism and Spectrum. |
-| **Video API (MP4)** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Decoded audio + requested leading/trailing idle (`0–10` s each), rounded up to whole seconds; fixed transitions are free. |
+| **Video API** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Decoded audio + requested leading/trailing idle (`0–10` s each), rounded up to whole seconds; fixed transitions are free. Both transparent downloads share one charge. |
 
 Example budgets: 10 min Persona call = **500 credits**; 10 min realtime Avatar = **100 credits**; 1 min Video API = **300 credits** (10 min = 3,000 credits).
 
@@ -80,18 +80,31 @@ Annual plans bill once per year and grant the monthly credit allowance each cycl
   </Accordion>
 
   <Accordion title="Video generation credit examples, billing status, and refunds">
-    Video generation costs **300 credits per billed minute** (**5 credits per second**). Billed duration = decoded audio + requested leading/trailing idle (`0–10` s each), rounded up to whole seconds; fixed transitions are excluded.
+    Video generation costs **300 credits per billed minute** (**5 credits per second**). Add decoded audio duration, `leadInSeconds`, and `leadOutSeconds` (`0–10` seconds each), then round the sum up to a whole second. Fixed transitions can make the video longer but are not billed.
+
+    A transparent video includes both WebM and HEVC MP4 for one charge. With a background image, you get one MP4. Save files within **30 days** of successful generation (`job.expiresAt`). Video jobs never consume Avatar Creations.
 
     | Billed duration | Credits |
     | --- | --- |
     | 30 seconds | 150 |
     | 1 minute | 300 |
+    | 62.4 seconds of input, rounded to 63 seconds | 315 |
     | 10 minutes | 3,000 |
     | 20 minutes | 6,000 |
 
     - Accepts public/signed `audioUrl` (`WAV`, `MP3`, `M4A`, `AAC ADTS`, `Ogg Opus`) or `script` (up to 30,000 characters), up to **20 minutes** of audio.
-    - Task billing applies before rendering. Inspect `billedSeconds`, `credits`, and `billingStatus` on the job to verify charges and refunds (failure alone does not prove a refund; record-only accounts reverse recorded usage rather than adding prepaid balance). Retrying with the same `requestId` and unchanged body is idempotent.
-    - Video jobs never consume Avatar Creations. Finished MP4s are retained for **30 days** (`job.expiresAt`).
+    - Spatius checks prepaid balance at submission and applies the full charge before rendering, once decoded duration is known. Insufficient balance then fails the job without applying the charge. Retrying with the same `requestId` and unchanged body does not create another job or charge.
+    - Terminal generation failure, including an unresolved submission expiring without output, triggers a full refund of any task charge. Refunds may take time. Check `billingStatus` for completion. Expiry of successful output does not trigger a refund.
+
+    | `billingStatus` | Meaning |
+    | --- | --- |
+    | `none` | No task charge has been applied. |
+    | `charged` | The charge was applied and has not been marked refunded. |
+    | `recorded` | Usage is recorded without deducting credits from the balance. |
+    | `refunded` | The refund is complete. For record-only accounts, this reverses usage without adding credits to the balance. `credits` remains the original task amount. |
+    | Missing or empty | Billing information is unknown, not proof of zero cost or a refund. |
+
+    Read `billedSeconds` (integer) and `credits` (decimal string) from the job, including for record-only usage. Use these stored values rather than recalculating historical charges from today's price.
   </Accordion>
 </AccordionGroup>
 

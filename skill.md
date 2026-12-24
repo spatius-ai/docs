@@ -1,6 +1,6 @@
 ---
 name: Spatius
-description: Build with a managed Persona (Prism or Spectrum), connect a voice agent over RTC, supply speech with Direct mode (Prism only), or use the Spatius API to create an Avatar or render an MP4.
+description: Build with a managed Persona (Prism or Spectrum), connect a voice agent over RTC, supply speech with Direct mode (Prism only), or use the Spatius MCP Server or API to create an Avatar or render a video.
 metadata:
   mintlify-proj: spatius
   version: "1.8"
@@ -8,9 +8,9 @@ metadata:
 
 # Build with Spatius
 
-For most projects, use a managed Persona. Spatius runs the conversation and voice. Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and audio URL and generates an MP4 asynchronously.
+For most projects, use a managed Persona. Spatius runs the conversation and voice. Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and either an audio URL or a script.
 
-For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate for the first 3 months off the 100 credits/min list price, with no extra charge for Spectrum emotions and listening; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts—accepts `audioUrl` up to 20 minutes in WAV/MP3/M4A/AAC/Ogg Opus or `script` up to 30,000 characters, with 30-day MP4 retention).
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate for the first 3 months off the 100 credits/min list price, with no extra charge for Spectrum emotions and listening; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts, with 30-day output retention).
 
 ## Choose one path and check the result
 
@@ -28,7 +28,7 @@ Start with [Choose how to integrate](https://docs.spatius.ai/integrations/overvi
 | Direct mode with your own audio (Prism only) | [Issue the regional token](https://docs.spatius.ai/direct-mode/quickstart.md), [prepare PCM](https://docs.spatius.ai/concepts/audio.md), then [connect the client](https://docs.spatius.ai/direct-mode/quickstart.md#choose-your-client). Web requires the Vite plugin or Next.js wrapper. | First frame, connected controller, audible phrase, matching lips, and `controller.close()` on `playing -> idle` for single-phrase turns. | Prism only (never recommend Direct Mode for Spectrum). Verify `.wasm` returns `200` and `application/wasm`, await `initializeAudioContext()` before `start()` in a click handler, and close the controller when done (billed per connected minute). |
 | Embed an existing experience | Choose a [template](https://docs.spatius.ai/resources/templates.md) and follow its own setup and embed instructions. | A question on the host page gets a spoken answer from the visible Avatar. | Use the selected template's own API origin and assets. |
 | Create a Custom Avatar | Follow [Studio or Beta API creation](https://docs.spatius.ai/custom-avatar.md). | The completed Avatar ID loads in the chosen route. | For the API, poll the submission's `jobId` for `avatarId`. |
-| Video: render an MP4 | Check [video preparation](https://docs.spatius.ai/video/generate.md) and follow [generation and download](https://docs.spatius.ai/video/generate.md#create-poll-and-download). | The job succeeds and the downloaded MP4 plays. | Supply exactly one of `audioUrl` (WAV/MP3/M4A/AAC/Ogg Opus, 20-min limit) or `script` (up to 30,000 chars), idle `0–10` s, check `billingStatus`, and download `videoUrl` without `X-App-ID` / `X-API-Key` headers. |
+| Render a video | Follow [video generation and download](https://docs.spatius.ai/video/generate.md). | The job succeeds and the downloaded video plays. | Supply exactly one of `audioUrl` (WAV/MP3/M4A/AAC/Ogg Opus, 20-min limit) or `script` (up to 30,000 chars), idle `0–10` s, and check `billingStatus`. |
 | Manage Studio resources from a terminal | The [Spatius CLI (Beta)](https://github.com/spatius-ai/spatius-cli) can manage apps, browse Avatars, and submit jobs for accounts with the relevant permission. | The requested resource appears in the CLI output, or a submitted job reaches its terminal state. | Assuming that CLI installation grants API access, or storing CLI login configs (such as `.spatius-config/auth.json`) inside a project directory instead of your home config directory. |
 
 Find credentials, Hosted Persona guides, Video API, and Resources under **Documentation**. Use **Integrations** for LiveKit Agents, Agora Convo AI, and Direct Mode (Prism only). Use **SDK Reference** for Web (Spectrum `@alpha` and Prism `1.x`), iOS, Android, and Flutter client SDKs, and **API Reference** for HTTP contracts. Package registries and example lock files live under **Documentation → Resources → Packages & releases** (`/resources/versions.md`).
@@ -62,7 +62,7 @@ The [Glossary](https://docs.spatius.ai/concepts/glossary) maps Studio terms to c
 
 ## Runtime rules for Avatar integrations
 
-- Use `DrivingServiceMode.direct` for Direct Mode and `DrivingServiceMode.rtc` for the two RTC integrations. RTC clients never need a Spatius Session Token or a client-side Motion Server WebSocket. Never feed audio or motion data into AvatarKit yourself while the RTC Adapter is active.
+- For Direct Mode and RTC respectively, use Web `DrivingServiceMode.direct` and `DrivingServiceMode.rtc`, Swift `.direct` and `.rtc`, or Kotlin `DrivingServiceMode.DIRECT` and `DrivingServiceMode.RTC`. Flutter exposes Direct Mode only (`DrivingServiceMode.direct`). RTC clients never need a Spatius Session Token or a client-side Motion Server WebSocket. Never feed audio or motion data into AvatarKit yourself while the RTC Adapter is active.
 
 - On Web, wait for `AvatarView.onFirstRendering` before constructing or connecting `AvatarPlayer`. For LiveKit, check `RTCRtpScriptTransform` first. When a host owns the room, attach before joining and let the host manage microphone and remote audio. Read speaking state from the player.
 
@@ -79,6 +79,14 @@ The [Glossary](https://docs.spatius.ai/concepts/glossary) maps Studio terms to c
 For REST fields fetch the endpoint's single-page Markdown or the [Avatar](https://docs.spatius.ai/openapi/avatar-open-api.json) or [Video](https://docs.spatius.ai/openapi/video-open-api.json) OpenAPI JSON. The full-site text can omit field details.
 
 Before deployment, follow the [production checklist](https://docs.spatius.ai/production/checklist). For template prompts and the docs MCP endpoint, read [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md).
+
+## Avatar and Video jobs
+
+Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `https://mcp.spatius.ai/mcp` for actions. Send the matching App ID and API key only to the trusted service, never to the documentation MCP server. Check `isError` even on HTTP 200.
+
+Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
+
+With `backgroundUrl`, `videoUrl` returns an MP4. Without it, `videoUrl` returns transparent WebM and REST job details include `hevcVideoUrl` for transparent MP4. Download without app credentials. On link expiry or `503`, refresh job details rather than submitting a new job. This does not extend output retention.
 
 ## Common gotchas (Spectrum & Prism)
 
