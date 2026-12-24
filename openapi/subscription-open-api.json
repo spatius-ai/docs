@@ -119,6 +119,23 @@
                         }
                       }
                     }
+                  },
+                  "nonRecurring": {
+                    "summary": "Non-recurring plan",
+                    "description": "Illustrative non-Free plan without recurring billing. Dates are omitted when unavailable; unlimited credits do not remove connection or session-duration limits.",
+                    "value": {
+                      "subscription": {
+                        "planName": "Private non-recurring",
+                        "billingPeriod": "none",
+                        "status": "active",
+                        "entitlements": {
+                          "monthlyCredits": "0",
+                          "maxConcurrentConnections": 13,
+                          "maxSessionDurationMinutes": 97,
+                          "isUnlimited": true
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -223,8 +240,8 @@
           },
           "billingPeriod": {
             "type": "string",
-            "enum": ["free", "monthly", "yearly"],
-            "description": "The current plan's billing interval."
+            "enum": ["free", "monthly", "yearly", "none"],
+            "description": "The current plan's billing interval. none means a non-Free plan without recurring billing; it does not mean Free or invalid entitlements. The actual plan name, status, and entitlements still apply."
           },
           "status": {
             "type": "string",
@@ -292,8 +309,8 @@
           },
           "targetBillingPeriod": {
             "type": "string",
-            "enum": ["free", "monthly", "yearly"],
-            "description": "Target billing interval. Always free for cancellation."
+            "enum": ["free", "monthly", "yearly", "none"],
+            "description": "Target billing interval. none means a non-Free plan without recurring billing. Always free for cancellation."
           },
           "effectiveAt": {
             "type": "string",

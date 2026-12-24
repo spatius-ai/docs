@@ -124,6 +124,7 @@
     "schemas": {
       "CreditBalance": {
         "type": "object",
+        "description": "The account's available balance after reservations, not its monthly allowance or usage history. The displayed amount drops the fractional part toward zero to match Studio; it is not an exact reconciliation value or a guarantee that a task can start.",
         "required": ["isUnlimited"],
         "additionalProperties": false,
         "properties": {
@@ -133,7 +134,9 @@
           },
           "availableCredits": {
             "type": "string",
-            "description": "Available credits as a whole number, rounded toward zero. Required when `isUnlimited` is `false` and omitted when it is `true`."
+            "format": "int64",
+            "pattern": "^-?[0-9]+$",
+            "description": "Available credits as a signed int64 decimal string, truncated toward zero: 6500.5 becomes \"6500\", 0.5 and -0.5 become \"0\", and -1.5 becomes \"-1\". Required when `isUnlimited` is `false`, including \"0\"; omitted when it is `true`. Preserve the string or use an integer type that supports the full range."
           }
         }
       },
