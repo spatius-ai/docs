@@ -74,6 +74,8 @@ Building a custom Python backend without TEN? Create `session = spatius.new_spec
 
 Provide either `agora_token` or `agora_appcert`, give the avatar publisher its own UID distinct from the user and agent, and match `sample_rate` to your TTS output. See [Regions](/api-reference/overview#available-regions) for optional region settings.
 
+If you sign `agora_token` yourself, grant the Avatar publisher channel access and audio and video publishing. Only the [negotiating Spectrum client](/sdk-reference/web-sdk/spectrum#agora) needs `PublishDataStream` for negotiation.
+
 ## Wire the graph
 
 Place `spatius_avatar_python` after the component that produces final avatar speech audio:

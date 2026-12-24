@@ -23,6 +23,8 @@ Use your [Agora credentials](/credentials#agora-console) to start the Convo AI a
 
 Use a different Agora UID for the client, conversational agent, and avatar publisher. Never send the Spatius API Key or Agora App Certificate to the app. This path does not use a Spatius Session Token.
 
+For voice calls, grant the client channel access and audio publishing. Spectrum negotiation also requires `PublishDataStream`. A standard Publisher token includes it. See [RTC permissions for voice calls](/sdk-reference/web-sdk/spectrum#agora).
+
 ## Connect the client
 
 Choose your generation and platform below. Native iOS and Android support **Prism** only ([support matrix](/reference/sdk-capabilities#integration-support)).

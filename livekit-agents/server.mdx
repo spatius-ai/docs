@@ -189,11 +189,13 @@ async function startAvatarSession(ctx: JobContext, session: AgentSession, agent:
 
 ## 4. Sign the room token and dispatch the agent
 
-Issue a short-lived viewer token on your backend that dispatches your worker's `agent_name` and grants `canUpdateOwnMetadata: true` for Spectrum compatibility:
+Issue a short-lived client token that dispatches your worker's `agent_name`. The plugin signs a separate token for the Avatar publisher.
+
+These [voice call grants](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) allow microphone publishing and playback. Spectrum negotiation requires `canUpdateOwnMetadata: true`. For Prism, omit that grant. Enable data publishing separately if your app sends text chat.
 
 <CodeGroup>
 ```typescript Node.js
-import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk'
+import { AccessToken, RoomAgentDispatch, RoomConfiguration, TrackSource } from 'livekit-server-sdk'
 
 export async function signRoomToken(room: string, identity: string, agentName: string) {
   const token = new AccessToken(process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET, {
@@ -204,8 +206,9 @@ export async function signRoomToken(room: string, identity: string, agentName: s
     room,
     roomJoin: true,
     canPublish: true,
+    canPublishSources: [TrackSource.MICROPHONE],
     canSubscribe: true,
-    canPublishData: true,
+    canPublishData: false,
     canUpdateOwnMetadata: true,
   })
   token.roomConfig = new RoomConfiguration({
@@ -229,8 +232,9 @@ def sign_room_token(room: str, identity: str, agent_name: str) -> str:
                 room=room,
                 room_join=True,
                 can_publish=True,
+                can_publish_sources=["microphone"],
                 can_subscribe=True,
-                can_publish_data=True,
+                can_publish_data=False,
                 can_update_own_metadata=True,
             )
         )

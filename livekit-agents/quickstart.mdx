@@ -90,7 +90,9 @@ Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit
 </Step>
 <Step title="Sign a LiveKit viewer token on your backend">
 
-Issue a short-lived room token that dispatches `spatius-agent` and grants `canUpdateOwnMetadata: true` (forward-compatible for Spectrum RTC negotiation). Never expose `LIVEKIT_API_SECRET` or `SPATIUS_API_KEY` to the browser. See [Sign the room token](/livekit-agents/server#4-sign-the-room-token-and-dispatch-the-agent).
+Issue a short-lived client token that dispatches `spatius-agent`. Spectrum [protocol negotiation](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) requires `canUpdateOwnMetadata: true`. Prism does not.
+
+Keep `LIVEKIT_API_SECRET` and `SPATIUS_API_KEY` on the server. See [Sign the room token](/livekit-agents/server#4-sign-the-room-token-and-dispatch-the-agent).
 
 </Step>
 <Step title="Connect your Web client with @alpha">

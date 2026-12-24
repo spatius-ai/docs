@@ -28,22 +28,73 @@ export default defineConfig({ plugins: [avatarkitVitePlugin()] })
 
 Check [Packages & releases](/resources/versions#spectrum-web-preview-alpha) for published `@alpha` tags on npm.
 
-## LiveKit viewer token grant
+## RTC permissions for voice calls
 
-Include `canUpdateOwnMetadata: true` on viewer tokens to stay forward-compatible with upcoming automatic `spatius.rx_protocols` negotiation:
+When upgrading from Prism, check the **client token** first. Spectrum negotiation adds a client capability. The Avatar publisher and voice agent need no additional grants for negotiation.
+
+The Web RTC adapter [2.0.0-beta.2](https://www.npmjs.com/package/@spatius/avatarkit-rtc/v/2.0.0-beta.2) negotiates automatically. The `2.0.0-alpha.3` adapter in the alpha setup above does not. The Spectrum columns below describe the negotiating adapter.
+
+Use separate identities for the server-side **Avatar publisher**, the **client** running the Web SDK, and the **voice agent**. The agent keeps its own credentials. Send only the client's token to the browser.
+
+“Yes” means the voice call needs the capability. A dash means Spatius does not require it. Add permissions separately for app features such as text chat.
+
+### LiveKit
+
+| Grant | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| `roomJoin` for the target room | Yes | Yes | Yes |
+| `canSubscribe` | — | Yes | Yes |
+| `canPublish` | Yes | Yes | Yes |
+| `canPublishSources` | Microphone, camera | Microphone | Microphone |
+| `canPublishData` | Yes | — | — |
+| `canUpdateOwnMetadata` | — | — | **Yes** |
+
+The LiveKit Agents plugin signs the Avatar publisher token. It sets `lk.publish_on_behalf` at signing time and uses data publishing for playback RPCs. The publisher reads client attributes without subscribing to media.
+
+<span id="livekit-viewer-token-grant" />
+
+The Spectrum client writes `spatius.rx_protocols` on its own participant. `canPublishData` cannot replace `canUpdateOwnMetadata`. Apply this grant to the [client token](/livekit-agents/server#4-sign-the-room-token-and-dispatch-the-agent):
 
 ```typescript
+import { TrackSource } from 'livekit-server-sdk'
+
 token.addGrant({
   room,
   roomJoin: true,
   canPublish: true,
+  canPublishSources: [TrackSource.MICROPHONE],
   canSubscribe: true,
-  canPublishData: true,
+  canPublishData: false,
   canUpdateOwnMetadata: true,
 })
 ```
 
-*(Note: `@spatius/avatarkit-rtc@2.0.0-alpha.3` does not enforce this grant yet; adding it now is safe and avoids breaking changes when negotiation activates.)*
+### Agora
+
+| RTC privilege | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| `JoinChannel` (1) | Yes | Yes | Yes |
+| `PublishAudioStream` (2) | Yes | Yes | Yes |
+| `PublishVideoStream` (3) | Yes | — | — |
+| `PublishDataStream` (4) | — | — | **Yes** |
+
+The Spectrum client announces its protocols with `sendStreamMessage`. A standard Agora Publisher token already covers this. If you customize privileges, grant the client data publishing explicitly. Microphone access alone does not guarantee it.
+
+The Avatar publisher receives the announcement and sends motion data as video SEI. If you supply your own [TEN token](/agora-convoai/ten-extension), scope it to the Avatar UID and channel. A generated Publisher token may also allow data publishing.
+
+### Tencent Cloud TRTC
+
+For an existing TRTC integration, check the room mode and role. These are capabilities, not individual `UserSig` fields.
+
+| Capability | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| Join with a valid `UserSig` | Yes | Yes | Yes |
+| Publish audio | Yes | Yes | Yes |
+| Publish video | Yes | — | — |
+| Receive audio and video | — | Yes | Yes |
+| Send custom messages | — | — | **Yes** |
+
+The Web adapter uses RTC mode when it creates the connection. If you attach a live streaming client, use the anchor role. An audience member cannot send the `sendCustomMessage` announcement, even if they can receive the Avatar stream.
 
 ## Connect an `AvatarPlayer`
 
@@ -133,19 +184,17 @@ player.on('stalled', (context) => {
 
 Remove listeners with `player.off(event, handler)`. Note that `reqId` and `conversationId` are independent (nullable) identifiers—do not use them for billing or reply-completion correlation.
 
-<span id="protocol-negotiation-errors" />
+## Protocol negotiation errors
 
-## Protocol negotiation errors *(planned RTC release)*
-
-Subscribe to `player.on('error', ...)`. The five codes below apply once automatic `spatius.rx_protocols` negotiation rolls out (not emitted by `2.0.0-alpha.3`):
+Check these errors when using the negotiating Web adapter (`2.0.0-beta.2`). The `2.0.0-alpha.3` adapter does not emit them.
 
 | Error code | Cause | Fix |
 | --- | --- | --- |
 | `LIVEKIT_METADATA_PERMISSION_REQUIRED` | Viewer JWT lacks `canUpdateOwnMetadata: true`. | Re-issue token with `canUpdateOwnMetadata: true`. |
 | `LIVEKIT_ATTRIBUTE_WRITE_FAILED` | Writing `spatius.rx_protocols` attribute failed. | Verify room connectivity and token grants, then reconnect. |
-| `UNSUPPORTED_PROTOCOL` | Client and server protocol versions do not overlap. | Upgrade both `@alpha` packages together. |
-| `PROTOCOL_INFO_TIMEOUT` | No protocol metadata arrived within 3 seconds. | Confirm the server started `model="spectrum"` in the same room. |
-| `INVALID_PROTOCOL_INFO` | Corrupted protocol metadata on stream. | Stop playback, verify version alignment, and reconnect. |
+| `PROTOCOL_ANNOUNCEMENT_FAILED` | The client could not send its declaration. | Check Agora data publishing or the TRTC role and room connectivity. |
+| `UNSUPPORTED_PROTOCOL` | Client and server protocol versions do not overlap. | Verify that both ends support the same Spectrum protocol. |
+| `PROTOCOL_INFO_TIMEOUT` | No valid protocol selection arrived within 3 seconds. | Confirm the server started `model="spectrum"` in the same room. |
 
 ## Next steps
 
