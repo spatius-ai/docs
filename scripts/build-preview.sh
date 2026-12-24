@@ -27,5 +27,6 @@ for (const { source, destination, permanent } of redirects) {
 }
 JS
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$stage/assets/_headers"
+printf 'User-agent: *\nDisallow: /\n' > "$stage/assets/robots.txt"
 rm -rf "$root/.preview-dist"
 mv "$stage/assets" "$root/.preview-dist"
