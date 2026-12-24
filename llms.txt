@@ -69,6 +69,9 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 - [Console OpenAPI JSON](https://docs.spatius.ai/openapi/console-open-api.json) — Session Token request and response.
 
+- [Subscription OpenAPI JSON](https://docs.spatius.ai/openapi/subscription-open-api.json) — account plan, status, entitlements, and scheduled changes.
+- [Credits OpenAPI JSON](https://docs.spatius.ai/openapi/credits-open-api.json) — account credit balance and amount presence rules.
+
 ## Documentation — Get started
 
 - [Introduction](https://docs.spatius.ai/getting-started.md) — Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable videos.
@@ -169,8 +172,13 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 
 ## API Reference — Introduction
 
-- [Spatius REST API](https://docs.spatius.ai/api-reference/overview.md) — Find the HTTP endpoints for Direct Mode Session Tokens, Avatar creation, and video generation.
-- [Errors and limits](https://docs.spatius.ai/api-reference/errors.md) — Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for Avatar and Video APIs.
+- [Spatius REST API](https://docs.spatius.ai/api-reference/overview.md) — Find the HTTP endpoints for Direct Mode Session Tokens, billing queries, Avatar creation, and video generation.
+- [Errors and limits](https://docs.spatius.ai/api-reference/errors.md) — Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for the Avatar, Billing, and Video APIs.
+
+## API Reference — Billing API
+
+- [Get Account Subscription](https://docs.spatius.ai/api-reference/subscription/get-account-subscription.md) — `GET /subscription`
+- [Get Credit Balance](https://docs.spatius.ai/api-reference/credits/get-credit-balance.md) — `GET /credits`
 
 ## API Reference — Avatars
 

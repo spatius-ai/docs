@@ -1,7 +1,7 @@
 ---
 title: "Errors and limits"
 sidebarTitle: "Errors and limits"
-description: "Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for Avatar and Video APIs."
+description: "Spatius API error envelope, HTTP status mapping, job failure codes, and account limits for the Avatar, Billing, and Video APIs."
 ---
 
 Read the HTTP status and the machine-readable `code` together. Keep the `requestId` when you escalate a failure. For an asynchronous job, also inspect its terminal status.
@@ -72,6 +72,8 @@ Avatar API limits are enforced per account. Your account may be configured below
 | Read requests per minute | 1,200 |
 
 Read limits apply to the `GET` endpoints; creation limits apply to `POST /avatars`. When a limit is hit, the API returns `429` with `rate_limit_exceeded` (or `concurrency_limit_exceeded` when the concurrency cap is the binding constraint). Back off and retry — for job polling, an interval of 5–10 seconds stays comfortably within the read limits.
+
+`GET /subscription` and `GET /credits` share the Avatar read limits above across all Apps in the account. Both can return `401`, `429`, `500`, or `503`. A failed request tells you nothing about the plan or balance. If the balance is unavailable, retry with backoff and skip low-balance alerts.
 
 Video rate counters are independent; queued and processing video jobs also count toward the account's plan-based video concurrency limit. See [Video limits](/video/generate#limits).
 

@@ -80,6 +80,10 @@ For REST fields fetch the endpoint's single-page Markdown or the [Avatar](https:
 
 Before deployment, follow the [production checklist](https://docs.spatius.ai/production/checklist). For template prompts and the docs MCP endpoint, read [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md).
 
+## Account billing reads
+
+Read the [subscription](https://docs.spatius.ai/api-reference/subscription/get-account-subscription.md) for plan entitlements and the [credit balance](https://docs.spatius.ai/api-reference/credits/get-credit-balance.md) for available credits. Both use matching `X-App-ID` and `X-API-Key` headers from the backend and return account-wide values. Do not treat `monthlyCredits` as the remaining balance or a failed balance read as zero. Preserve `availableCredits` as an integer string; it is omitted when `isUnlimited` is true. A non-Free subscription can have `billingPeriod: "none"` without invalidating its entitlements.
+
 ## Avatar and Video jobs
 
 Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `https://mcp.spatius.ai/mcp` for actions. Send the matching App ID and API key only to the trusted service, never to the documentation MCP server. Check `isError` even on HTTP 200.

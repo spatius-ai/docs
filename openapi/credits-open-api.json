@@ -1,0 +1,160 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Spatius Credits API",
+    "version": "1.0.0",
+    "description": "Read the current credit balance shared by all Apps in an account."
+  },
+  "servers": [
+    { "url": "https://console.spatius.ai/v1/open", "description": "Spatius Console API (global)" }
+  ],
+  "security": [{ "AppId": [], "ApiKey": [] }],
+  "tags": [{ "name": "Credits" }],
+  "paths": {
+    "/credits": {
+      "get": {
+        "operationId": "getAccountCreditBalance",
+        "summary": "Get Credit Balance",
+        "description": "Returns the App owner's available credits as shown in Studio.",
+        "tags": ["Credits"],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url https://console.spatius.ai/v1/open/credits \\\n  --header 'X-App-ID: <your-app-id>' \\\n  --header 'X-API-Key: <your-api-key>'"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account's current credit balance.",
+            "headers": {
+              "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["balance"],
+                  "properties": {
+                    "balance": { "$ref": "#/components/schemas/CreditBalance" }
+                  }
+                },
+                "examples": {
+                  "limited": {
+                    "summary": "6,500.5 credits available",
+                    "value": { "balance": { "isUnlimited": false, "availableCredits": "6500" } }
+                  },
+                  "unlimited": {
+                    "summary": "Unlimited credits",
+                    "value": { "balance": { "isUnlimited": true } }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Check that both credentials belong to the same App and its owner is active.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "unauthorized",
+                    "message": "The requested resources require authentication",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The account exceeded its shared read limit. Retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "rate_limit_exceeded",
+                    "message": "Open API rate limit exceeded",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error occurred. Contact support with the request ID if it persists.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "internal_error",
+                    "message": "An internal error occurred.",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The balance is temporarily unavailable. Retry later. Do not treat a failed read as zero.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": {
+                  "error": {
+                    "code": "service_unavailable",
+                    "message": "An internal error occurred.",
+                    "requestId": "b3f0c2d1-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AppId": { "type": "apiKey", "in": "header", "name": "X-App-ID", "description": "Your Spatius App ID." },
+      "ApiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key", "description": "The API key bound to the App ID. Use only on your backend." }
+    },
+    "schemas": {
+      "CreditBalance": {
+        "type": "object",
+        "description": "The account's available balance after reservations, not its monthly allowance or usage history. The displayed amount drops the fractional part toward zero to match Studio; it is not an exact reconciliation value or a guarantee that a task can start.",
+        "required": ["isUnlimited"],
+        "additionalProperties": false,
+        "properties": {
+          "isUnlimited": {
+            "type": "boolean",
+            "description": "Whether the account has unlimited credits."
+          },
+          "availableCredits": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$",
+            "description": "Available credits as a signed int64 decimal string, truncated toward zero: 6500.5 becomes \"6500\", 0.5 and -0.5 become \"0\", and -1.5 becomes \"-1\". Required when `isUnlimited` is `false`, including \"0\"; omitted when it is `true`. Preserve the string or use an integer type that supports the full range."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "requestId"],
+            "properties": {
+              "code": { "type": "string", "enum": ["unauthorized", "rate_limit_exceeded", "internal_error", "service_unavailable"] },
+              "message": { "type": "string", "description": "Human-readable explanation. Use the code for error handling." },
+              "requestId": { "type": "string", "description": "Request identifier to quote when contacting support." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

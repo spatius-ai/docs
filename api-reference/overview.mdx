@@ -1,5 +1,5 @@
 ---
-description: "Find the HTTP endpoints for Direct Mode Session Tokens, Avatar creation, and video generation."
+description: "Find the HTTP endpoints for Direct Mode Session Tokens, billing queries, Avatar creation, and video generation."
 title: "Spatius REST API"
 sidebarTitle: "Overview"
 ---
@@ -12,6 +12,7 @@ Choose the API for the result your backend needs.
 
 | API group | Backend request | Result |
 | --- | --- | --- |
+| [Billing API](#check-your-plan-and-credit-balance) | App credentials | The account's subscription and available credits. |
 | Sessions | Send the API Key and `expireAt` to the regional Console API. | A short-lived `sessionToken` for a Prism Direct Mode client. |
 | Avatar API | Submit a source image URL. | A creation job that returns the Custom Avatar's ID when it succeeds. |
 | [Video API](/video/generate) | Submit an Avatar ID and either an audio URL or a script. | Transparent WebM and HEVC MP4, or a single MP4 with a background image. |
@@ -24,7 +25,7 @@ Choose the API for the result your backend needs.
 
 For **Sessions**, use the [Direct Mode auth flow](/api-reference/auth). Your backend issues a token in the region where the client will connect to Motion Server.
 
-For the **Avatar API and Video API**, send the App ID and server-only API Key to `https://console.spatius.ai/v1/open`.
+For the **Avatar API, Billing API, and Video API**, send the App ID and server-only API Key to `https://console.spatius.ai/v1/open`.
 
 <Note>
 The **Video API** is open to all Studio accounts (Free runs 1 concurrent watermarked job; paid plans run 10 concurrent jobs without watermark). The **Avatar API** is in Beta—request Avatar API access through [Studio feedback](https://app.spatius.ai/feedback/create). If you receive `forbidden` with `"API Avatar creation is disabled"`, confirm your account's Avatar API Beta access.
@@ -32,7 +33,7 @@ The **Video API** is open to all Studio accounts (Free runs 1 concurrent waterma
 
 ## Request headers
 
-Send these headers from your backend with every Avatar API or Video API request. Direct Mode uses the [Session Token API](/api-reference/session-tokens/create-session-token).
+Send these headers from your backend with every Avatar API, Billing API, or Video API request. Direct Mode uses the [Session Token API](/api-reference/session-tokens/create-session-token).
 
 | Header | Value |
 | --- | --- |
@@ -44,6 +45,34 @@ Use the key bound to that App ID. The application owner’s account must be acti
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories. Avatar creation access requires enrollment through [Studio feedback](https://app.spatius.ai/feedback/create); Video API access is available by default with your App credentials, subject to plan limits, balance checks, and account restrictions.
 </Warning>
+
+## Check your plan and credit balance
+
+All Apps under the same account share a subscription and credit balance. Billing reads use the matching App ID and API key above; neither requires a user ID, Studio login, or Avatar creation enrollment.
+
+| Endpoint | When to use it |
+| --- | --- |
+| [`GET /subscription`](/api-reference/subscription/get-account-subscription) | Check the current plan, status, monthly credit allocation, and any scheduled cancellation or downgrade. |
+| [`GET /credits`](/api-reference/credits/get-credit-balance) | Check the available credit balance and whether a credit limit applies. |
+
+<Note>
+Billing requests have been verified at `https://console.spatius.ai/v1/open` for the US West rollout. Confirm availability before using another Console deployment.
+</Note>
+
+Manage subscription changes and purchases in [Studio](https://app.spatius.ai).
+
+### CLI automation
+
+With a CLI release that supports these commands, have your secret manager inject both `SPATIUS_APP_ID` and `SPATIUS_API_KEY` into the CLI process. Run the first command for the plan and the second for the available balance:
+
+```bash
+spatius subscription get
+spatius credits get
+```
+
+The CLI uses the pair instead of saved credentials. It rejects incomplete or malformed values before sending a request. If the request fails, the CLI does not switch accounts or credentials.
+
+Keep credentials out of command arguments, shell history, logs, and repositories. If you omit both variables, these commands use the App selected during Studio setup.
 
 ## Generate a video
 
