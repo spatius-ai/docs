@@ -9,14 +9,14 @@ Use n8n's built-in nodes today. Choose **MCP Client** to call a specific Spatius
 ## Official Spatius node
 
 <Note>
-**Coming soon.** Spatius develops and maintains the official Spatius node for n8n, `@spatius/n8n-nodes-spatius`. The npm link will appear here after publication.
+**Coming soon.** Spatius develops and maintains the [official Spatius node for n8n](https://github.com/spatius-ai/n8n-nodes-spatius). The source is available on GitHub under the MIT license. Spatius has not yet published `@spatius/n8n-nodes-spatius` on npm. n8n has not verified the node, and it is unavailable on n8n Cloud.
 </Note>
 
-Select **Spatius API** and enter the **App ID** and **API Key** from the same application. The credential editor shows the App ID so you can identify the application. It keeps the API key masked.
+To configure a local build, select **Spatius API** and enter the **App ID** and **API Key** from the same application. The credential editor shows the App ID so you can identify the application. It keeps the API key masked.
 
 The credential test sends a read-only `GET /avatars?pagination.pageSize=1` request. It asks for at most one Avatar and creates no jobs. A successful test confirms Avatar list access only. It can succeed even if you own no Avatars.
 
-The planned node supports these operations.
+The node supports these operations.
 
 | Resource | Operations |
 | --- | --- |
@@ -25,27 +25,27 @@ The planned node supports these operations.
 
 To try a read-only operation, choose **Avatar → Get Many**, leave **Return All** off, and set **Limit** to `1`. The node maps this setting to the API's pagination parameters.
 
-For **Video → Create**, configure the following fields.
+For **Video → Create**, start with one input item. Each item can create a billable job.
 
 1. Under **Avatar**, choose **From List** for an Avatar you own or **By ID** to enter an Avatar ID, including an accessible public Avatar ID.
 2. Choose **Source → Script** and enter **Text** and **Voice ID**, or choose **Source → Audio URL** and enter a public audio URL.
 3. Leave **Background URL** out for transparency. To apply an image, add **Options → Background URL** and enter a public image URL.
-4. Choose when to download the MP4. Both options will return the file in `binary.data`.
+4. Choose when to download the MP4. Both options return the file in `binary.data`.
 
 | When | How |
 | --- | --- |
 | In a later node | Leave **Wait for Completion** off (the default). Save the returned `jobId` and enter it in **Job ID** for **Video → Get Job**. Once `job.status` is `succeeded`, use **Video → Download** with the same ID. |
 | In the Create node | Turn on **Wait for Completion**, then enable the **Download Video** switch that appears. |
 
-**Video → Get Job** returns job details and available expiry times. It omits the signed URLs. Both download options will prefer the transparent HEVC MP4 when available and use the primary MP4 for jobs with a background image or earlier opaque videos. If only WebM is available, the node will report a download error. To save transparent VP9 WebM, use the [HTTP Request workflow below](#generate-and-download-a-video-over-http).
+**Video → Get Job** returns job details and available expiry times. It omits the signed URLs. Both download options prefer the transparent HEVC MP4 when available and use the primary MP4 for jobs with a background image or earlier opaque videos. If only WebM is available, the node reports a download error. To save transparent VP9 WebM, use the [HTTP Request workflow below](#generate-and-download-a-video-over-http).
 
 For **Avatar → Create**, enter a portrait URL in **Image URL** and optionally fill in **Name**. Poll **Avatar → Get Job** every 5–10 seconds. Use `job.avatarId` only after the job succeeds. **Get** and **Get Many** cover Avatars you own.
 
-The node will also support use as an AI Agent tool. To connect an agent today, use the [MCP setup below](#connect-to-spatius-over-mcp).
+You can also connect the node to an AI Agent as a tool. To use built-in n8n nodes instead, follow the [MCP setup below](#connect-to-spatius-over-mcp).
 
 ## Before you start
 
-Create a dedicated application in [Spatius Studio](https://app.spatius.ai). Save its matching [App ID and API key](/api-reference/authentication) in n8n credentials. Keep the API key out of workflow JSON, prompts, tool arguments, logs, and screenshots. Redact the visible App ID before sharing screenshots. Limit access to execution data, which can include private inputs and temporary download links.
+Create a dedicated application in [Spatius Studio](https://app.spatius.ai). Save its matching [App ID and API key](/api-reference/authentication) in n8n credentials. Keep both values out of workflow JSON, prompts, tool arguments, logs, and screenshots. Redact the visible App ID before sharing screenshots. Limit access to execution data, which can include private inputs and temporary download links.
 
 - **Video** access is on by default, subject to your plan, balance, and account restrictions. You can use an existing Avatar without applying for Avatar creation. Queued and processing videos share your plan's active job limit across apps and Studio. The [creation limits](/api-reference/video-generation#limits) cap new jobs at 20 per minute, 200 per hour, and 2,000 per rolling 24 hours. Your account limits may be lower. Back off on HTTP `429`.
 - **Video generation** costs [300 credits per minute](/pricing/video-generation) at the standard rate. Add decoded audio and requested idle time, round up to a whole second, and multiply by 5 credits. Fixed transitions are free. Check `job.billingStatus` to confirm a refund.
