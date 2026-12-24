@@ -76,7 +76,7 @@ For Web apps that install AvatarKit, verify the separate WASM response has HTTP 
 - [Spectrum vs Prism](https://docs.spatius.ai/avatars/generations.md) — Choose between Spectrum (next-gen expressive Web avatars) and Prism (multi-platform GA avatars).
 - [Credentials](https://docs.spatius.ai/credentials.md) — Find the IDs, server secrets, and client tokens for your Spatius integration.
 - [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md) — Connect Cursor, Claude Code, Codex, or VS Code to Spatius docs MCP, agent skills, and ready-to-paste Spectrum and Prism prompts.
-- [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) — List owned Avatars, create Avatars or videos with explicit approval, and check job status. Never send credentials to the documentation MCP server.
+- [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) — Find public and custom Avatars, check Credits, subscriptions and jobs, and create Avatars or videos with explicit approval. Never send credentials to the documentation MCP server.
 
 ## Documentation — Hosted Persona
 

@@ -1,7 +1,7 @@
 ---
 title: "Spatius MCP Server"
 sidebarTitle: "MCP Server"
-description: "List your own Avatars, create Avatars and videos, and check job status."
+description: "Find Avatars, check Credits and subscription details, create Avatars and videos, and track jobs."
 contextual:
   options:
     - copy
@@ -15,7 +15,7 @@ contextual:
 Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. Configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
 
 <Note>
-Use `mcp.spatius.ai/mcp` for eight tools based on the Avatar and Video OpenAPI specifications. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
+Use `mcp.spatius.ai/mcp` for ten reads and two creation tools. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
 </Note>
 
 ## Before you start
@@ -144,7 +144,13 @@ Get explicit human approval before creating a video or Avatar. The MCP server do
 - **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/overview#video-generation-pricing). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
 - **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/overview#custom-avatar-creation-pricing). An accepted request reserves quota.
 
-`spatius_video_create` has no default Avatar. You must pass the UUID of an existing Avatar as `avatarId`. Use `spatius_avatar_list` to find an Avatar you own. For a public Avatar, copy its ID from the [Studio Avatar library](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering.
+### Choose a Prism Avatar for video
+
+`spatius_video_create` has no default Avatar. Video requires Prism. The Video API checks access when you submit and before rendering.
+
+- **Public** — Call `spatius_public_avatar_list` with the default Prism filter. Pass the selected `id` as `avatarId`. Public IDs can be absent from your owned list.
+- **Custom** — In `spatius_custom_avatar_list`, select a record with `status=CUSTOM_AVATAR_STATUS_SUCCESS` and `avatarModel=prism`. Use its `avatarId`. The item `id` can change during creation.
+- **Unknown model** — Check the model in [Studio](https://app.spatius.ai/avatars/library). Neither a UUID nor `spatius_avatar_list` identifies the model.
 
 There is no API to list voices with your API key. For a script, use a `voiceId` available to your speech service. If you lack a `voiceId`, use `audioUrl` instead of `script`.
 
@@ -152,16 +158,22 @@ There is no API to list voices with your API key. For a script, use a `voiceId` 
 
 ### Reads and job status
 
-For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as the next `pageToken`, even after an empty page. Keep the same `pageSize` and filters.
+For each list, pass each nonempty `pagination.nextPageToken` unchanged as the next `pageToken`, even after an empty page. Keep the same tool, `pageSize` and filters.
 
 | Tool | Purpose |
 | --- | --- |
+| `spatius_public_avatar_list` | Browse public Avatars. Defaults to Prism. Use `avatarModels` to select Prism or Spectrum and `excludeAvatarIds` to omit UUIDs. |
+| `spatius_custom_avatar_list` | Track Studio and API creations. Filter by `statuses`. The filtered total is in `pagination.totalCount`. The `counts` field covers all statuses. |
+| `spatius_credits_get` | Read available Credits with `{}`. When `balance.isUnlimited` is true, the amount is absent. Otherwise, `availableCredits` is an integer string truncated toward zero. |
+| `spatius_subscription_get` | Read the current plan, billing period, status, session limits and scheduled changes with `{}`. Monthly Credits are the plan allowance. |
 | `spatius_avatar_list` | Page through Avatars your account owns. |
 | `spatius_avatar_get` | Look up one of your own Avatars by `avatarId`. |
 | `spatius_avatar_job_list` | List Avatar creation jobs by status and page. |
 | `spatius_avatar_job_get` | Poll by `jobId` every 5–10 seconds. Use `job.avatarId` only after success. |
 | `spatius_video_list` | List video jobs by status and page across your account's apps and Studio. |
 | `spatius_video_get` | Check progress and errors. Only a successful, unexpired job can return a download link. Check `videoUrlExpiresAt` for link expiry. On `503`, repeat this read. |
+
+All reads require App credentials. Apps on the same account share custom assets, Credits, subscriptions and read limits. A failed balance read means the balance is unknown. The balance cannot confirm job eligibility or remaining Avatar Creations.
 
 For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
 
@@ -208,7 +220,7 @@ For `upstream` and `response`, look for optional `error.code`, `error.message`, 
 
 - **401** — Verify that the App ID and API key form a valid pair in Studio.
 - **402** — Check video credits (`insufficient_credits`) or Avatar Creations (`insufficient_avatar_units`).
-- **403** — Check [API access restrictions](/api-reference/errors), enrollment, whether video or Avatar creation is paused, and access to the selected Avatar.
+- **403** — `spatius_custom_avatar_list` requires an existing Open API policy. A missing policy returns 403. Reads still work when creation is disabled. For other tools, check [API access restrictions](/api-reference/errors), enrollment and Avatar access.
 - **404** — Verify the ID and which account owns the resource.
 - **409** — Check the original job and compare the original request body with the retry. A different body can conflict with the same `requestId`.
 - **429** — Back off for `rate_limit_exceeded`. For `concurrency_limit_exceeded`, wait for an active job to finish.
