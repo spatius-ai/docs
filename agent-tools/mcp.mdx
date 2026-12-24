@@ -118,8 +118,13 @@ Success confirms only that read. Call `spatius_avatar_list` separately to check 
 
 ## Prompts to try
 
+Separate the budget from permission to create a video.
+
+- **Budget** — Compare available Credits with the estimate. If the balance is unknown, skip the comparison.
+- **Can I generate it?** — Credits alone cannot confirm submission, Avatar access, rendering success or the final charge. Never submit a job to find out.
+
 ```text
-Read one page of my video jobs with spatius_video_list and pageSize 1. Make no other calls.
+Show my most recent video job. Read just one result and stop.
 ```
 
 ```text
@@ -127,11 +132,34 @@ List the Spatius Avatars I own and show their IDs. Do not create anything.
 ```
 
 ```text
-Show my queued and processing video jobs. Report progress.stage when available. Do not infer a percentage.
+Show my queued and processing video jobs. Report the current stage if known. Don't guess a percentage.
 ```
 
 ```text
-Draft a video request with my avatarId and either my audioUrl or a script with my text and voiceId.
+Find three public Prism presenters for a product introduction. Show their names and IDs.
+```
+
+```text
+Which of my custom Avatars are ready for video? Show only successful Prism creations.
+If you can't check access or confirm the model, say so.
+```
+
+```text
+How many Credits can I use right now? If you can't check, say the balance is unknown.
+```
+
+```text
+What plan am I on? Show my monthly Credits, session limits and any scheduled changes.
+```
+
+```text
+Check my plan and available Credits separately. Suggest three public Prism presenters for a product introduction.
+Estimate 30 seconds of audio with no extra pauses using official video pricing.
+Compare my balance with the estimate and flag what you can't verify. Wait for my explicit approval before creating anything.
+```
+
+```text
+Draft a video request using my Avatar ID and either my audio URL or a script with my text and voice ID.
 Link to the official video pricing page and wait for my explicit approval before submitting.
 ```
 

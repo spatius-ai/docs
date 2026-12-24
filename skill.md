@@ -1,9 +1,9 @@
 ---
 name: spatius
-description: Use when building real-time voice agents with Spatius and AvatarKit, integrating LiveKit Agents, Agora Convo AI or Direct Mode, using the Spatius MCP Server, creating an Avatar, generating a video, checking job status, or troubleshooting audio, rendering, authentication and connections.
+description: Use when building real-time voice agents with Spatius and AvatarKit, integrating LiveKit Agents, Agora Convo AI or Direct Mode, using the Spatius MCP Server, creating an Avatar, generating a video, checking job status, or troubleshooting audio, rendering, authentication and connections. Also use it to discover public and custom Avatars, check available Credits or review subscription plans, limits and scheduled changes.
 metadata:
   mintlify-proj: spatius
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Spatius Skill
@@ -21,6 +21,8 @@ Ask only for missing details. Never ask the user to paste an API key into chat.
 | Build a new React app with Cloudflare Workers | Use the official `npx create-spatius-app my-app` scaffold. Choose `--stack cloudflare-livekit` or `--stack cloudflare-agora`. Add `--dry-run` to preview the changes. |
 | Try a complete scenario locally | Run [spatius-scenario-demo](https://github.com/spatius-ai/spatius-scenario-demo). Its backend has no authentication. Keep it local for testing. |
 | Add a live Avatar to an existing app | Choose the integration below and install the SDK for the target platform. |
+| Find public or custom Avatars for video | Browse public Prism presenters or check successful custom creations. Verify the model and Avatar ID before drafting. |
+| Check available Credits or subscription details | Read the current balance for spendable Credits. Read the plan for monthly Credits, limits and scheduled changes. |
 | Look up an Avatar, create an Avatar or video, or check a job now | Use the Spatius MCP Server. Get human approval before submitting a job. |
 | Add Avatar creation or video generation to an app | Implement the asynchronous Avatar or Video API on the backend. |
 | Look up documentation | Search the documentation MCP server or open the relevant guide below. |
@@ -165,9 +167,20 @@ The Spatius MCP Server exposes ten reads and two creation tools. Check `tools/li
 | Create a video | `spatius_video_create` | `POST /videos` |
 | Check video jobs | `spatius_video_list`, `spatius_video_get` | `GET /video-jobs`, `GET /video-jobs/{jobId}` |
 
-The custom list requires an Open API policy. A missing policy returns 403. Reads work even when creation is disabled. Filter by `statuses`. The filtered total is in `pagination.totalCount`, while `counts` covers all statuses. Poll individual jobs using the original `jobId`.
+The custom list requires an Open API policy. A missing policy returns 403. Reads work even when creation is disabled. On 403, stop that lookup. For the custom list, say only "Custom Avatar access is unavailable. The list is unknown. Ask your administrator to check the Open API policy." Translate this message as needed. Do not suggest a settings page, access application or retry. Filter by `statuses`. The filtered total is in `pagination.totalCount`, while `counts` covers all statuses. Poll individual jobs using the original `jobId`.
 
-Credits and subscription tools take `{}`. Apps on the same account share the balance and plan. If `balance.isUnlimited` is true, the amount is absent. A failed read means unknown balance. Never infer usage, job eligibility or Avatar Creations quota from monthly or available Credits.
+Credits and subscription tools take `{}`. Apps on the same account share the balance and plan. If `balance.isUnlimited` is true, the amount is absent. A failed read means unknown balance. Never infer usage, job eligibility or Avatar Creations quota from monthly or available Credits. The monthly allowance and current balance can differ. Subtracting them does not measure usage.
+
+When listing public presenters, end with "These are candidates. Access is checked at submission." Translate as needed. Never say the catalog confirms eligibility. For video shortlists, return only confirmed Prism matches and omit other records. Link the official video pricing page when estimating costs.
+
+### Video budget and eligibility
+
+For every budget or feasibility question, use these two lines in the user's language. Keep them together, even in a short answer.
+
+- **Budget** — “Available: X Credits. Estimate: Y Credits. The balance is Z above or below the estimate.” On a failed read, say “Balance unknown” and skip the comparison. Never substitute monthly Credits.
+- **Can I generate it?** — “Unknown. Credits alone cannot confirm submission, Avatar access, rendering success or the final charge.”
+
+Never answer yes or no from a surplus or shortfall. Never suggest a test submission or promise a delivery time. Choosing an Avatar or sharing audio is not approval. Wait for explicit approval of the full request before submitting.
 
 ### Before submitting through MCP or REST
 
