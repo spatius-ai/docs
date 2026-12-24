@@ -141,8 +141,8 @@ Link to the official video pricing page and wait for my explicit approval before
 Get explicit human approval before creating a video or Avatar. The MCP server does not enforce this step. Never resubmit a creation request automatically.
 </Warning>
 
-- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/video-generation). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
-- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/custom-avatar-creation). An accepted request reserves quota.
+- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/overview#video-generation-pricing). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
+- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/overview#custom-avatar-creation-pricing). An accepted request reserves quota.
 
 `spatius_video_create` has no default Avatar. You must pass the UUID of an existing Avatar as `avatarId`. Use `spatius_avatar_list` to find an Avatar you own. For a public Avatar, copy its ID from the [Studio Avatar library](https://app.spatius.ai/avatars/library). The Video API checks access when you submit and before rendering.
 
@@ -165,7 +165,7 @@ For all three lists, pass each nonempty `pagination.nextPageToken` unchanged as 
 
 For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
 
-Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-a-video-job). Refreshing links does not extend `job.expiresAt`.
+Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-video-job). Refreshing links does not extend `job.expiresAt`.
 
 ### Creation
 
@@ -222,5 +222,5 @@ A successful read can return `job.status` of `failed`. Check `job.error` for `co
 
 Check existing jobs before considering any retry, including after a timeout. Never assume a missing list entry rules out a submission.
 
-- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/api-reference/video-generation#access-and-safe-retries).
+- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/video/generate).
 - **Avatar** — Check `spatius_avatar_job_list` and follow an existing job with `spatius_avatar_job_get`. Avatar creation has no retry key. Reconcile the outcome manually and contact support if it remains unclear.

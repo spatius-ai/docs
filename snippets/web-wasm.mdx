@@ -1,0 +1,25 @@
+Before initializing AvatarKit, make your bundler serve the renderer as a separate WebAssembly asset. Pick the configuration for your app:
+
+Build the Web example with Vite or Next.js. Serving the source directory directly skips the renderer setup. If Vite sets a custom `root`, check the WASM URL in the running app. For manual placement, serve both WASM files alongside the generated renderer JavaScript at that URL.
+
+<CodeGroup>
+
+```typescript Vite
+import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [avatarkitVitePlugin()], // Keep your other plugins here.
+})
+```
+
+```javascript Next.js
+import { withAvatarkit } from '@spatius/avatarkit/next'
+
+const nextConfig = {} // Keep your existing Next.js options here.
+export default withAvatarkit(nextConfig)
+```
+
+</CodeGroup>
+
+When the app loads the Avatar, open the browser's Network panel and filter for `.wasm`. The requested file must return HTTP `200` and `Content-Type: application/wasm`. An HTML response at that URL cannot run the renderer. For another bundler, [publish both WASM builds](/sdk-reference/web-sdk/toolchain#other-build-tools).
