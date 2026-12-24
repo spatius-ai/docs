@@ -4,7 +4,9 @@ Repository guidance for any AI coding agent (Claude Code, Codex, Cursor, Copilot
 
 ## What this repo is
 
-Mintlify documentation site for **Spatius** (audio-driven real-time avatar platform). Pure content repo — no app build step and no test suite. Production deploy is automatic on push to `main` via the Mintlify GitHub app.
+Mintlify documentation site for **Spatius** (audio-driven real-time avatar platform).
+
+- Target `main` for shared Cloudflare staging. Treat updates to `release` as production deployments. See the Deployments section in `README.md` for the Mintlify branch setting and release flow.
 
 ## Local preview
 
