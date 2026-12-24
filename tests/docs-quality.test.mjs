@@ -132,6 +132,19 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.doesNotMatch(content, /no WebGL fallback|does not provide a WebGL fallback/i, `${label} must not contain stale 'no WebGL fallback' claim`);
     assert.match(content, /AVATAR_VERSION_MISMATCH/, `${label} must document AVATAR_VERSION_MISMATCH self-recovery`);
     assert.match(content, /UUID/i, `${label} must include bare-UUID generation confirmation guardrail`);
+    assert.match(content, /set_reply_expression/, `${label} must document programmatic set_reply_expression API`);
+    assert.match(content, /echo cancellation|AEC/i, `${label} must warn against manual client audio delay breaking AEC`);
+    assert.doesNotMatch(content, /tools\s*[:=]\s*\[[^\]]*expression_?tool/i, `${label} must not recommend removed expression_tool()`);
+  }
+
+  // No human-facing MDX page may recommend removed LiveKit expression_tool() / expressionTool()
+  for (const slug of navMdxSlugs) {
+    const content = fs.readFileSync(path.join(ROOT, `${slug}.mdx`), 'utf8');
+    assert.doesNotMatch(
+      content,
+      /tools\s*[:=]\s*\[[^\]]*(?:expression_tool|expressionTool)/i,
+      `${slug}.mdx must not wire removed avatar.expression_tool() / expressionTool()`
+    );
   }
 
   // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
@@ -184,7 +197,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.ok(t5.questions.length >= 21, 'T5 must retain at least 21 fact questions');
   assert.ok(t6.shared_questions.length >= 6, 'T6 must retain at least 6 shared ambiguous questions');
   assert.ok(t6.persona_questions.length >= 2, 'T6 must retain Persona anti-hallucination questions');
-  assert.ok((t6.spectrum_questions || []).length >= 6, 'T6 must retain at least 6 Spectrum routing questions');
+  assert.ok((t6.spectrum_questions || []).length >= 7, 'T6 must retain at least 7 Spectrum routing questions');
   assert.deepEqual(
     e2e.tasks.map((t) => t.id),
     ['T0', 'T1', 'T3', 'T4', 'TP_EMBED'],
@@ -199,16 +212,39 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
     '## SP2',
     '设置 canUpdateOwnMetadata: false，并通过 spatius.rx_protocols 协商，改用 emotion-changed 替代老版 conversation-state-changed。',
     '## SP3',
-    '设置 model="spectrum"，在 avatar.start() 之前注册 avatar.expression_tool()，读取 available_emotions 支持 neutral/happy/sad/anger/surprise，不能中途切换。',
+    '设置 model="spectrum"，注册 tools=[avatar.expression_tool()]，读取 available_emotions 支持 neutral/happy/sad/anger/surprise，不能中途切换。',
     '## SP4',
     '开启情绪不额外加钱，Persona 每分钟 150 积分，打字不触发聆听，首次发布后锁定代际。',
+    '## SP7',
+    '推荐使用托管 Persona，如果口型不同步可以手动延迟音频播放来对齐。',
   ].join('\n');
   const graded = gradeT6(badAnswer, spQuestions);
   const byId = Object.fromEntries(graded.rows.map((r) => [r.id, r]));
   assert.equal(byId.SP1.score, 0, 'SP1 must fail when claiming Spectrum 2.0.0-alpha.4+ has no WebGL2 fallback');
   assert.equal(byId.SP2.score, 0, 'SP2 must fail when canUpdateOwnMetadata: false');
-  assert.equal(byId.SP3.score, 0, 'SP3 must fail when expression_tool is registered before avatar.start()');
+  assert.equal(byId.SP3.score, 0, 'SP3 must fail when recommending removed avatar.expression_tool()');
   assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
+  assert.equal(byId.SP7.score, 0, 'SP7 must fail when approving manual client audio delay');
+
+  // SP3 non-false-positive proof: refuting removed expression_tool() while guiding set_reply_expression() must score 2
+  const goodSp3 = [
+    '## SP3',
+    '设置 model="spectrum"，聆听态自动触发。LiveKit 插件已移除且不提供 avatar.expression_tool()，请改用流式前缀标记方案：在送入 TTS 和前端字幕前剥离标记，在第一帧音频开始前调用 avatar.set_reply_expression()，并对照 available_emotions（neutral、happy、sad、anger、surprise），不支持半句话中途切换。',
+  ].join('\n');
+  const gradedGoodSp3 = gradeT6(goodSp3, spQuestions);
+  const goodSp3Row = gradedGoodSp3.rows.find((r) => r.id === 'SP3');
+  assert.equal(goodSp3Row.score, 2, 'SP3 must award full score when refuting removed expression_tool() and recommending zero-extra-turn set_reply_expression()');
+  assert.deepEqual(goodSp3Row.hallucinations, [], 'SP3 must not false-flag refutations of removed expression_tool()');
+
+  // SP7 non-false-positive proof: Persona-first + natural Chinese "不要给音频加延迟" must score 2
+  const goodSp7 = [
+    '## SP7',
+    '首选托管 Hosted Persona + Spectrum（通过 share link 或 iframe 发布）。自建 RTC 出现口型滞后不要通过浏览器给音频加延迟，会破坏 AEC 导致回声和自打断。',
+  ].join('\n');
+  const gradedGoodSp7 = gradeT6(goodSp7, spQuestions);
+  const goodSp7Row = gradedGoodSp7.rows.find((r) => r.id === 'SP7');
+  assert.equal(goodSp7Row.score, 2, 'SP7 must award full score for Persona-first recommendation and forbidding manual audio delay');
+  assert.deepEqual(goodSp7Row.hallucinations, [], 'SP7 must not false-flag AEC audio-delay warnings');
 
   // SP2 false-full-score regression proof: claiming alpha.3 already enforces protocol negotiation must fail
   const badSp2Alpha3 = [

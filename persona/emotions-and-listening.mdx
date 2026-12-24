@@ -14,18 +14,20 @@ Select any row below to watch a silent looping demo.
 
 <SpectrumBehaviorGallery />
 
-## Use in Studio *(Hosted Persona)*
+## Use in Studio *(Hosted Persona · Recommended)*
 
-No code is needed when Spatius runs the conversation:
+No code is needed when Spatius runs the conversation—Hosted Persona handles emotion selection, listening, and voice pacing end to end:
 
 1. Select a **[Spectrum](/avatars/generations)** Avatar in **Build → Avatar** and turn on **Intelligence**.
 2. Under **Emotions**, toggle any combination of **Happy**, **Sad**, **Angry**, and **Surprised** (**Neutral** stays active as the default fallback).
 3. Keep **Listening** on so the Avatar nods and responds naturally while visitors speak.
 4. Click **Publish** and test via [Share link](/persona/share-link) or [Web embed](/persona/web-embed).
 
+<span id="custom-emotions-in-livekit-agents" />
+
 ## Use in LiveKit Agents
 
-Pass `model="spectrum"` to `AvatarSession` and register `avatar.expression_tool()` **after** `await avatar.start(...)`. Spectrum automatically sends listening signals during user speech and lets your LLM pick supported emotions from `avatar.available_emotions`.
+Pass `model="spectrum"` to `AvatarSession`. Listening animations activate automatically during user speech, and replies stay neutral unless your app selects a label from `avatar.available_emotions` via `set_reply_expression()` before the first audio frame.
 
 <CodeGroup>
 ```python Python
@@ -39,8 +41,7 @@ async def start_spectrum_agent(ctx: JobContext, session: AgentSession) -> None:
     await avatar.start(session, room=ctx.room)
 
     agent = Agent(
-        instructions="You are a concise, expressive concierge.",
-        tools=[avatar.expression_tool()],
+        instructions="You are a concise, helpful concierge.",
     )
     await session.start(
         agent=agent,
@@ -48,7 +49,7 @@ async def start_spectrum_agent(ctx: JobContext, session: AgentSession) -> None:
         room_options=RoomOptions(audio_output=False),
     )
 
-    # Optional: set an emotion for a scripted greeting
+    # Set an emotion before the reply's first audio frame
     speech = session.say("Welcome! How can I help today?")
     if "happy" in avatar.available_emotions:
         avatar.set_reply_expression("happy", speech_handle=speech)
@@ -65,8 +66,7 @@ async function startSpectrumAgent(ctx: JobContext, session: AgentSession) {
   await avatar.start(session, ctx.room);
 
   const agent = Agent.create({
-    instructions: 'You are a concise, expressive concierge.',
-    tools: [avatar.expressionTool()],
+    instructions: 'You are a concise, helpful concierge.',
   });
   await session.start({
     agent,
@@ -74,7 +74,7 @@ async function startSpectrumAgent(ctx: JobContext, session: AgentSession) {
     outputOptions: { audioEnabled: false },
   });
 
-  // Optional: set an emotion for a scripted greeting
+  // Set an emotion before the reply's first audio frame
   const speech = session.say('Welcome! How can I help today?');
   if (avatar.availableEmotions.includes('happy')) {
     avatar.setReplyExpression('happy', speech);
@@ -87,6 +87,17 @@ async function startSpectrumAgent(ctx: JobContext, session: AgentSession) {
 <Note>
 **Runtime emotion strings:** Always read `avatar.available_emotions` (Python) or `avatar.availableEmotions` (Node.js) rather than hardcoding UI display names—current Spectrum Avatars use exact runtime strings `neutral`, `happy`, `sad`, `anger`, and `surprise`.
 </Note>
+
+<AccordionGroup>
+  <Accordion title="Best practice: dynamic LLM emotions with zero extra turns">
+    The LiveKit plugins do not expose an LLM emotion function tool—an extra tool call adds latency and hurts naturalness. Want turnkey emotion orchestration with no parsing code? Use [Hosted Persona](/persona/quickstart).
+
+    In a custom LiveKit worker, attach emotions in a single LLM turn:
+    - **Prefix & strip cleanly:** ask the LLM to prepend one lightweight emotion marker (such as `[happy]` or a single emoji) and strip that prefix from **both** the TTS text stream and client-facing captions before forwarding.
+    - **Bind before the first audio frame:** validate the parsed label against `avatar.available_emotions` / `avatar.availableEmotions` (defaulting to `neutral` if missing or unrecognized) and call `avatar.set_reply_expression()` / `avatar.setReplyExpression()` before audio playback begins for that `SpeechHandle`.
+    - **Keep voice and face aligned:** one emotion applies to the whole reply segment (no mid-sentence switching via streaming TTS tags); match TTS prosody to the chosen expression.
+  </Accordion>
+</AccordionGroup>
 
 ## Sync client UI state *(Web SDK `@alpha`)*
 

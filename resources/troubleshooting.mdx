@@ -37,7 +37,7 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 **Confirm.** If the voice echoes, check whether your worker publishes direct audio alongside the Avatar's audio. If you use Direct Mode, compare the source encoding, channel count, and sample rate with the view configuration. Check whether feeding chunks at playback speed produces gaps between segments.
 
-**Fix.** In RTC mode use the Avatar's synchronized playback once and let the adapter deliver motion data (see [Worker audio setup](/livekit-agents/server)). In Direct Mode send the Avatar's reply as mono 16-bit PCM at the configured rate, and pre-buffer sources that arrive at playback speed (see [Audio format](/concepts/audio)).
+**Fix.** In RTC mode use the Avatar's synchronized playback once and let the adapter deliver motion data (see [Worker audio setup](/livekit-agents/server)). Never add manual client-side audio delay to force lip sync in RTC calls—delaying audio breaks browser echo cancellation (AEC) and causes the Avatar to interrupt itself on speakers. In Direct Mode send the Avatar's reply as mono 16-bit PCM at the configured rate, and pre-buffer sources that arrive at playback speed (see [Audio format](/concepts/audio)).
 
 ### I joined the room but nobody answers (or the reply track is silent)
 

@@ -11,8 +11,8 @@ Attach a **Spectrum** (recommended) or **Prism** Avatar to your existing Python 
 
 <BuildWithAiPrompt
   title="Wire your LiveKit worker with a coding agent"
-  subtitle="Paste into Cursor, Claude Code, or Codex — handles Spectrum preview install, token dispatch, and emotion tools."
-  prompt="Connect my LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Spectrum (recommended) or Prism, then configure the matching plugin install, room token dispatch, AvatarSession startup order, and emotion tool wiring."
+  subtitle="Paste into Cursor, Claude Code, or Codex — handles Spectrum preview install, token dispatch, and per-reply emotions."
+  prompt="Connect my LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Spectrum (recommended) or Prism, then configure the matching plugin install, room token dispatch, AvatarSession startup order, automatic listening, and optional per-reply emotions via set_reply_expression() (do not call expression_tool())."
 />
 
 ## Prerequisites
@@ -77,7 +77,7 @@ Always follow this exact order: **`await ctx.connect()` → `await avatar.start(
 <Tabs>
 <Tab title="Spectrum (Recommended)">
 
-Pass `model="spectrum"` and register `avatar.expression_tool()` **after** `avatar.start(...)`. Spectrum drives listening poses automatically from user voice activity and reads supported emotion labels from `avatar.available_emotions`.
+Pass `model="spectrum"` to `AvatarSession`. Spectrum automatically drives listening poses from user speech and uses its default neutral expression—no extra LLM tool calls required.
 
 <CodeGroup>
 ```python Python
@@ -91,11 +91,7 @@ async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
     await avatar.start(session, room=ctx.room)
 
     concierge = Agent(
-        instructions=(
-            "You are a concise, expressive assistant. "
-            "Before every reply, call set_reply_expression with the emotion that best matches your response."
-        ),
-        tools=[avatar.expression_tool()],
+        instructions="You are a concise, helpful voice assistant.",
     )
     await session.start(
         agent=concierge,
@@ -114,9 +110,7 @@ async function startConcierge(ctx: JobContext, session: AgentSession) {
   await avatar.start(session, ctx.room);
 
   const agent = Agent.create({
-    instructions:
-      'You are a concise, expressive assistant. Before every reply, call set_reply_expression with the matching emotion.',
-    tools: [avatar.expressionTool()],
+    instructions: 'You are a concise, helpful voice assistant.',
   });
   await session.start({
     agent,
@@ -127,7 +121,7 @@ async function startConcierge(ctx: JobContext, session: AgentSession) {
 ```
 </CodeGroup>
 
-**Scripted replies:** check `avatar.available_emotions` / `avatar.availableEmotions` after `session.start()` before calling `set_reply_expression()` (current Spectrum Avatars return exact strings `neutral`, `happy`, `sad`, `anger`, `surprise`).
+**Per-reply emotions:** check `avatar.available_emotions` / `avatar.availableEmotions` (`neutral`, `happy`, `sad`, `anger`, `surprise`) and call `set_reply_expression()` before the reply's first audio frame. Want turnkey LLM emotions with no parsing logic? Use [Hosted Persona](/persona/quickstart).
 
 <CodeGroup>
 ```python Python
@@ -261,6 +255,17 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
 <span id="minimal-worker-with-livekit-inference" />
 
 <AccordionGroup>
+  <Accordion title="Dynamic LLM emotions without extra LLM turns (best practice)">
+    The LiveKit plugins intentionally omit an LLM function-calling emotion tool because a separate tool call adds latency and often causes neutral-only replies. For turnkey emotions without custom parsing, use [Hosted Persona](/persona/quickstart).
+
+    To drive dynamic per-reply emotions inside your own LiveKit worker with **zero extra LLM turns**:
+
+    1. **Prefix each reply in your system prompt:** instruct the LLM to start every reply with one lightweight marker (for example `[happy]` or a single emoji mapped to `avatar.available_emotions`), defaulting to `neutral` for routine facts.
+    2. **Strip the marker from both TTS and captions:** intercept the streamed LLM text before it enters TTS **and** before it is forwarded to client subtitles or transcripts—otherwise visitors see raw emotion markers in chat captions or hear them spoken aloud.
+    3. **Validate and bind before the first audio frame:** match the parsed label against `avatar.available_emotions` / `avatar.availableEmotions` (`neutral`, `happy`, `sad`, `anger`, `surprise`), fall back safely to `neutral` when missing or unrecognized, and call `avatar.set_reply_expression(label, speech_handle=...)` / `avatar.setReplyExpression(label, speech)` **before that reply's first audio frame starts** (calling later raises an error).
+    4. **Respect segment boundaries and voice tone:** Spectrum binds one emotion per spoken reply segment (mid-sentence TTS emotion tags cannot switch expressions mid-turn). Keep your TTS tone or voice instructions aligned with the chosen facial emotion so speech and face feel consistent.
+  </Accordion>
+
   <Accordion title="Choose the Avatar ID dynamically per session">
     Omit `SPATIUS_AVATAR_ID` from `.env` and pass a validated ID from `ctx.job.metadata`:
 
@@ -304,11 +309,7 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
         await avatar.start(session, room=ctx.room)
         await session.start(
             agent=Agent(
-                instructions=(
-                    "You are a concise, expressive voice assistant. "
-                    "Before every reply, call set_reply_expression with the emotion that best matches your response."
-                ),
-                tools=[avatar.expression_tool()],
+                instructions="You are a concise, helpful voice assistant.",
             ),
             room=ctx.room,
             room_options=room_io.RoomOptions(
@@ -331,7 +332,8 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
     - **`python agent.py dev` fails on `livekit-agents` 1.8.x:** run `uv run python agent.py start` (or use `lk agent dev` from the LiveKit CLI).
     - **macOS `prewarm` pickling error:** pass a top-level `def prewarm(proc): ...` function, never a `lambda`.
     - **`Unsupported emotion`:** read labels dynamically from `avatar.available_emotions` / `avatar.availableEmotions` instead of hardcoding `angry` or `surprised`.
-    - **High latency, background noise, or neutral-only replies:** enable `silero.VAD.load()` and `noise_cancellation.BVC()`, pick an STT/TTS suited to your language, pin `SPATIUS_REGION` near your users, and explicitly instruct the LLM to call `set_reply_expression` (or call `avatar.set_reply_expression(...)` directly from your app logic to avoid an extra LLM tool-call roundtrip).
+    - **`This reply's audio has already started`:** call `avatar.set_reply_expression(...)` before the `SpeechHandle` emits its first audio frame.
+    - **High latency, background noise, or neutral-only replies:** enable `silero.VAD.load()` and `noise_cancellation.BVC()`, pick an STT/TTS suited to your language, pin `SPATIUS_REGION` near your users, and drive per-reply emotions via the zero-extra-turn prefix pattern above (calling `avatar.set_reply_expression(...)` before the first audio frame) instead of an extra LLM tool call.
   </Accordion>
 </AccordionGroup>
 

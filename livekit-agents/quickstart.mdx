@@ -9,7 +9,7 @@ import SpatiusCredentials from '/snippets/spatius-credentials.mdx';
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-Build a complete local voice-avatar app (Python agent worker, backend token endpoint, and Web frontend) using LiveKit Agents. Choose **Spectrum** (recommended for emotions and listening) or **Prism** (one-command CLI starter).
+Build a custom local voice-avatar app (Python agent worker, backend token endpoint, and Web frontend) using LiveKit Agents. For a zero-backend launch with built-in emotions, start with [Hosted Persona](/persona/quickstart) instead.
 
 <BuildWithAiPrompt
   title="Build this quickstart with a coding agent"
@@ -27,7 +27,7 @@ Build a complete local voice-avatar app (Python agent worker, backend token endp
 <Tabs>
 <Tab title="Spectrum (Recommended)">
 
-Run a **Spectrum** Avatar with 5 official emotions, automatic listening, and upgraded realism in three steps.
+Run a **Spectrum** Avatar with automatic listening and upgraded realism in three steps. Listening activates automatically from user speech with zero extra LLM calls.
 
 <Steps titleSize="h3">
 <Step title="Install the Spectrum LiveKit plugin and start your worker">
@@ -66,11 +66,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     await session.start(
         agent=Agent(
-            instructions=(
-                "You are a concise, expressive voice assistant. "
-                "Before every reply, call set_reply_expression with the emotion that best matches your response."
-            ),
-            tools=[avatar.expression_tool()],
+            instructions="You are a concise, helpful voice assistant.",
         ),
         room=ctx.room,
         room_options=room_io.RoomOptions(
@@ -85,7 +81,7 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit-agents/server#3-add-avatarsession-to-your-worker) for Node.js and token signing.
+Start the worker with `uv run python agent.py start`. See [Agent setup](/livekit-agents/server#3-add-avatarsession-to-your-worker) for Node.js, token signing, and zero-extra-turn [per-reply emotions](/persona/emotions-and-listening#custom-emotions-in-livekit-agents).
 
 </Step>
 <Step title="Sign a LiveKit viewer token on your backend">
@@ -164,7 +160,8 @@ Open `http://localhost:5173`, click **Start conversation**, allow microphone acc
     - **No reply in the room?** LiveKit Cloud does not host a default `spatius-agent` worker—make sure your worker process is running and `agent_name` matches your token dispatch. See [room & dispatch troubleshooting](/resources/troubleshooting#i-joined-the-room-but-nobody-answers-or-the-reply-track-is-silent).
     - **Black screen in LiveKit Playground?** Expected—Spatius renders on the client inside AvatarKit, not as a server video track. Always test in your Web app.
     - **Two overlapping voices?** Keep `audio_output=False` inside `room_io.RoomOptions` (Python) or `outputOptions: { audioEnabled: false }` (Node.js) so only the Avatar plays audio.
-    - **High latency, background noise, or neutral-only replies?** Keep `silero.VAD.load()` and `noise_cancellation.BVC()` enabled, pick an STT/TTS tuned for your language, and set `SPATIUS_REGION` near your users (`us-west`, `ap-northeast`, or `cn-beijing`). Calling `expression_tool()` adds one LLM tool-call turn; for lowest latency in production, call `avatar.set_reply_expression(...)` directly from your app logic.
+    - **High latency, background noise, or neutral-only replies?** Keep `silero.VAD.load()` and `noise_cancellation.BVC()` enabled, pick an STT/TTS tuned for your language, and set `SPATIUS_REGION` near your users (`us-west`, `ap-northeast`, or `cn-beijing`). Spectrum uses its default neutral expression unless your app calls `avatar.set_reply_expression(...)` before the reply's first audio frame—avoid adding a separate LLM tool-call turn for emotions.
+    - **Audio/lip sync or self-interruption on speakers?** Never add manual client-side audio delay to chase lip sync—it breaks browser echo cancellation (AEC) and makes the Avatar interrupt itself.
     - **Prism CLI fails on Node 22 with `npm 10`?** Upgrade npm (`npm install -g npm@11`), pass `pnpm` or `bun`, or follow [Agent setup](/livekit-agents/server) and [Web client](/livekit-agents/client) directly instead of copying raw starter templates.
     - **Browser check:** LiveKit Web motion extraction requires `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
     - **Before production:** Authenticate your token endpoint, bind local dev servers to `127.0.0.1`, deploy your worker to the same LiveKit project, and complete the [Go-live checklist](/production/checklist).
