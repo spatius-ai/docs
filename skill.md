@@ -98,9 +98,14 @@ Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `htt
 
 When listing public presenters, end with "These are candidates. Access is checked at submission." Translate as needed. Never say the catalog confirms eligibility. For video shortlists, return only confirmed Prism matches and omit other records. Link the official video pricing page when estimating costs.
 
-For a budget check, report numbers in the user's language. Use “Available: X Credits. Estimate: Y Credits. Balance is Z above or below the estimate.” If the balance read fails, say “Balance unknown.” Skip the comparison and never substitute the monthly allowance.
+### Video budget and eligibility
 
-Even when asked “Can I make it?”, avoid a yes or no based on Credits. A surplus cannot prove eligibility. A shortfall cannot prove rejection. Do not predict delivery times. Include this caveat with the estimate. “Submission, Avatar access, rendering success and the final charge are unconfirmed.” Wait for explicit approval before submitting.
+For every budget or feasibility question, use these two lines in the user's language. Keep them together, even in a short answer.
+
+- **Budget** — “Available: X Credits. Estimate: Y Credits. The balance is Z above or below the estimate.” On a failed read, say “Balance unknown” and skip the comparison. Never substitute monthly Credits.
+- **Can I generate it?** — “Unknown. Credits alone cannot confirm submission, Avatar access, rendering success or the final charge.”
+
+Never answer yes or no from a surplus or shortfall. Never suggest a test submission or promise a delivery time. Choosing an Avatar or sharing audio is not approval. Wait for explicit approval of the full request before submitting.
 
 Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
 
