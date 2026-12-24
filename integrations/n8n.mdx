@@ -1,7 +1,7 @@
 ---
 title: "Spatius for n8n"
 sidebarTitle: "n8n"
-description: "Check Avatar and video jobs with MCP or build an n8n workflow that generates a video and saves the MP4."
+description: "Check jobs with MCP or use n8n to generate a Spatius video and save a transparent WebM, a transparent MP4, or an MP4 with a background."
 ---
 
 Use n8n's built-in nodes today. Choose **MCP Client** to call a specific Spatius tool, **MCP Client Tool** to let an AI Agent choose from a list of tools, or **HTTP Request** to control polling and file downloads.
@@ -29,14 +29,15 @@ For **Video → Create**, configure the following fields.
 
 1. Under **Avatar**, choose **From List** for an Avatar you own or **By ID** to enter an Avatar ID, including an accessible public Avatar ID.
 2. Choose **Source → Script** and enter **Text** and **Voice ID**, or choose **Source → Audio URL** and enter a public audio URL.
-3. Choose when to download the MP4. Both options return the file in `binary.data`.
+3. Leave **Background URL** out for transparency. To apply an image, add **Options → Background URL** and enter a public image URL.
+4. Choose when to download the MP4. Both options will return the file in `binary.data`.
 
 | When | How |
 | --- | --- |
 | In a later node | Leave **Wait for Completion** off (the default). Save the returned `jobId` and enter it in **Job ID** for **Video → Get Job**. Once `job.status` is `succeeded`, use **Video → Download** with the same ID. |
 | In the Create node | Turn on **Wait for Completion**, then enable the **Download Video** switch that appears. |
 
-**Video → Get Job** omits the signed `videoUrl` from its output. Use **Video → Download** to fetch the file. The [HTTP Request workflow below](#generate-and-download-a-video-over-http) reads `videoUrl` directly from the API response.
+**Video → Get Job** returns job details and available expiry times. It omits the signed URLs. Both download options will prefer the transparent HEVC MP4 when available and use the primary MP4 for jobs with a background image or earlier opaque videos. If only WebM is available, the node will report a download error. To save transparent VP9 WebM, use the [HTTP Request workflow below](#generate-and-download-a-video-over-http).
 
 For **Avatar → Create**, enter a portrait URL in **Image URL** and optionally fill in **Name**. Poll **Avatar → Get Job** every 5–10 seconds. Use `job.avatarId` only after the job succeeds. **Get** and **Get Many** cover Avatars you own.
 
@@ -69,6 +70,8 @@ Add [MCP Client](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-l
 ```
 
 Run the node and check `structuredContent.pagination`. An empty page can be successful. Discovering tools alone doesn't validate your key pair. A successful list call confirms read access only. Use `spatius_video_get` with a `jobId` to check one job.
+
+For a successful, unexpired job, check the [primary download link](/agent-tools/mcp#reads-and-job-status) (`videoUrl`) and its expiry (`videoUrlExpiresAt`). The primary file is WebM for transparent videos and MP4 for opaque videos. Download it without App credentials. If the link expires or the tool returns `503`, repeat `spatius_video_get`. For a transparent HEVC MP4, use the [REST job detail](/api-reference/video-jobs/get-a-video-job) with the same job ID.
 
 ### Let an AI Agent choose a tool
 
@@ -125,6 +128,10 @@ Replace the Avatar ID with a UUID from your account or the [Studio Avatar librar
 }
 ```
 
+This example omits `backgroundUrl` for transparent output. For a single MP4 with a background, add a top-level `backgroundUrl` with a public PNG, JPEG, or WebP image URL (up to 50 MiB). Leave the field out for transparency. An empty string is invalid.
+
+When updating older workflows, remove `video.fit` and `video.backgroundColor`. To adjust how a background image fills the frame, use [`video.backgroundFit`](/api-reference/video-generation#presentation-settings).
+
 Use a public HTTP(S) media URL that serves the file directly without extra headers. Keep it accessible for up to 30 minutes. Audio can be up to 500 MiB and 20 minutes. See [media requirements](/api-reference/video-generation#media-requirements). For speech synthesis, replace the `audioUrl` field with `"script": {"text": "Hello!", "voiceId": "<voice-id>"}`.
 
 <Warning>
@@ -146,7 +153,7 @@ Connect **Get job** to a **Switch** in **Rules** mode. Compare `{{ $json.job.sta
 | `queued` or `processing` | Connect both outputs to the same **If** node below. |
 | `failed` | Stop with **Stop And Error** and inspect `job.error`. |
 | `expired` | Stop with **Stop And Error**. No download is available. |
-| `succeeded` | Continue to **Download MP4**. |
+| `succeeded` | Check the link for your chosen format in step 4. |
 
 In **If**, check whether this Boolean expression is true.
 
@@ -159,19 +166,44 @@ In **If**, check whether this Boolean expression is true.
 
 This example stops on the 40th pending response. Stopping n8n does not cancel the render. Resume with the saved job ID. Never loop back to **Create video**.
 
-### 4. Download MP4
+### 4. Choose a file and check its link
 
-Use a **new** HTTP Request node on the success branch. The detail response contains a fresh, top-level `videoUrl`. Job lists omit it.
+**Get job** returns signed links at the top level of the detail response. Job lists omit them. Choose the format based on the original request.
+
+| Output | URL (Expression) | Expiry field |
+| --- | --- | --- |
+| Transparent HEVC MP4 (example above) | `{{ $json.hevcVideoUrl }}` | `hevcVideoUrlExpiresAt` |
+| Transparent VP9 WebM (same job) | `{{ $json.videoUrl }}` | `videoUrlExpiresAt` |
+| MP4 with a background image or an earlier opaque MP4 | `{{ $json.videoUrl }}` | `videoUrlExpiresAt` |
+
+For the transparent MP4, connect the **succeeded** output to a new **If** node. In **Expression** mode, check whether this Boolean is true.
+
+```text
+{{ !!$json.hevcVideoUrl && Date.parse($json.hevcVideoUrlExpiresAt) > Date.now() }}
+```
+
+For either primary file, use this check instead.
+
+```text
+{{ !!$json.videoUrl && Date.parse($json.videoUrlExpiresAt) > Date.now() }}
+```
+
+- **True** → download the matching file in step 5.
+- **False** → **Stop And Error**. Retry **Get job** once with the saved job ID. If the requested link is still unavailable, check the original background setting and `job.expiresAt`. For transparent jobs, never substitute `videoUrl` for a missing HEVC link. Renaming WebM to MP4 does not convert it.
+
+Each link lasts **up to 15 minutes**. If a link expires during download or the detail request returns `503`, repeat **Get job** with the same ID. Refreshing links does not extend the **30-day** retention period after success. Expired jobs have no links.
+
+### 5. Download without App credentials
+
+Add a **new** HTTP Request node directly after the true output of the link check. For the transparent MP4 example, use these settings.
 
 | Setting | Value |
 | --- | --- |
 | Method | GET |
-| URL (Expression) | `{{ $json.videoUrl }}` |
+| URL (Expression) | `{{ $json.hevcVideoUrl }}` |
 | Authentication | None |
 | Send Headers | Off |
 | Options → Response → Response Format | File |
 | Put Output in Field | `data` |
 
-Never forward App credentials to the signed URL. Pass `binary.data` to your storage node. Keep signed URLs out of logs and shared execution exports.
-
-The link lasts **up to 15 minutes**. Check `videoUrlExpiresAt` and repeat **Get job** if the link expires or a link refresh returns `503`. Successful output currently lasts **30 days**. The retention deadline is `job.expiresAt`, and refreshing the link doesn't extend it.
+For a primary file, change the URL to `{{ $json.videoUrl }}` and use the matching expiry check in step 4. Never forward App credentials to a signed URL. Pass `binary.data` to your storage node and save the file with its actual extension (`.mp4` or `.webm`). Keep signed URLs out of logs and shared execution exports.
