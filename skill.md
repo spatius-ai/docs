@@ -93,10 +93,14 @@ Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `htt
 - Check `tools/list` before choosing a tool. Discovery does not verify account access.
 - For public video Avatars, use the default Prism filter in `spatius_public_avatar_list` and pass the selected `id` as `avatarId`.
 - For custom video Avatars, use `avatarId` from a `spatius_custom_avatar_list` item with `status=CUSTOM_AVATAR_STATUS_SUCCESS` and `avatarModel=prism`. Poll with the original `jobId`. Never infer the model from `spatius_avatar_list` or a UUID. Confirm an unknown model in Studio.
-- A missing Open API policy returns 403 for the custom list. An existing policy allows reads even when creation is disabled. On 403, stop. Say only "Custom Avatar access is unavailable. The list is unknown. Ask your administrator to check the Open API policy." Translate this message as needed. Do not suggest a settings page, access application or retry.
+- A missing Open API policy returns 403 for the custom list. An existing policy allows reads even when creation is disabled. On 403, stop that lookup. For the custom list, say only "Custom Avatar access is unavailable. The list is unknown. Ask your administrator to check the Open API policy." Translate this message as needed. Do not suggest a settings page, access application or retry.
 - Use `spatius_credits_get` for available Credits and `spatius_subscription_get` for the plan, limits and scheduled changes. Both accept `{}` and cover all Apps on the account. A failed read means unknown balance. Never infer usage, job eligibility or Avatar Creations quota from monthly or available Credits. The monthly allowance and current balance can differ. Subtracting them does not measure usage.
 
-When listing public presenters, end with "These are candidates. Access is checked at submission." Translate as needed. Never say the catalog confirms eligibility. For video shortlists, return only confirmed Prism matches and omit other records. For estimates, link the official video pricing page and label the result as an estimate.
+When listing public presenters, end with "These are candidates. Access is checked at submission." Translate as needed. Never say the catalog confirms eligibility. For video shortlists, return only confirmed Prism matches and omit other records. Link the official video pricing page when estimating costs.
+
+Compare available Credits only with the estimate. Say "The balance covers the estimate" or "The balance falls short of the estimate." If the balance is unknown, skip the comparison. Never say "you can generate" or promise delivery based on Credits.
+
+Include this caveat in the user's language. "The balance cannot guarantee submission, Avatar access, a successful render or the final charge." Wait for explicit approval before submitting.
 
 Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
 
