@@ -88,6 +88,12 @@ Read the [subscription](https://docs.spatius.ai/api-reference/subscription/get-a
 
 Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `https://mcp.spatius.ai/mcp` for actions. Send the matching App ID and API key only to the trusted service, never to the documentation MCP server. Check `isError` even on HTTP 200.
 
+- Check `tools/list` before choosing a tool. Discovery does not verify account access.
+- For public video Avatars, use the default Prism filter in `spatius_public_avatar_list` and pass the selected `id` as `avatarId`.
+- For custom video Avatars, use `avatarId` from a `spatius_custom_avatar_list` item with `status=CUSTOM_AVATAR_STATUS_SUCCESS` and `avatarModel=prism`. Poll with the original `jobId`. Never infer the model from `spatius_avatar_list` or a UUID. Confirm an unknown model in Studio.
+- A missing Open API policy returns 403 for the custom list. An existing policy allows reads even when creation is disabled.
+- Use `spatius_credits_get` for available Credits and `spatius_subscription_get` for the plan, limits and scheduled changes. Both accept `{}` and cover all Apps on the account. A failed read means unknown balance. Never infer usage, job eligibility or Avatar Creations quota from monthly or available Credits.
+
 Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
 
 With `backgroundUrl`, `videoUrl` returns an MP4. Without it, `videoUrl` returns transparent WebM and REST job details include `hevcVideoUrl` for transparent MP4. Download without app credentials. On link expiry or `503`, refresh job details rather than submitting a new job. This does not extend output retention.
