@@ -98,9 +98,9 @@ Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `htt
 
 When listing public presenters, end with "These are candidates. Access is checked at submission." Translate as needed. Never say the catalog confirms eligibility. For video shortlists, return only confirmed Prism matches and omit other records. Link the official video pricing page when estimating costs.
 
-Compare available Credits only with the estimate. Say "The balance covers the estimate" or "The balance falls short of the estimate." If the balance is unknown, skip the comparison. Never say "you can generate" or promise delivery based on Credits.
+For a budget check, report numbers in the user's language. Use “Available: X Credits. Estimate: Y Credits. Balance is Z above or below the estimate.” If the balance read fails, say “Balance unknown.” Skip the comparison and never substitute the monthly allowance.
 
-Include this caveat in the user's language. "The balance cannot guarantee submission, Avatar access, a successful render or the final charge." Wait for explicit approval before submitting.
+Even when asked “Can I make it?”, avoid a yes or no based on Credits. A surplus cannot prove eligibility. A shortfall cannot prove rejection. Do not predict delivery times. Include this caveat with the estimate. “Submission, Avatar access, rendering success and the final charge are unconfirmed.” Wait for explicit approval before submitting.
 
 Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
 
