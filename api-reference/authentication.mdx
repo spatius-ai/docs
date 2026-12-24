@@ -13,6 +13,8 @@ Every Spatius API request must carry two headers:
 
 Both values come from your application in [Spatius Studio](https://app.spatius.ai), the same credentials you use for `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. The pair must match exactly: the API key must be the one bound to the given App ID, and the application's owner account must be active. Avatar creation requires separate enrollment. Video access is available by default, subject to plan and account restrictions. Each API can allow reads while creation is paused. Apps owned by one account share its jobs and limits.
 
+The Billing API uses the same header pair to read the App owner's [subscription](/api-reference/subscription/get-account-subscription) or [credit balance](/api-reference/credits/get-credit-balance). Neither request requires a user ID, Studio login, or Avatar creation enrollment.
+
 <Warning>
 Call the Spatius API from your backend only. Never embed the API key in client-side code, mobile apps, or public repositories.
 </Warning>
@@ -29,6 +31,19 @@ curl --request POST 'https://console.spatius.ai/v1/open/avatars' \
     "imageUrl": "https://example.com/portraits/agent.png"
   }'
 ```
+
+## CLI automation
+
+With a CLI release that supports these commands, have your secret manager inject both `SPATIUS_APP_ID` and `SPATIUS_API_KEY` into the CLI process. Run the first command for the plan and the second for the available balance:
+
+```bash
+spatius subscription get
+spatius credits get
+```
+
+The CLI uses the pair instead of saved credentials. It rejects incomplete or malformed values before sending a request. If the request fails, the CLI does not switch accounts or credentials.
+
+Keep credentials out of command arguments, shell history, logs, and repositories. If you omit both variables, these commands use the App selected during Studio setup.
 
 ## Authentication failures
 
