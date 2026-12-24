@@ -42,7 +42,7 @@ export const AI_PAGE_NOTES = {
     'On both Spectrum and Prism: pass `{ drivingServiceMode: DrivingServiceMode.rtc }` to `AvatarSDK.initialize`, wait for `onFirstRendering` before constructing `AvatarPlayer`, and `await player.connect(session)` before calling `startPublishing()`.',
   ],
   'sdk-reference/web-sdk/spectrum': [
-    'Published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does NOT currently enforce `canUpdateOwnMetadata: true` or emit the five protocol negotiation error codes (`LIVEKIT_METADATA_PERMISSION_REQUIRED`, etc.), and no fixed enforcement date is promised. Granting `canUpdateOwnMetadata: true` now is safe and forward-compatible.',
+    '`@spatius/avatarkit-rtc@2.0.0-alpha.3` does not enforce `canUpdateOwnMetadata: true` or emit negotiation errors. The `2.0.0-beta.2` adapter requires this grant on the LiveKit client token to write `spatius.rx_protocols`.',
     'If hand-editing `package.json`, use dist-tag `"alpha"` (never `"@alpha"`). Always read `{ state, emotion, reqId, conversationId }` properties on `emotion-changed` (never `String(change)`).',
   ],
   'persona/emotions-and-listening': [

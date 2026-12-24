@@ -108,6 +108,7 @@ words:
   - Streamable
   - toolchain
   - tokenless
+  - TRTC
   - tts
   - ui
   - UIKit

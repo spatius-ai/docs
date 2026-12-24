@@ -65,11 +65,11 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 ### Spectrum LiveKit connection fails with protocol or metadata permission errors
 
-**Likely cause.** The LiveKit viewer token is missing `canUpdateOwnMetadata: true`, the browser lacks WebGPU and WebGL2 support, or `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` are mismatched with `1.x` packages or a Prism session.
+**Likely cause.** The client cannot write its LiveKit participant attributes, or the client and Avatar publisher cannot agree on a protocol.
 
-**Confirm.** Inspect `player.on('error', ...)` for `LIVEKIT_METADATA_PERMISSION_REQUIRED`, `LIVEKIT_ATTRIBUTE_WRITE_FAILED`, `UNSUPPORTED_PROTOCOL`, `PROTOCOL_INFO_TIMEOUT`, or `INVALID_PROTOCOL_INFO`. Confirm WebGPU (recommended) or WebGL2 is available over HTTPS or `localhost`.
+**Confirm.** Check the installed RTC adapter version. `2.0.0-beta.2` negotiates automatically. `2.0.0-alpha.3` does not emit [negotiation errors](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors).
 
-**Fix.** Re-issue the LiveKit viewer JWT with `canUpdateOwnMetadata: true`, install matching `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` packages, and confirm the worker starts `AvatarSession(model="spectrum")` with a Spectrum Avatar ID. See [Web SDK Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors).
+**Fix.** For `LIVEKIT_METADATA_PERMISSION_REQUIRED`, reissue the client JWT with `canUpdateOwnMetadata: true` and reconnect. For `PROTOCOL_INFO_TIMEOUT`, confirm the worker starts `AvatarSession(model="spectrum")` with a Spectrum Avatar ID in the same room.
 
 ### My token is rejected
 

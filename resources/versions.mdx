@@ -26,7 +26,7 @@ Spatius publishes client SDKs, RTC adapters, and server plugins directly to thei
 Spatius does not publish a cross-version compatibility matrix across arbitrary SDK, RTC adapter, and worker combinations.
 
 - Keep your lockfile (`package-lock.json`, `pnpm-lock.yaml`, `uv.lock`) when upgrading, and re-verify first-frame rendering and spoken lip sync on your target device.
-- For Spectrum Web, always pair `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together.
+- For the Spectrum Web alpha examples, pair `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`. If you use the `2.0.0-beta.2` RTC adapter, check [voice call permissions](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) before upgrading from `2.0.0-alpha.3`.
 - Each starter and demo repository pins its tested dependency set in its own lockfile:
   - [LiveKit Web starter (`create-spatius-app`)](https://github.com/spatius-ai/create-spatius-app)
   - [Scenario demos (`spatius-scenario-demo`)](https://github.com/spatius-ai/spatius-scenario-demo)
