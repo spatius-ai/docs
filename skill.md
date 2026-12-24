@@ -1,133 +1,120 @@
 ---
 name: Spatius
-description: Use when building audio-driven real-time avatar applications with Spatius, generating downloadable avatar videos, choosing an integration, using AvatarKit client SDKs, configuring regions and credentials, or troubleshooting audio, motion data, rendering, and connection issues.
+description: Build with a managed Persona (Prism or Spectrum), connect a voice agent over RTC, supply speech with Direct mode (Prism only), or use the Spatius MCP Server or API to create an Avatar or render a video.
 metadata:
   mintlify-proj: spatius
-  version: "1.4"
+  version: "1.8"
 ---
 
-# Spatius Skill
+# Build with Spatius
 
-## Product summary
+For most projects, use a managed Persona. Spatius runs the conversation and voice. Choose an RTC integration if you have a voice agent or need to operate the model and voice yourself. In that case your application or voice platform handles ASR, LLM, TTS, turns, and interruption policy. Motion Server receives the Avatar's speech audio and returns **motion data**. AvatarKit downloads the avatar assets, renders the Avatar on the client, and plays the reply in sync. For a downloadable recording, the **Video API** accepts an Avatar ID and either an audio URL or a script.
 
-In realtime integrations, Spatius converts avatar speech audio into real-time motion data. Motion Server receives audio and returns motion data. AvatarKit downloads avatar assets, renders the Avatar locally, and plays synchronized audio and motion data on the client. For a downloadable MP4, use the asynchronous Video API. Submit an Avatar ID and either an audio URL or a script, then poll the job for the download URL.
+For a hosted conversation, build a Persona in Studio, try a call and publish. The Persona ID (`psn_...`) identifies the published configuration behind the share link or iframe. The Avatar ID (UUID) identifies the appearance used by an Avatar integration or video job—never pass a `psn_...` Persona ID as `SPATIUS_AVATAR_ID`. Budget 50 credits per connected minute for visitor calls to a managed Persona (50% launch rate for the first 3 months off the 100 credits/min list price, with no extra charge for Spectrum emotions and listening; Studio preview test calls do not currently consume credits), 10 for a realtime Avatar, and 300 per billed minute of video (5 credits/sec; open to all Studio accounts, with 30-day output retention).
 
-Conversation logic is outside Spatius unless LiveKit Agents or Agora provides it. ASR, LLM, TTS, turn-taking, and interruption policy are owned by the application, LiveKit Agents, Agora Convo AI, TEN Framework, or a developer backend.
+## Choose one path and check the result
 
-## Canonical terms
+**Before generating code from a bare Avatar ID (UUID):** Prism and Spectrum Avatar IDs look identical as UUIDs. If a user gives only an Avatar ID and asks to integrate without stating its generation or route, do **not** silently default to `create-spatius-app@0.1.7`, Prism `1.x`, or Direct Mode—first confirm (1) **Spectrum vs Prism** (check the Avatar's generation badge or emotion controls in Studio) and (2) **hosted Persona vs LiveKit/Agora voice agent vs Direct Mode**.
 
-Use these terms exactly:
+Start with [Choose how to integrate](https://docs.spatius.ai/integrations/overview.md). For an existing-agent integration, hear the agent answer before connecting the Avatar.
 
-| Term | Use for |
+| Task | Start here | Success looks like | Common error and correction |
+| --- | --- | --- | --- |
+| Managed Persona (Prism or Spectrum) | Compare [Spectrum vs Prism](https://docs.spatius.ai/avatars/generations.md), configure [emotions and listening](https://docs.spatius.ai/persona/emotions-and-listening.md) for Spectrum, follow the [quickstart](https://docs.spatius.ai/persona/quickstart.md), then use a [share link](https://docs.spatius.ai/persona/share-link.md) or [iframe](https://docs.spatius.ai/persona/web-embed.md). | A visitor opens the hosted URL or iframe and hears the published Persona answer (with automatic emotions and listening on Spectrum). | Keep `allow="microphone; autoplay"` on the iframe, serve over HTTPS (or localhost), match the exact Origin under Allowed websites, note that first publish locks generation, text chat does not trigger listening, and do not add AvatarKit, token backends, or invented Persona SDK / `postMessage` APIs. |
+| Spectrum Avatar over LiveKit RTC | Install the public Spectrum preview plugin from [LiveKit install](https://docs.spatius.ai/livekit-agents/server.md#install) (PyPI `1.9.6` is Prism only; npm is not yet published), set `model="spectrum"` in [LiveKit server setup](https://docs.spatius.ai/livekit-agents/server.md#use-a-spectrum-avatar), add `avatar.expression_tool()` after `avatar.start()`, and follow [Web SDK Spectrum (@alpha)](https://docs.spatius.ai/sdk-reference/web-sdk/spectrum.md). | Web client (WebGPU recommended; `2.0.0-alpha.4+` also includes WebGL2 fallback) joins with `@spatius/avatarkit@alpha` (`2.0.0-alpha.4+`) and `@spatius/avatarkit-rtc@alpha`, plays synchronized speech with five official emotions (runtime strings `neutral`, `happy`, `sad`, `anger`, `surprise` via `available_emotions`) and automatic listening (no extra credit charge). | Do not use Direct Mode or `create-spatius-app@0.1.7` for Spectrum (both are Prism only); install `@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha` together (never mix with `1.x`); WebGPU is recommended (`2.0.0-alpha.4+` also includes WebGL2 fallback without guaranteeing WebGPU performance parity); WASM is embedded (do not copy two separate renderer WASM files); read runtime labels from `available_emotions` (do not hardcode `angry`/`surprised`); read `{ state, emotion, reqId, conversationId }` from `emotion-changed` instead of Prism `1.x` `conversation-state-changed`. |
+| LiveKit: existing agent (Prism default) | [Test the worker](https://docs.spatius.ai/livekit-agents/overview.md), [sign and dispatch](https://docs.spatius.ai/livekit-agents/server.md), then [connect Web](https://docs.spatius.ai/livekit-agents/client.md). | The worker handles a job in the participant's room. You hear its answer and see the mouth move in the app. | A named worker needs explicit dispatch. Use `RoomAgentDispatch` on the first participant's token for a new room, or the dispatch API. For Prism 1.x configure Web WASM and verify `200` and `application/wasm`. |
+| LiveKit: no voice agent yet | Follow the [pinned Web starter](https://docs.spatius.ai/livekit-agents/quickstart). Keep its token service, named worker, and Vite WASM plugin together. | A browser question gets a spoken, synchronized answer in a fresh room. | LiveKit Cloud does not host a default `spatius-agent` worker—always start your own Python voice worker (`npm run dev` in the starter, or `uv run python agent.py start`), or the room stays silent. Starter `0.1.7` enforces `npm 11+` with `--package-manager npm` (Node 22 often ships with `npm 10`); upgrade npm, pass `pnpm`/`bun`, or use the minimal Inference worker + Web client instead of copying raw templates. |
+| Agora: existing voice agent | [Test the agent](https://docs.spatius.ai/agora-convoai/overview.md), choose Convo AI or TEN on the server, then [connect the client](https://docs.spatius.ai/agora-convoai/client.md). Configure Web WASM before loading. | Client, agent, and Avatar publisher join the same channel with distinct UIDs. One reply plays in sync. | Match the TTS rate and publish the microphone. On Web verify a separate WASM request with `200` and `application/wasm`. |
+| Direct mode with your own audio (Prism only) | [Issue the regional token](https://docs.spatius.ai/direct-mode/quickstart.md), [prepare PCM](https://docs.spatius.ai/concepts/audio.md), then [connect the client](https://docs.spatius.ai/direct-mode/quickstart.md#choose-your-client). Web requires the Vite plugin or Next.js wrapper. | First frame, connected controller, audible phrase, matching lips, and `controller.close()` on `playing -> idle` for single-phrase turns. | Prism only (never recommend Direct Mode for Spectrum). Verify `.wasm` returns `200` and `application/wasm`, await `initializeAudioContext()` before `start()` in a click handler, and close the controller when done (billed per connected minute). |
+| Embed an existing experience | Choose a [template](https://docs.spatius.ai/resources/templates.md) and follow its own setup and embed instructions. | A question on the host page gets a spoken answer from the visible Avatar. | Use the selected template's own API origin and assets. |
+| Create a Custom Avatar | Follow [Studio or Beta API creation](https://docs.spatius.ai/custom-avatar.md). | The completed Avatar ID loads in the chosen route. | For the API, poll the submission's `jobId` for `avatarId`. |
+| Render a video | Follow [video generation and download](https://docs.spatius.ai/video/generate.md). | The job succeeds and the downloaded video plays. | Supply exactly one of `audioUrl` (WAV/MP3/M4A/AAC/Ogg Opus, 20-min limit) or `script` (up to 30,000 chars), idle `0–10` s, and check `billingStatus`. |
+| Manage Studio resources from a terminal | The [Spatius CLI (Beta)](https://github.com/spatius-ai/spatius-cli) can manage apps, browse Avatars, and submit jobs for accounts with the relevant permission. | The requested resource appears in the CLI output, or a submitted job reaches its terminal state. | Assuming that CLI installation grants API access, or storing CLI login configs (such as `.spatius-config/auth.json`) inside a project directory instead of your home config directory. |
+
+Find credentials, Hosted Persona guides, Video API, and Resources under **Documentation**. Use **Integrations** for LiveKit Agents, Agora Convo AI, and Direct Mode (Prism only). Use **SDK Reference** for Web (Spectrum `@alpha` and Prism `1.x`), iOS, Android, and Flutter client SDKs, and **API Reference** for HTTP contracts. Package registries and example lock files live under **Documentation → Resources → Packages & releases** (`/resources/versions.md`).
+
+For the four example scenes, open [Scenario demos](https://docs.spatius.ai/resources/examples). Use that project's own backend. Its iOS and Android demos use Agora Convo AI Integration.
+
+### Local integration checks
+
+- Use the existing-agent route only after you hear the agent answer a new question. LiveKit Cloud does not host a default `spatius-agent` worker: even if you build a custom Node + Vite Web client, you must run a Python voice worker (the LiveKit starter or the minimal `livekit.agents.inference` worker in `/livekit-agents/server.md`, which needs only LiveKit Cloud + Spatius credentials). A web client alone cannot answer.
+
+- If using `create-spatius-app@0.1.7`, note that it pins Prism `1.x` packages and supports **Prism Avatar IDs only** (for Spectrum Avatar IDs, use `/livekit-agents/server.md#use-a-spectrum-avatar` + `/sdk-reference/web-sdk/spectrum.md`). Generate the project with the CLI (requires Node.js 22.12+ and npm 11+ with `--package-manager npm`, or `--package-manager pnpm` / `bun`). On Node 22 environments with `npm 10` and no `pnpm`/`bun`, upgrade npm (`npm install -g npm@11`) or follow the minimal Python Inference worker + Web client path directly—never copy raw template directories (their scripts invoke `pnpm`). Use `npm install` (rather than `npm ci`) and `uv sync --directory agent --frozen --extra dev`. Without `lk`, run `livekit-agents` 1.8.x workers via `uv run python agent.py start` (`dev` is rejected).
+
+- Bind local token services to `127.0.0.1` and honor `PORT`. Require user authentication before exposing the endpoint externally.
+
+- Build the Web app with Vite (`avatarkitVitePlugin()`) or Next.js (`withAvatarkit`). Serving source files directly skips renderer setup. Verify the build emits both `.wasm` files and that the browser loads `.wasm` with `200` and `application/wasm`. Hide any loading overlay on `onFirstRendering`.
+
+- In Direct Mode Web, keep the play button disabled until `onFirstRendering` fires and reuse the valid one-hour session token on click. Inside the click handler, `await view.controller.initializeAudioContext()` before `start()`. For single-phrase pages, track `onConversationState` (`playing` → `idle`) and call `view.controller.close()` when playback ends so billing stops.
+
+- In LiveKit Web, pass `{ drivingServiceMode: DrivingServiceMode.rtc }` to `AvatarSDK.initialize(appId, config)` and `await player.connect(session)` before `startPublishing()` or `publishAudio(track)`.
+
+## Credential ownership
+
+The [Glossary](https://docs.spatius.ai/concepts/glossary) maps Studio terms to client and server roles and published field names. Use [Credentials](https://docs.spatius.ai/credentials) for Studio setup, provider console steps, and environment variable names. For LiveKit, prefer the starter’s CLI setup to configure both server processes. For Agora demos, use the published agent’s `pipeline_id` from its embed example as `AGORA_PIPELINE_ID`.
+
+| Value | Where to use it |
 | --- | --- |
-| Spatius | The product. |
-| Motion Server | The Spatius cloud service that receives audio and returns motion data. |
-| motion data | Data produced by Motion Server and consumed by AvatarKit. |
-| Avatar | The 3D character rendered by AvatarKit. |
-| avatar assets | The downloadable model, texture, and metadata bundle. |
-| AvatarKit | The client-side SDK that loads, renders, and plays the Avatar. |
-| Direct Mode Integration | Client SDK connects directly to Motion Server. Maps to `DrivingServiceMode.direct`. |
-| LiveKit Agents Integration | Recommended integration using `livekit-plugins-spatius` in a LiveKit Agents worker. |
-| Agora Convo AI Integration | Recommended integration using Agora Convo AI or TEN Framework with Spatius as the avatar provider. |
-| `@spatius/avatarkit-rtc` | Web SDK RTC transport adapter for LiveKit and Agora providers. |
+| Spatius App ID and Avatar ID | Client-safe identifiers used to initialize AvatarKit and load the chosen Avatar. |
+| Spatius API Key | Backend or worker only. For the Spatius API, pair `X-App-ID` and `X-API-Key` from the same app. For Direct Mode, the backend uses its key to mint a short-lived Session Token. Rotate an exposed key. |
+| Spatius Session Token | Give it only to the Direct Mode client, before starting its connection. A token endpoint only issues tokens. |
+| RTC provider credentials | Sign room or channel tokens on the backend. Return only the client-scoped credential and connection details. Keep LiveKit signing keys and the Agora App Certificate out of the client. |
 
-Do not use old names, internal names, or undocumented synonyms for motion data. If discussing frame rate, say frame rate or motion data frames explicitly.
+## Runtime rules for Avatar integrations
 
-## Supported regions
+- For Direct Mode and RTC respectively, use Web `DrivingServiceMode.direct` and `DrivingServiceMode.rtc`, Swift `.direct` and `.rtc`, or Kotlin `DrivingServiceMode.DIRECT` and `DrivingServiceMode.RTC`. Flutter exposes Direct Mode only (`DrivingServiceMode.direct`). RTC clients never need a Spatius Session Token or a client-side Motion Server WebSocket. Never feed audio or motion data into AvatarKit yourself while the RTC Adapter is active.
 
-Spatius currently operates in:
+- On Web, wait for `AvatarView.onFirstRendering` before constructing or connecting `AvatarPlayer`. For LiveKit, check `RTCRtpScriptTransform` first. When a host owns the room, attach before joining and let the host manage microphone and remote audio. Read speaking state from the player.
 
-- `us-west`
-- `ap-northeast`
-- `cn-beijing`
+- Connect the LiveKit worker to the room before starting `AvatarSession`, then start `AgentSession` once. Avoid a second audio output for the same speech.
 
-AvatarKit clients use automatic region selection. Set only `SPATIUS_REGION` when a server-side integration needs an explicit region. `SPATIUS_CONSOLE_ENDPOINT` and `SPATIUS_INGRESS_ENDPOINT` are advanced override variables for staging or proxy setups only.
+- `@spatius/avatarkit-rtc` is the Web SDK RTC transport adapter. On native iOS and Android the RTC packages expose `RTCProvider` and bundle `AgoraProvider`. They also support Direct Mode through the core SDKs. Do not assume a bundled native LiveKit provider.
 
-## Integration decision
+- For Direct Mode, follow the documented audio format and pacing. Do not assume automatic resampling.
 
-Exactly three integrations live under one **Integrations** navigation group in this order: LiveKit Agents Integration, Agora Convo AI Integration, and Direct Mode Integration. The first two are tagged `Recommended`; their concise navigation labels are **LiveKit Agents** and **Agora ConvoAI**. Do not recreate separate platform-versus-SDK navigation categories.
+- Supported regions are `us-west`, `ap-northeast`, and `cn-beijing`. AvatarKit and the current LiveKit plugin select a region automatically. For a fixed region use the documented `SPATIUS_REGION` setting. Mint Direct Mode tokens for the client's region. Leave endpoint override variables unset in normal setup.
 
-Use this decision order:
+- Use exact published names, wire fields, and SDK methods. Check the [capability matrix](https://docs.spatius.ai/reference/sdk-capabilities.md) and the relevant platform reference.
 
-| User situation | Recommend |
-| --- | --- |
-| User wants a downloadable avatar video. | Video API. |
-| User already uses LiveKit Agents or wants the packaged LiveKit voice-agent path. | LiveKit Agents Integration. |
-| User already uses Agora Convo AI or TEN Framework. | Agora Convo AI Integration. |
-| User has avatar speech audio and wants the smallest client-side integration. | Direct Mode Integration. |
-| User only needs to mint Session Tokens for Direct Mode clients. | Session Token API. |
-| User wants exact classes, methods, enums, and fields. | SDK Reference tab, not Concepts pages. |
+For REST fields fetch the endpoint's single-page Markdown or the [Avatar](https://docs.spatius.ai/openapi/avatar-open-api.json) or [Video](https://docs.spatius.ai/openapi/video-open-api.json) OpenAPI JSON. The full-site text can omit field details.
 
-## Where to read
+Before deployment, follow the [production checklist](https://docs.spatius.ai/production/checklist). For template prompts and the docs MCP endpoint, read [Build with AI](https://docs.spatius.ai/resources/build-with-ai.md).
 
-Start with these pages before answering implementation questions:
+## Account billing reads
 
-| Need | Page |
-| --- | --- |
-| Compare integrations | `https://docs.spatius.ai/integrations/overview.md` |
-| Product architecture | `https://docs.spatius.ai/concepts/how-it-works.md` |
-| Direct Mode authentication | `https://docs.spatius.ai/api-reference/auth.md` |
-| Demo matrix | `https://docs.spatius.ai/resources/demo-projects.md` |
-| Scenario quickstarts | `https://docs.spatius.ai/quickstarts/web-sdk.md`, `https://docs.spatius.ai/quickstarts/ios-sdk.md`, `https://docs.spatius.ai/quickstarts/android-sdk.md`, and `https://github.com/spatius-ai/spatius-scenario-demo` |
-| FAQ | `https://docs.spatius.ai/resources/faq.md` |
-| SDK capability matrix | `https://docs.spatius.ai/reference/sdk-capabilities.md` |
-| Reference overview | `https://docs.spatius.ai/reference/overview.md` |
-| Regions and endpoints | `https://docs.spatius.ai/api-reference/regions.md` |
+Read the [subscription](https://docs.spatius.ai/api-reference/subscription/get-account-subscription.md) for plan entitlements and the [credit balance](https://docs.spatius.ai/api-reference/credits/get-credit-balance.md) for available credits. Both use matching `X-App-ID` and `X-API-Key` headers from the backend and return account-wide values. Do not treat `monthlyCredits` as the remaining balance or a failed balance read as zero. Preserve `availableCredits` as an integer string; it is omitted when `isUnlimited` is true. A non-Free subscription can have `billingPeriod: "none"` without invalidating its entitlements.
 
-## Integration pages
+## Avatar and Video jobs
 
-| Integration | Read these pages |
-| --- | --- |
-| Direct Mode Integration | `https://docs.spatius.ai/direct-mode/client.md`; choose Web, iOS, Android, or Flutter on the page. |
-| LiveKit Agents Integration | `https://docs.spatius.ai/livekit-agents/overview.md`, `https://docs.spatius.ai/livekit-agents/server.md`, and `https://docs.spatius.ai/livekit-agents/client.md`. Use the Web platform Quickstart for the runnable LiveKit scenario. |
-| Agora Convo AI Integration | `https://docs.spatius.ai/agora-convoai/overview.md`, `https://docs.spatius.ai/agora-convoai/convo-ai-agent.md`, `https://docs.spatius.ai/agora-convoai/ten-extension.md`, `https://docs.spatius.ai/agora-convoai/client.md`. |
+Use the [Spatius MCP Server](https://docs.spatius.ai/agent-tools/mcp.md) at `https://mcp.spatius.ai/mcp` for actions. Send the matching App ID and API key only to the trusted service, never to the documentation MCP server. Check `isError` even on HTTP 200.
 
-The platform Quickstarts run the scenario demo on Web, iOS, and Android. Web includes LiveKit and Agora providers. The current iOS and Android scenario implementations use the included Agora provider, but this is a demo-specific implementation choice: both platforms also support Direct Mode and the public RTC provider abstraction. Flutter has SDK and integration documentation but no scenario Quickstart.
+Before submitting through MCP or REST, show the inputs and [pricing](https://docs.spatius.ai/pricing/overview.md) and get explicit human approval. Never submit a job to test credentials. For video, save a UUID `requestId` and the original body before submission. After a timeout, check existing jobs first. Retry only with confirmation, the same UUID and identical body. Avatar creation has no retry key; reconcile manually.
 
-## Exact API lookup
+With `backgroundUrl`, `videoUrl` returns an MP4. Without it, `videoUrl` returns transparent WebM and REST job details include `hevcVideoUrl` for transparent MP4. Download without app credentials. On link expiry or `503`, refresh job details rather than submitting a new job. This does not extend output retention.
 
-Use Reference pages for exact API details:
+## Common gotchas (Spectrum & Prism)
 
-| API surface | Page |
-| --- | --- |
-| Web AvatarKit SDK | `https://docs.spatius.ai/sdk-reference/web-sdk/reference.md` |
-| Web build tool setup | `https://docs.spatius.ai/sdk-reference/web-sdk/toolchain.md` |
-| Web RTC Adapter | `https://docs.spatius.ai/sdk-reference/web-sdk/rtc-adapter.md` |
-| iOS SDK | `https://docs.spatius.ai/sdk-reference/ios-sdk/api-reference.md` |
-| Android SDK | `https://docs.spatius.ai/sdk-reference/android-sdk/api-reference.md` |
-| Flutter SDK | `https://docs.spatius.ai/sdk-reference/flutter-sdk/api-reference.md` |
-| Video API guide and endpoints | `https://docs.spatius.ai/api-reference/video-generation.md` |
-| Video generation billing | `https://docs.spatius.ai/pricing/video-generation.md` |
-| Session Token API | `https://docs.spatius.ai/api-reference/api-reference.md` |
-| Session Token auth flow | `https://docs.spatius.ai/api-reference/auth.md` |
-| Client error codes | `https://docs.spatius.ai/resources/client-error.md` |
+- **Bare UUID generation triage & `AVATAR_VERSION_MISMATCH` self-recovery:** Prism and Spectrum Avatar IDs share the same UUID format. Never silently assume Prism when a user provides only a UUID. If runtime loading fails with `AVATAR_VERSION_MISMATCH`, treat it as a generation mismatch and switch routes immediately: `"This avatar is incompatible. Please select a Prism avatar."` means the ID is a **Spectrum** Avatar (switch to LiveKit `model="spectrum"`, preview plugin branch, and paired `@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha`—not `0.1.7` or Direct Mode); `"This avatar is incompatible. Please select a Spectrum avatar."` means the ID is a **Prism** Avatar (switch to stable `1.x` packages and default Prism `AvatarSession()`).
+- **Spectrum is RTC Mode only (and not `create-spatius-app@0.1.7`):** never wire Spectrum Avatars to Direct Mode or the `0.1.7` Prism starter. Direct Mode and `0.1.7` apply to Prism only.
+- **Spectrum LiveKit plugin preview install (before upstream release):** PyPI `livekit-plugins-spatius` (`1.9.6` / `2.0.0b3`) supports Prism only, and npm `@livekit/agents-plugin-spatius` is not yet published. Before upstream PRs merge, install Spectrum LiveKit plugins from the public preview branches in `/livekit-agents/server.md#install`.
+- **Forward-compatible `canUpdateOwnMetadata: true` on LiveKit viewer tokens:** published `@spatius/avatarkit-rtc@2.0.0-alpha.3` does **not** currently enforce this grant or emit the five protocol negotiation error codes (`LIVEKIT_METADATA_PERMISSION_REQUIRED`, etc.), and no fixed enforcement rollout date is promised. Granting `canUpdateOwnMetadata: true` now is safe and keeps your token server forward-compatible if automatic `spatius.rx_protocols` negotiation rolls out later.
+- **Mixing `1.x` and `@alpha` Web packages (and hand-edited `package.json` dist-tags):** always install `@spatius/avatarkit@alpha` (`2.0.0-alpha.4+`) and `@spatius/avatarkit-rtc@alpha` (`2.0.0-alpha.3`) together for Spectrum—never combine `@alpha` with `1.x`. If you edit `package.json` manually instead of running `npm install @spatius/avatarkit@alpha`, write `"alpha"` (or exact pinned versions like `"2.0.0-alpha.4"` / `"2.0.0-alpha.3"`), **never** `"@alpha"` (npm rejects `"@alpha"`).
+- **WebGPU, WebGL2 fallback, and embedded WASM on Spectrum:** **WebGPU** over HTTPS or `localhost` is recommended (verified for best performance); `@spatius/avatarkit@2.0.0-alpha.4+` also includes a built-in **WebGL2 fallback** backend (performance parity with WebGPU is not guaranteed). Renderer WASM is embedded inside the `@alpha` package—register `avatarkitVitePlugin()` from the installed `@alpha` package and do not manually copy two separate renderer `.wasm` files.
+- **Stale event names and `emotion-changed` object payload on Spectrum:** use `player.on('emotion-changed', (change) => ...)` instead of Prism `1.x` `conversation-state-changed` or `conversationState`. The callback argument `change` is an **object** `{ state, emotion, reqId, conversationId }` (not a plain string)—read `change.state` and `change.emotion` rather than `String(change)` (which displays `[object Object]`).
+- **Five official emotions & exact runtime strings:** product/UI names are Neutral, Happy, Sad, Angry, and Surprised, while current Spectrum Avatars return exact runtime API strings **`neutral`, `happy`, `sad`, `anger`, and `surprise`**. Always read `avatar.available_emotions` / `avatar.availableEmotions` as the single source of truth—never hardcode `angry` or `surprised` (strict validation throws `Unsupported emotion`), and never invent extra labels or promise mid-sentence emotion changes.
+- **Spectrum model flag, `expression_tool()` order, VAD/BVC audio hygiene, and Python `prewarm` pickling:** instantiate `AvatarSession(model="spectrum")` (`{ model: 'spectrum' }` in Node.js), and call `avatar.expression_tool()` / `avatar.expressionTool()` **after** `await avatar.start(...)` so the tool receives the Avatar's actual supported labels. In LiveKit workers, include `vad=silero.VAD.load()` and `noise_cancellation.BVC()` inside `room_io.RoomOptions(audio_input=..., audio_output=False)` so background noise does not trigger false turns, pick an STT/TTS suited to the user's language (do not hardcode English TTS for non-English apps), pin `SPATIUS_REGION` near users, and explicitly instruct the LLM to call `set_reply_expression` before every reply (the default tool description lets models skip it, causing neutral-only replies). Note that `expression_tool()` adds one serial LLM tool call per reply; for lowest latency in production, call `avatar.set_reply_expression(...)` directly from application logic. When using `spatius.prewarm(proc, model="spectrum")` in Python, wrap it in a module top-level named function (`def prewarm(proc): proc.userdata["vad"] = silero.VAD.load(); spatius.prewarm(proc, model="spectrum")`) and pass `AgentServer(setup_fnc=prewarm)`—never pass a `lambda`, which crashes macOS multiprocessing (`spawn`) during `pickle`.
+- **Spectrum over Agora RTC:** Spectrum works over Agora on **Web** using paired `@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha` (`AgoraProvider`, which enables `ENABLE_VIDEO_SEI` and `ENABLE_FULL_LINK_AV_SYNC` automatically and emits `emotion-changed` with `{ state, emotion, reqId, conversationId }`). On the server, use `spatius-ai/ten-framework@feat/spatius-sdk-1-2` (`"model": "spectrum"`, `"spectrum_controls": true`, example graph `spatius_spectrum_vad`) or `spatius>=1.2.1` (`session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` synchronously, then `await session.init()`, `await session.start()`, `await session.begin_reply(emotion)`, and `await session.send_audio(pcm, end=...)`). Keep user, agent, and avatar publisher on distinct Agora UIDs. Managed Agora Convo AI (`vendor: "spatius"`) and native iOS/Android SDKs currently remain **Prism only**.
+- **Python LiveKit viewer token (`with_room_config`, `VideoGrants`, `timedelta`) & linking the Node.js preview plugin:** when minting LiveKit viewer tokens in Python (`livekit.api.AccessToken`), use `VideoGrants` (plural), pass `datetime.timedelta(minutes=10)` to `with_ttl(...)` (Node.js `livekit-server-sdk` accepts `'10m'`), and attach room dispatch via the fluent method `token = token.with_room_config(RoomConfiguration(agents=[RoomAgentDispatch(agent_name=...)]))`—**never** copy the Node.js property-assignment style (`token.room_config = ...`), because the Python SDK does not raise an error and silently drops `roomConfig` so the worker never receives a dispatch job. After building the Node.js preview monorepo (`spatius-ai/livekit-agents-js@feat/spatius-avatar`), link the built plugin into your app via a local path such as `pnpm add <path-to-livekit-agents-js>/plugins/spatius` (or a `workspace:` / `file:` dependency).
+- **Persona ID vs Avatar ID:** `psn_...` identifies a hosted Persona configuration; never pass it as `SPATIUS_AVATAR_ID` or Video API `avatarId` (UUID).
+- **Persona generation lock and listening scope:** first Publish locks a Persona to Prism or Spectrum; listening animations respond to visitor voice speech start/end, not text input.
 
-## Credentials
+## Verification checklist
 
-| Credential | Where it belongs | Used by |
-| --- | --- | --- |
-| App ID | Client-safe. | AvatarKit initialization on all client platforms. |
-| Avatar ID | Client-safe. | Avatar loading on all client platforms. |
-| API Key | Backend only. Never ship to clients. | Video API, Session Token API, LiveKit Agents plugin, Agora provider setup. |
-| Session Token | Minted by developer backend for Direct Mode clients. | Direct Mode before `AvatarController.start()`. |
-| RTC provider tokens | Generated by the realtime provider or developer backend. | LiveKit or Agora room/channel authentication. |
+- [ ] API keys, LiveKit signing secrets, and Agora App Certificates stay server-side only; local token endpoints bind to `127.0.0.1`.
+- [ ] For Hosted Persona embeds: `allow="microphone; autoplay"` is present, host is HTTPS or `localhost`, exact Origin is listed under Allowed websites, and no AvatarKit/`postMessage`/Persona SDK code is added.
+- [ ] For Spectrum Web clients: `@spatius/avatarkit@alpha` (`2.0.0-alpha.4+`) and `@spatius/avatarkit-rtc@alpha` (`2.0.0-alpha.3`) are installed together, browser uses WebGPU (recommended) or built-in WebGL2 fallback, viewer LiveKit token grants `canUpdateOwnMetadata: true`, and `emotion-changed` (`change.state` / `change.emotion`) + `error` callbacks are wired.
+- [ ] For LiveKit workers: `await ctx.connect()` runs before `await avatar.start(...)`, agent direct room audio is disabled (`audio_output=False` / `audioEnabled: false`), and for Spectrum `model="spectrum"` is passed with `expression_tool()` registered after `avatar.start()`.
+- [ ] For Prism `1.x` Web apps: `onFirstRendering` completes before creating/connecting `AvatarPlayer`, and `.wasm` assets serve with HTTP `200` and `Content-Type: application/wasm`.
+- [ ] For Direct Mode (Prism only): `initializeAudioContext()` runs inside a user click before `start()`, and `controller.close()` runs after playback ends so wall-clock billing stops.
 
-## Common implementation rules
-
-- Direct Mode clients use `DrivingServiceMode.direct`, set a Session Token, call `start()`, and send avatar speech audio to Motion Server.
-- LiveKit Agents and Agora RTC clients use `DrivingServiceMode.rtc`; the RTC provider owns room-to-renderer delivery. This path does not open a client-side Motion Server WebSocket or need a Spatius Session Token.
-- A Direct Mode token endpoint only mints Session Tokens.
-- When using `@spatius/avatarkit-rtc`, do not feed audio or motion data into AvatarKit yourself; the RTC Adapter owns the room-to-renderer data flow.
-- iOS `AvatarKitRTC` and Android `ai.spatius:avatarkit-rtc` expose a public `RTCProvider` abstraction and currently bundle `AgoraProvider`. Do not describe the platforms as Agora-only, and do not claim they bundle a native LiveKit provider until the published SDKs do.
-- Keep API Keys on the backend. Rotate immediately if leaked.
-- Use PCM audio requirements from the Audio concept page and SDK references. Do not assume automatic resampling unless a specific SDK page says so.
-- If unsure whether an API exists on a platform, check the SDK capability matrix first, then the platform SDK reference.
-
-## Common mistakes to avoid
-
-- For live playback, use Motion Server and AvatarKit. For an MP4 download, use the Video API from the backend.
-- Do not use undocumented internal data names for motion data.
-- Recommend only the documented realtime integration paths: Direct Mode, LiveKit Agents, and Agora Convo AI.
-- Do not describe `@spatius/avatarkit-rtc` as a standalone platform SDK. It is the Web SDK RTC transport adapter.
-- Do not recommend setting `SPATIUS_CONSOLE_ENDPOINT` or `SPATIUS_INGRESS_ENDPOINT` in normal quickstarts.
-- Do not use old `DrivingServiceMode` enum names. Use `DrivingServiceMode.direct` and `DrivingServiceMode.rtc` for their documented paths.
+For a failed checkpoint, start with [Troubleshoot by symptom](https://docs.spatius.ai/resources/troubleshooting.md).

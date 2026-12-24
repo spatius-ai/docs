@@ -1,24 +1,36 @@
 ---
 title: "LiveKit Agents Integration"
 sidebarTitle: "Overview"
-description: "Use LiveKit Agents and Spatius to build voice avatars."
+description: "Add a Spectrum or Prism Avatar to your Python or Node.js LiveKit voice agent."
 ---
 
 import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
-## Architecture
+Connect a **Spectrum** (recommended) or **Prism** Avatar to your LiveKit Agents voice pipeline. Your worker keeps full control over STT, LLM, TTS, and tools—Spatius turns the agent's speech audio into a real-time 3D avatar rendered in your Web app.
+
+## How it works
 
 <Frame>
   <LiveKitPluginDiagram />
 </Frame>
 
-## Runtime boundary
+1. Your **LiveKit Agents worker** (Python or Node.js) runs the voice session and passes reply audio to Motion Server via the Spatius plugin.
+2. **Motion Server** joins the LiveKit room and publishes synchronized audio and compact motion data.
+3. Your **Web app** connects with AvatarKit + the LiveKit RTC adapter and renders the Avatar locally—including **5 emotions** and **automatic listening** on Spectrum Avatars.
 
-Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
+<Note>
+LiveKit Agents Playground displays a black carrier track for Spatius because rendering happens locally inside AvatarKit. Always verify the live Avatar in your Web client.
+</Note>
 
-## Next steps
+## Before you start
 
-<CardGroup cols={2}>
-  <Card title="Agent setup" icon="server" href="/livekit-agents/server" />
-  <Card title="Client" icon="globe" href="/livekit-agents/client" />
+- Verify your voice worker already answers questions aloud in LiveKit Agents Playground. Need a complete starter first? Jump to [LiveKit Quickstart](/livekit-agents/quickstart).
+- Gather your [Spatius and LiveKit credentials](/credentials).
+
+## Integration steps
+
+<CardGroup cols={3}>
+  <Card title="1. Quickstart" icon="bolt" href="/livekit-agents/quickstart">Run a complete Spectrum or Prism LiveKit Web app locally.</Card>
+  <Card title="2. Agent setup" icon="server" href="/livekit-agents/server">Add `AvatarSession` and Spectrum emotion tools to your worker.</Card>
+  <Card title="3. Web client" icon="globe" href="/livekit-agents/client">Connect `AvatarPlayer` in your browser and render the live face.</Card>
 </CardGroup>

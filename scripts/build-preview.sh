@@ -8,16 +8,17 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/docs" "$stage/assets"
 git ls-files --cached --others --exclude-standard -z -- \
-  docs.json '*.md' '*.mdx' '*.css' '*.js' images/ snippets/ openapi/ \
-  ':!AGENTS.md' ':!CLAUDE.md' ':!README.md' ':!scripts/' ':!tests/' |
+  docs.json llms.txt '*.md' '*.mdx' '*.css' '*.js' images/ videos/ snippets/ openapi/ \
+  ':!AGENTS.md' ':!CLAUDE.md' ':!README.md' ':!video-api-content-handoff.md' ':!eval/' ':!scripts/' ':!tests/' |
   tar -cf - --null -T - | tar -xf - -C "$stage/docs"
 
 (cd "$stage/docs" && mint export --output "$stage/export.zip")
 unzip -q "$stage/export.zip" -d "$stage/assets" -x 'serve.js' 'Start Docs.*'
 test -s "$stage/assets/index.html"
 
-# Serve the source specifications and Mintlify redirects alongside the HTML.
+# Serve the source specifications, single-page `.md` mirrors, preview-rewritten AI index files, and Mintlify redirects alongside the HTML.
 cp -R "$stage/docs/openapi" "$stage/assets/"
+node "$root/scripts/generate-preview-md.mjs" "$stage/docs" "$stage/assets"
 node --input-type=module <<'JS' > "$stage/assets/_redirects"
 import { readFileSync } from "node:fs";
 const { redirects = [] } = JSON.parse(readFileSync("docs.json", "utf8"));

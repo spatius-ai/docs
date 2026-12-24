@@ -1,0 +1,106 @@
+---
+title: "Build with AI"
+sidebarTitle: "Build with AI"
+description: "Connect Cursor, Claude Code, Codex, or VS Code to Spatius docs MCP, agent skills, and ready-to-paste Spectrum and Prism prompts."
+---
+
+AI coding agents build Spatius integrations fastest when they read the live documentation instead of guessing from training data. Spatius provides four AI-native entry points: a **Docs MCP server**, **agent skills**, **`llms.txt`**, and single-page **`.md` mirrors** for every route.
+
+## Connect your coding agent
+
+<Tabs>
+<Tab title="Agent skills (Recommended)">
+
+Install the Spatius docs skill (and optionally the Prism starter skill) in your project:
+
+```bash
+npx skills add https://docs.spatius.ai
+npx skills add spatius-ai/create-spatius-app --skill create-spatius-app
+```
+
+</Tab>
+<Tab title="Docs MCP server">
+
+Add Spatius's read-only Streamable HTTP MCP server (`https://docs.spatius.ai/mcp`):
+
+<CodeGroup>
+```bash Claude Code
+claude mcp add --transport http spatius-docs https://docs.spatius.ai/mcp
+```
+
+```json Cursor (~/.cursor/mcp.json)
+{
+  "mcpServers": {
+    "spatius-docs": {
+      "url": "https://docs.spatius.ai/mcp"
+    }
+  }
+}
+```
+</CodeGroup>
+
+</Tab>
+<Tab title="Direct URLs">
+
+If your agent fetches web URLs directly, point it at:
+
+- **Full site index:** `https://docs.spatius.ai/llms.txt`
+- **Implementation rules & gotchas:** `https://docs.spatius.ai/skill.md`
+- **Any page in Markdown:** append `.md` to any docs URL
+
+</Tab>
+</Tabs>
+
+## Copy-and-paste prompts
+
+### Start from any Avatar ID *(Spectrum or Prism)*
+
+```text
+Integrate Spatius Avatar ID <YOUR_AVATAR_ID> using https://docs.spatius.ai
+(read /llms.txt and /skill.md first). Before writing code, confirm with me whether this
+Avatar is Spectrum or Prism and which route I want (Hosted Persona, LiveKit/Agora voice
+agent, or Direct Mode), then follow the matching guide and verification checks.
+```
+
+### Spectrum Avatar over LiveKit Agents *(Recommended)*
+
+```text
+Connect my LiveKit Agents voice worker and Web frontend to a Spectrum Avatar using
+https://docs.spatius.ai (read /llms.txt and /skill.md first). Install the Spectrum
+LiveKit preview plugin, start AvatarSession(model="spectrum"), register
+avatar.expression_tool() after avatar.start(), and read emotion strings from
+avatar.available_emotions. On Web, install @spatius/avatarkit@alpha and
+@spatius/avatarkit-rtc@alpha together, wire avatarkitVitePlugin(), wait for
+onFirstRendering, and subscribe to emotion-changed.
+```
+
+### Hosted Persona *(No backend)*
+
+```text
+Guide me through https://docs.spatius.ai/persona/quickstart to publish a Hosted Persona
+in Studio and verify its share link or declarative iframe embed on my website.
+```
+
+### Prism LiveKit starter *(From scratch)*
+
+```text
+Build a local Web app for a Prism Avatar using https://docs.spatius.ai/livekit-agents/quickstart
+(read /llms.txt and /skill.md first). Keep all API keys and LiveKit signing secrets
+server-side, bind local endpoints to 127.0.0.1, wire explicit worker dispatch and Vite
+WASM setup, wait for onFirstRendering, and tell me how to verify the live spoken reply.
+```
+
+## Verify what your agent built
+
+- **Credentials stay server-side:** `SPATIUS_API_KEY`, `LIVEKIT_API_SECRET`, and `AGORA_APP_CERTIFICATE` never appear in browser bundles or Git.
+- **Observable end-to-end check:** ask your agent to verify first-frame rendering, worker dispatch (for RTC), and one live spoken reply with synchronized lip movements.
+
+For exact REST request/response schemas, point your agent to the endpoint's `.md` page or the [API Reference](/api-reference/overview) OpenAPI JSON specs.
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="LiveKit Quickstart" icon="bolt" href="/livekit-agents/quickstart" />
+  <Card title="Packages & releases" icon="box-open" href="/resources/versions" />
+  <Card title="Troubleshooting" icon="wrench" href="/resources/troubleshooting" />
+</CardGroup>

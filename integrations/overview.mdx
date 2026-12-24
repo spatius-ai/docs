@@ -1,21 +1,58 @@
 ---
-title: "Integrations"
-sidebarTitle: "Overview"
-description: "Explore Spatius data flows, then compare delivery latency, development effort, and ideal use cases."
+title: "Choose how to integrate"
+sidebarTitle: "Choose an integration"
+description: "Pick the fastest way to ship a Spatius Avatar: Hosted Persona, LiveKit Agents, Agora Convo AI, Direct Mode, or Video API."
 ---
 
 import { IntegrationFlowExplorer } from "/snippets/integration-flow-explorer.jsx";
+
+Start with one question: **who should run the AI conversation?**
+
+- **Let Spatius run everything** — publish a Hosted Persona with no backend (share link or `<iframe>`).
+- **Keep your own voice agent** — connect a **Spectrum** or **Prism** Avatar over LiveKit Agents or Agora Convo AI.
+- **Stream your own speech audio** — use Direct Mode (Prism only) or render an offline video with the Video API.
+
+<span id="compare-integrations" />
+
+## Compare integration paths
+
+| | Hosted Persona | LiveKit / Agora *(Recommended)* | Direct Mode |
+| --- | --- | --- | --- |
+| **Who runs STT / LLM / TTS?** | Spatius | Your voice agent | Your app supplies audio |
+| **Avatar generation** | **Spectrum** & Prism | **Spectrum** (LiveKit & Agora Web) & Prism (LiveKit, Agora) | Prism only |
+| **Client setup** | Zero SDK (link or `<iframe>`) | AvatarKit + RTC adapter | AvatarKit core SDK |
+| **Client platforms** | Web | Web (Spectrum & Prism); iOS, Android (Prism Agora) | Web, iOS, Android, Flutter |
+| **Custom tools & UI events** | Static knowledge (40k chars), declarative iframe | Full backend tools, dynamic context, client callbacks | Full app control |
+| **Identifier** | Persona ID (`psn_...`) | Avatar ID (UUID) | Avatar ID (UUID) |
+| **Credits / minute** | 50 *(launch rate)* | 10 | 10 |
+
+<Note>
+**Looking for a Persona SDK?** Hosted Personas currently publish via **Share link** and declarative **`<iframe>`** only (no public Persona JS SDK or `postMessage` bridge). Choose **LiveKit** or **Agora** whenever you need custom backend tools, dynamic user context, frontend event callbacks, or native mobile clients.
+</Note>
+
+<span id="do-you-already-have-a-voice-agent-that-can-answer-you" />
+
+## Pick your starting point
+
+<CardGroup cols={2}>
+  <Card title="LiveKit Agents" icon="plug" href="/livekit-agents/quickstart">Recommended developer path for **Spectrum** (emotions + listening) and Prism voice agents.</Card>
+  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an Agora RTC or TEN Framework voice agent (Spectrum Web `@alpha`; Prism Web, iOS, Android).</Card>
+  <Card title="Direct Mode (Prism)" icon="waveform" href="/direct-mode/quickstart">Drive a Prism Avatar directly from your own 16-bit PCM audio stream or clips.</Card>
+  <Card title="Video API" icon="film" href="/video/generate">Submit an audio URL or script and download a lip-synced video without a client SDK.</Card>
+</CardGroup>
+
+## Follow the audio
+
+Switch tabs below to see how audio and motion data flow across each integration:
 
 <Frame>
   <IntegrationFlowExplorer />
 </Frame>
 
-## Compare integrations
+## Next steps
 
-| Integration | Delivery latency | Dev effort | Best for |
-| --- | --- | --- | --- |
-| **[LiveKit Agents](/livekit-agents/overview)**<br /><span className="spatius-comparison-recommended">Recommended</span> | Low ⚡ | Low 🟢 | LiveKit voice agents |
-| **[Agora Convo AI](/agora-convoai/overview)**<br /><span className="spatius-comparison-recommended">Recommended</span> | Low ⚡ | Low 🟢 | Agora Convo AI or TEN |
-| **[Direct Mode](/direct-mode/client)** | Variable | Medium 🟡 | Audio available on the client |
-
-*Relative delivery latency after audio is produced; Direct Mode varies with the client network.*
+<CardGroup cols={3}>
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
+  <Card title="Credentials" icon="key" href="/credentials" />
+  <Card title="Go-live checklist" icon="circle-check" href="/production/checklist" />
+</CardGroup>

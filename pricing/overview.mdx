@@ -1,0 +1,118 @@
+---
+title: "Pricing and credits"
+description: "Compare plans, credit rates, session limits, transcript retention, Custom Avatar creation, and video generation."
+---
+
+<span id="managed-persona" />
+<span id="realtime-avatar-pricing" />
+
+Self-serve plans share one unified monthly credit pool across [managed Personas](/persona/overview), [realtime Avatars](/integrations/overview), and the [Video API](/video/generate).
+
+- **Predictable spend:** no automatic overage charges or standalone credit packs—Studio alerts at **80%** usage and pauses consumption at **100%**.
+- **Instant resume:** upgrade in Studio Billing to immediately unlock the higher plan's monthly credit pool (downgrades apply next cycle). Enterprise uses post-paid USD contracts.
+
+## Service credit rates
+
+| Service | Self-serve rate | Enterprise reference | Billing rules |
+| --- | --- | --- | --- |
+| **Managed Persona calls** | **50 credits / connected minute** (50% launch rate for the first 3 months; 100 credits/min list price) | `$0.05 / connected minute` (prepaid volume from `$0.04/min`) | Wall-clock connected time on visitor calls (including silent time); 1 concurrent session per call. Spectrum emotions and listening add no extra charge. Studio preview test calls do not currently consume credits. |
+| **Realtime Avatar (your agent or Direct)** | **10 credits / connected minute** | `$0.005 / connected minute` (overage) | Wall-clock connected time from connect to disconnect (including idle time). Same rate for Prism and Spectrum. |
+| **Video API** | **300 credits / billed minute** (`5 credits / second`) | `$0.30 / billed minute` | Decoded audio + requested leading/trailing idle (`0–10` s each), rounded up to whole seconds; fixed transitions are free. Both transparent downloads share one charge. |
+
+Example budgets: 10 min Persona call = **500 credits**; 10 min realtime Avatar = **100 credits**; 1 min Video API = **300 credits** (10 min = 3,000 credits).
+
+## Plans and included usage
+
+All prices are in USD. Commercial usage rights start on **Starter** (not Free).
+
+### Monthly and annual subscriptions
+
+| Plan | Monthly | Annual | Included credits / month | Approx. minutes (Persona / Avatar) | Concurrent sessions |
+| --- | --- | --- | --- | --- | --- |
+| Free | `$0` | — | 1,000 | 20 min / 100 min | 2 |
+| Starter | `$19` | `$189` | 20,000 | 400 min / 2,000 min | 4 |
+| Builder | `$49` | `$469` | 55,000 | 1,100 min / 5,500 min | 8 |
+| Growth | `$149` | `$1,429` | 180,000 | 3,600 min / 18,000 min | 22 |
+| Scale | `$299` | `$2,869` | 400,000 | 8,000 min / 40,000 min | 40 |
+| Enterprise | From `$699/mo` | Per contract | 80,000 Avatar min / month included | Per contract | 80+ (contract tiers) |
+
+Annual plans bill once per year and grant the monthly credit allowance each cycle. Approximate minutes assume spending 100% on Persona (50 credits/min launch rate) or Avatar (10 credits/min); mixing services draws from the same pool.
+
+<span id="session-limits" />
+
+### Session limits, history, branding, voice clones, and video
+
+| Plan | Persona max session | Avatar max session | Chat history retention | Visitor page branding | Voice clones | Video API concurrency & watermark |
+| --- | --- | --- | --- | --- | --- | --- |
+| Free | 10 min | 10 min | 7 days | Shown | 0 (56 official voices) | 1 concurrent · downloadable with watermark |
+| Starter | 30 min | 30 min | 30 days | Shown | 1 | 10 concurrent · no watermark |
+| Builder | 60 min | 60 min | 90 days | Removable | 3 | 10 concurrent · no watermark |
+| Growth | 60 min | 120 min | 180 days | Removable | 10 | 10 concurrent · no watermark |
+| Scale | 60 min | No per-session cap | 365 days | Removable | 30 | 10 concurrent · no watermark |
+| Enterprise | 60 min | Per contract | Per contract | Per contract | Per contract | Per contract · no watermark |
+
+## Custom Avatars, Video API, and billing rules
+
+<span id="custom-avatar-creation-pricing" />
+<span id="video-generation-pricing" />
+
+<AccordionGroup>
+  <Accordion title="Session timeout, concurrency, and Enterprise SLA terms">
+    - Maximum session length tracks total connected wall-clock duration (including idle time). See [Concurrency](/resources/concurrency) and [Voice cloning](/persona/voice#voice-cloning) for slot rules.
+    - **Direct Mode** has no server-side silence timeout—close the controller when playback finishes.
+    - **Managed Persona** enforces a 60-minute cap on Builder+ and auto-disconnects after **2 minutes of visitor inactivity**.
+    - **Support & SLA:** Free/Starter/Builder include community support; Growth includes 72-hour ticket response; Scale includes 48-hour ticket response. Enterprise adds **99.5% uptime SLA**, dedicated technical contact, 1-hour incident response, standard GDPR DPA, region choice (`us-west`, `ap-northeast`, `cn-beijing`), and scaling above 80 concurrent sessions.
+  </Accordion>
+
+  <Accordion title="Custom Avatar Creation Pricing (included creations, packs, and API billing)">
+    Custom Avatar creation (see [Create an avatar](/custom-avatar)) uses **Avatar Creations**, billed separately from realtime and video credits. Check balances under **Usage → Avatar Creations** in [Spatius Studio](https://app.spatius.ai/stats?tab=avatar-creations).
+
+    **Included creations per month:** Free `0` (use Public Avatars) · Starter `2` · Builder `4` · Growth `14` · Scale `40` · Enterprise per contract.
+
+    | Extra creation pack | Price | Price per creation |
+    | --- | --- | --- |
+    | 1 creation | `$25` | `$25` |
+    | 20 creations | `$400` | `$20` |
+    | 100 creations | `$1,700` | `$17` |
+    | 500 creations | `$8,000` | `$16` |
+
+    **API billing:** each Avatar API creation job reserves one Avatar Creation on acceptance, captures it when preprocessing finishes, and releases it on earlier failure. Insufficient balance returns HTTP `402` (`insufficient_avatar_units`).
+  </Accordion>
+
+  <Accordion title="Video generation credit examples, billing status, and refunds">
+    Video generation costs **300 credits per billed minute** (**5 credits per second**). Add decoded audio duration, `leadInSeconds`, and `leadOutSeconds` (`0–10` seconds each), then round the sum up to a whole second. Fixed transitions can make the video longer but are not billed.
+
+    A transparent video includes both WebM and HEVC MP4 for one charge. With a background image, you get one MP4. Save files within **30 days** of successful generation (`job.expiresAt`). Video jobs never consume Avatar Creations.
+
+    | Billed duration | Credits |
+    | --- | --- |
+    | 30 seconds | 150 |
+    | 1 minute | 300 |
+    | 62.4 seconds of input, rounded to 63 seconds | 315 |
+    | 10 minutes | 3,000 |
+    | 20 minutes | 6,000 |
+
+    - Accepts public/signed `audioUrl` (`WAV`, `MP3`, `M4A`, `AAC ADTS`, `Ogg Opus`) or `script` (up to 30,000 characters), up to **20 minutes** of audio.
+    - Spatius checks prepaid balance at submission and applies the full charge before rendering, once decoded duration is known. Insufficient balance then fails the job without applying the charge. Retrying with the same `requestId` and unchanged body does not create another job or charge.
+    - Terminal generation failure, including an unresolved submission expiring without output, triggers a full refund of any task charge. Refunds may take time. Check `billingStatus` for completion. Expiry of successful output does not trigger a refund.
+
+    | `billingStatus` | Meaning |
+    | --- | --- |
+    | `none` | No task charge has been applied. |
+    | `charged` | The charge was applied and has not been marked refunded. |
+    | `recorded` | Usage is recorded without deducting credits from the balance. |
+    | `refunded` | The refund is complete. For record-only accounts, this reverses usage without adding credits to the balance. `credits` remains the original task amount. |
+    | Missing or empty | Billing information is unknown, not proof of zero cost or a refund. |
+
+    Read `billedSeconds` (integer) and `credits` (decimal string) from the job, including for record-only usage. Use these stored values rather than recalculating historical charges from today's price.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Publish a talking Persona" icon="user" href="/persona/quickstart" />
+  <Card title="Choose an Integration" icon="plug" href="/integrations/overview" />
+  <Card title="Spatius API" icon="code" href="/api-reference/overview" />
+  <Card title="Generate a Video" icon="video" href="/video/generate#create-poll-and-download" />
+</CardGroup>

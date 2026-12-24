@@ -1,0 +1,79 @@
+---
+description: "Create a Custom Avatar in Studio or by API, check the source image, and retrieve the finished Avatar ID."
+title: "Create an avatar"
+sidebarTitle: "Create an avatar"
+---
+
+Start with a Public Avatar to check that your app works. When you want your own character, create a Custom Avatar from an image.
+
+## Create one in Studio
+
+1. Open [Spatius Studio](https://app.spatius.ai/personas), go to **Build → Avatar** (or the Avatar library), click **Create Avatar**, upload your photo, and follow the image requirements shown there.
+2. Wait for creation to finish, then open the completed Avatar's `⋯` menu and click **Copy ID** to get its **Avatar ID** (UUID). Creation runs asynchronously in the background and typically takes several minutes or longer depending on queue load—avoid re-submitting duplicate jobs while a job is still `queued` or `processing`.
+3. Replace the Public Avatar ID in the route you already use. Start a new session and verify that you see the new face and hear the same speech.
+
+| Route | Where to set the new Avatar ID |
+| --- | --- |
+| [Persona](/persona/quickstart) | Bind the new Avatar in Studio. For a published Persona, choose the new Avatar and publish the update. |
+| [Direct](/direct-mode/quickstart) | Load the new ID in the client. |
+| [LiveKit](/livekit-agents/server) | Set the worker's Avatar ID or pass it to the Avatar session. Load the same ID in the Web client. |
+| [Agora](/agora-convoai/overview) | Set the provider's `spatius_avatar_id` or the equivalent TEN setting and load the same ID in the client. |
+| [Video](/video/generate) | Set `avatarId` on a new job. Your account must have permission to use that Avatar. |
+
+To use your photo for a hosted conversation, start the creation in **Build → Avatar**. Select the finished appearance, enable Intelligence and [test and publish your Persona](/persona/quickstart).
+
+## Cost and timing
+
+Under current beta billing, creation uses **one Avatar Creation**. The Free plan includes Public Avatars and no monthly creations. Paid allowances and extra creation packs are listed in [Custom Avatar creation pricing](/pricing/overview#custom-avatar-creation-pricing). Realtime playback and video generation have their own usage charges.
+
+## Create several Avatars with the API
+
+The Avatar API requires the corresponding Beta API permission. Submit one public image URL per creation. Keep each returned `jobId` and poll its job every 5–10 seconds. Use job status to decide when the Avatar is ready. The public documentation gives a polling interval. It does not give a fixed creation time. On `succeeded`, read `avatarId` from the job. On `failed`, inspect the error before retrying. Respect the account's [rate and concurrency limits](/api-reference/errors).
+
+## How avatar creation works
+
+Avatar creation is asynchronous. A single `POST /avatars` call accepts the job; a background worker then downloads, validates, and preprocesses the image, and generates the Avatar through the same pipeline used by Spatius Studio.
+
+<Steps>
+  <Step title="Submit a creation job">
+    Call `POST /avatars` with a public image URL. The API validates your quota, concurrency, and Avatar Creations balance, reserves a creation, and returns a `jobId` with status `queued`.
+  </Step>
+  <Step title="Poll the job">
+    Call `GET /avatar-jobs/{jobId}` every 5–10 seconds. The job moves from `queued` to `processing`, then to a terminal state.
+  </Step>
+  <Step title="Use the Avatar ID">
+    When the job reaches `succeeded`, read `avatarId` from the job and use it in your SDK integration. If the job reaches `failed`, inspect `error.code` and `error.retryable`.
+  </Step>
+</Steps>
+
+### Job statuses
+
+| Status | Meaning |
+| --- | --- |
+| `queued` | The job was accepted and is waiting for dispatch. |
+| `processing` | The image is being downloaded, validated, and Spatius is generating an avatar. |
+| `succeeded` | The avatar is ready with `avatarId` available. |
+| `failed` | The job ended with an error. See `error.code`. |
+
+## Source image requirements
+
+The source image is validated asynchronously, after the job is accepted. A job whose image fails validation ends in `failed` with a specific error code, so submit images that already meet these rules:
+
+- Public HTTP(S) URL that responds within 3 seconds
+- JPEG or PNG, at most 5 MiB
+- Shorter side at least 340 pixels
+- PNG images must be fully opaque
+- Exactly one clearly visible face
+
+## Billing
+
+Under current beta billing, each Avatar creation job reserves one Avatar Creation when it is accepted. The reservation is captured when preprocessing completes, and released if the job fails before that point. When the balance is insufficient, `POST /avatars` is rejected with `402` and code `insufficient_avatar_units`.
+
+You can view your current available Avatar Creations in **Usage → Avatar Creations** at [app.spatius.ai/stats?tab=avatar-creations](https://app.spatius.ai/stats?tab=avatar-creations).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Create an Avatar" icon="image" href="/api-reference/avatars/create-avatar" />
+  <Card title="Choose a realtime path" icon="plug" href="/integrations/overview" />
+</CardGroup>
