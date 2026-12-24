@@ -1,15 +1,15 @@
 ---
 title: "Spatius API"
 sidebarTitle: "Overview"
-description: "Create custom avatars, generate MP4 videos, and check your subscription and credit balance with the Spatius API."
+description: "Create custom Avatars and generate downloadable videos with the Spatius API."
 ---
 
-Use the Spatius API from your backend with an [App ID and API key](/api-reference/authentication).
+You can also check your subscription and credit balance. Call all three APIs from your backend with the same [App ID and API key](/api-reference/authentication).
 
 | API group | Input | Result |
 | --- | --- | --- |
-| Avatar API | Source image URL | A custom Avatar for SDK integrations. |
 | [Billing API](#check-your-plan-and-credit-balance) | App credentials | The account's subscription and available credits. |
+| Avatar API | Source image URL | A custom Avatar for SDK integrations. |
 | [Video API](/api-reference/video-generation) | Avatar ID and audio URL or script | An asynchronous job and a downloadable MP4. |
 
 ```
