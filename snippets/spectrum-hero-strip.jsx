@@ -1,10 +1,12 @@
 export const SpectrumHeroStrip = () => {
   const clips = [
-    { id: 'happy', label: 'Happy', caption: 'Warm smile for greetings & positive replies', video: '/videos/spectrum/nora-happy.mp4' },
-    { id: 'listening', label: 'Listening', caption: 'Automatic attentive nods while the user speaks', video: '/videos/spectrum/nora-listening-nod.mp4' },
-    { id: 'surprise', label: 'Surprised', caption: 'Alert, expressive reaction for unexpected updates', video: '/videos/spectrum/nora-surprised.mp4' },
-    { id: 'sad', label: 'Sad', caption: 'Empathetic expression for apologies & support', video: '/videos/spectrum/nora-sad.mp4' },
-    { id: 'idle', label: 'Natural idle', caption: 'Subtle breathing & micro-expressions between turns', video: '/videos/spectrum/nora-idle-smile.mp4' },
+    { id: 'neutral', label: 'Neutral', caption: 'Calm, balanced default expression for general questions', video: '/videos/spectrum/spectrum-neutral.mp4' },
+    { id: 'happy', label: 'Happy', caption: 'Warm smile for greetings & positive replies', video: '/videos/spectrum/spectrum-happy.mp4' },
+    { id: 'sad', label: 'Sad', caption: 'Empathetic expression for apologies & support', video: '/videos/spectrum/spectrum-sad.mp4' },
+    { id: 'anger', label: 'Angry', caption: 'Firm, intense expression for dramatic or high-stakes replies', video: '/videos/spectrum/spectrum-angry.mp4' },
+    { id: 'surprise', label: 'Surprised', caption: 'Alert, expressive reaction for unexpected updates', video: '/videos/spectrum/spectrum-surprised.mp4' },
+    { id: 'listening', label: 'Listening', caption: 'Automatic attentive nods while the user speaks', video: '/videos/spectrum/spectrum-listening-nod.mp4' },
+    { id: 'idle', label: 'Natural idle', caption: 'Subtle breathing & micro-expressions between turns', video: '/videos/spectrum/spectrum-idle.mp4' },
   ];
 
   const [activeId, setActiveId] = useState('happy');

@@ -8,7 +8,7 @@ export const SpectrumBehaviorGallery = () => {
       description: 'Calm, balanced default expression for general questions and steady pacing.',
       scope: 'Always enabled (default fallback)',
       bestFor: 'General Q&A, baseline replies',
-      video: '/videos/spectrum/nora-neutral.mp4',
+      video: '/videos/spectrum/spectrum-neutral.mp4',
     },
     {
       id: 'happy',
@@ -16,9 +16,9 @@ export const SpectrumBehaviorGallery = () => {
       label: 'happy',
       title: 'Happy',
       description: 'Warm, upbeat expression with a natural smile for welcomes and positive news.',
-      scope: 'Studio toggle · LiveKit expression tool / scripted reply',
+      scope: 'Studio toggle · Server SDK begin_reply()',
       bestFor: 'Greetings, confirmations, celebrations',
-      video: '/videos/spectrum/nora-happy.mp4',
+      video: '/videos/spectrum/spectrum-happy.mp4',
     },
     {
       id: 'sad',
@@ -26,9 +26,9 @@ export const SpectrumBehaviorGallery = () => {
       label: 'sad',
       title: 'Sad',
       description: 'Soft, empathetic expression for apologies, setbacks, or sensitive topics.',
-      scope: 'Studio toggle · LiveKit expression tool / scripted reply',
+      scope: 'Studio toggle · Server SDK begin_reply()',
       bestFor: 'Apologies, empathetic support',
-      video: '/videos/spectrum/nora-sad.mp4',
+      video: '/videos/spectrum/spectrum-sad.mp4',
     },
     {
       id: 'anger',
@@ -36,9 +36,9 @@ export const SpectrumBehaviorGallery = () => {
       label: 'anger',
       title: 'Angry',
       description: 'Firm, intense expression for dramatic storytelling, roleplay, or high-stakes warnings.',
-      scope: 'Studio toggle · LiveKit expression tool / scripted reply',
+      scope: 'Studio toggle · Server SDK begin_reply()',
       bestFor: 'Roleplay, character scenarios',
-      video: '/videos/spectrum/nora-angry.mp4',
+      video: '/videos/spectrum/spectrum-angry.mp4',
     },
     {
       id: 'surprise',
@@ -46,9 +46,9 @@ export const SpectrumBehaviorGallery = () => {
       label: 'surprise',
       title: 'Surprised',
       description: 'Lifted brows and alert reaction for unexpected updates or playful reveals.',
-      scope: 'Studio toggle · LiveKit expression tool / scripted reply',
+      scope: 'Studio toggle · Server SDK begin_reply()',
       bestFor: 'Unexpected news, interactive demos',
-      video: '/videos/spectrum/nora-surprised.mp4',
+      video: '/videos/spectrum/spectrum-surprised.mp4',
     },
     {
       id: 'listening-nod',
@@ -58,7 +58,7 @@ export const SpectrumBehaviorGallery = () => {
       description: 'Gentle confirming nods while the visitor speaks so the conversation feels responsive.',
       scope: 'Automatic during visitor voice input (silent turns)',
       bestFor: 'While visitor is speaking',
-      video: '/videos/spectrum/nora-listening-nod.mp4',
+      video: '/videos/spectrum/spectrum-listening-nod.mp4',
     },
     {
       id: 'listening-attentive',
@@ -68,7 +68,7 @@ export const SpectrumBehaviorGallery = () => {
       description: 'Focused, steady gaze without excessive smiling for serious or detailed questions.',
       scope: 'Automatic during visitor voice input (silent turns)',
       bestFor: 'While visitor is speaking',
-      video: '/videos/spectrum/nora-listening-attentive.mp4',
+      video: '/videos/spectrum/spectrum-listening-attentive.mp4',
     },
     {
       id: 'idle-smile',
@@ -78,7 +78,7 @@ export const SpectrumBehaviorGallery = () => {
       description: 'Subtle breathing, blinks, and soft micro-expressions between spoken turns.',
       scope: 'Automatic whenever the Avatar is idle',
       bestFor: 'Between turns and wait states',
-      video: '/videos/spectrum/nora-idle-smile.mp4',
+      video: '/videos/spectrum/spectrum-idle.mp4',
     },
   ];
 
@@ -134,7 +134,7 @@ export const SpectrumBehaviorGallery = () => {
             </div>
           </dl>
           <p className="spatius-behavior-caption">
-            Silent looping preview rendered with Nora&apos;s official Spectrum preset animation.
+            Silent looping preview rendered live with a public Spectrum Avatar on Web SDK 2.x.
           </p>
         </div>
       </div>

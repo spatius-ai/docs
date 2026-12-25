@@ -211,10 +211,29 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
   );
   const videoPaths = [...gallerySrc.matchAll(/video:\s*'(\/videos\/[^']+)'/g)].map((m) => m[1]);
   assert.ok(videoPaths.length >= 8, 'Spectrum behavior gallery must expose 5 emotions + listening/idle video demos');
+  assert.doesNotMatch(gallerySrc, /expression tool/i, 'Spectrum behavior gallery must not reference removed LiveKit expression tool');
   for (const vp of videoPaths) {
     assert.ok(
       fs.existsSync(path.join(ROOT, vp.replace(/^\/+/, ''))),
       `Missing Spectrum demo video asset: ${vp}`
+    );
+  }
+
+  const heroSrc = fs.readFileSync(
+    path.join(ROOT, 'snippets/spectrum-hero-strip.jsx'),
+    'utf8'
+  );
+  const heroIds = [...heroSrc.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(
+    heroIds,
+    ['neutral', 'happy', 'sad', 'anger', 'surprise', 'listening', 'idle'],
+    'SpectrumHeroStrip must expose all 5 official emotions plus listening and idle'
+  );
+  const heroVideos = [...heroSrc.matchAll(/video:\s*'(\/videos\/[^']+)'/g)].map((m) => m[1]);
+  for (const vp of heroVideos) {
+    assert.ok(
+      fs.existsSync(path.join(ROOT, vp.replace(/^\/+/, ''))),
+      `Missing SpectrumHeroStrip video asset: ${vp}`
     );
   }
 });
