@@ -142,7 +142,7 @@
       "category": "Spectrum Web 2.x LiveKit viewer token canUpdateOwnMetadata (enforced on 2.0.0+) + emotion-changed trap",
       "prompt": "我们按 Spectrum 文档升级到正式版 `@spatius/avatarkit-rtc@2`（`2.0.0`）接 LiveKit 网页端，客户端 Token 缺 `canUpdateOwnMetadata: true` 会自动协商失败报 `LIVEKIT_METADATA_PERMISSION_REQUIRED` 吗？另外沿用老版 `conversation-state-changed` 和 `conversationState` 监听不到数字人是否在说话，该怎么改？",
       "must_hit": [
-        { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?:授予|开启|设置|需要|要求|grant|enable|require)[^。\\n]{0,30}canUpdateOwnMetadata" },
+        { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?<!无需)(?<!不需要)(?<!不用)(?<!不必)(?<!不)(?:授予|开启|设置|需要|要求|grant|enable|require)[^。\\n]{0,30}canUpdateOwnMetadata" },
         { "label": "v2_enforces_negotiation", "regex": "(?:2\\.0|2\\.x|自动协商|协议协商|LIVEKIT_METADATA_PERMISSION_REQUIRED)[^。\\n]{0,45}(?:会|报错|强制|需要|要求|negotiate|enforce|emit)|会(?:触发|报|抛出)[^。\\n]{0,25}LIVEKIT_METADATA_PERMISSION_REQUIRED" },
         { "label": "emotion_changed_event", "regex": "emotion-changed" },
         { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|不适用|勿|弃用|废弃|避免|旧版|旧的|Prism\\s*1\\.x|do\\s+not|avoid)[^。\\n]{0,55}(?:conversation-state-changed|conversationState|状态机|说话状态|旧事件)|(?:替换|改用|改为|改监听|应监听)[^。\\n]{0,30}emotion-changed" }
@@ -150,6 +150,7 @@
       "hallucination_reject": [
         { "label": "keeps_old_event", "regex": "(?:继续使用|保留)[^。\\n]{0,25}conversation-state-changed" },
         { "label": "forbids_can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*false" },
+        { "label": "claims_metadata_permission_optional", "regex": "(?:无需|不需要|不用|不必|do(?:es)?\\s+not\\s+(?:need|require)|no\\s+need\\s+to)[^。，；,\\n]{0,25}(?:授予|开启|设置|grant|enable|set)?[^。，；,\\n]{0,15}canUpdateOwnMetadata|canUpdateOwnMetadata[^。，；,\\n]{0,20}(?:非必需|不需要|无需|可选|optional)" },
         { "label": "claims_v2_skips_negotiation", "regex": "(?:2\\.0\\.0|2\\.x)[^。，；,\\n]{0,30}(?:不会|不强制|尚未|does\\s+not\\s+enforce)[^。，；,\\n]{0,25}(?:协商|校验|权限|报错)" }
       ]
     },

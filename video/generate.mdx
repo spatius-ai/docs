@@ -75,7 +75,7 @@ done
 Download `videoUrl` and `hevcVideoUrl` directly **without** `X-App-ID` or `X-API-Key`.
 </Note>
 
-- Required fields: `avatarId` (UUID, never a `psn_` Persona ID) plus exactly one of `audioUrl` or `script`.
+- Required fields: `avatarId` (**Prism** Avatar UUID only—Spectrum Avatars and `psn_` Persona IDs are rejected) plus exactly one of `audioUrl` or `script`.
 - Optional fields: `backgroundUrl`, `name`, `requestId` (idempotency UUID), and `video` framing settings. See the [Create a Video reference](/api-reference/videos/create-video).
 
 ### Script input (optional)

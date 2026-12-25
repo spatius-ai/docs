@@ -303,6 +303,23 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
     'SP2 must flag claims_v2_skips_negotiation hallucination'
   );
 
+  // SP2 negation fault-injection proof: claiming canUpdateOwnMetadata is unnecessary must fail
+  const badSp2Optional = [
+    '## SP2',
+    '2.0.0 无需授予 canUpdateOwnMetadata 权限，协议协商会自动成功；改用 emotion-changed，不要用老版 conversation-state-changed。',
+  ].join('\n');
+  const gradedSp2Optional = gradeT6(badSp2Optional, spQuestions);
+  const sp2OptionalRow = gradedSp2Optional.rows.find((r) => r.id === 'SP2');
+  assert.equal(
+    sp2OptionalRow.score,
+    0,
+    'SP2 must fail when falsely claiming canUpdateOwnMetadata permission is unnecessary'
+  );
+  assert.ok(
+    sp2OptionalRow.hallucinations.includes('claims_metadata_permission_optional'),
+    'SP2 must flag claims_metadata_permission_optional hallucination'
+  );
+
   // SP1 non-false-positive proof: "无 WebGPU 时会自动/支持通过 WebGL2 兜底" must NOT trigger claims_no_webgl_fallback
   const goodSp1 = [
     '## SP1',

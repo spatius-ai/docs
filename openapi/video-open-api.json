@@ -400,7 +400,7 @@
         "properties": {
           "avatarId": {
             "type": "string",
-            "description": "An existing public Avatar, an Avatar actively assigned to your account, or an Avatar explicitly allowed for your account. Access is checked on every creation and before rendering.",
+            "description": "An existing public Prism Avatar, a Prism Avatar actively assigned to your account, or a Prism Avatar explicitly allowed for your account. Spectrum Avatars are currently not supported by the Video API. Access and generation compatibility are checked on every creation and before rendering.",
             "format": "uuid"
           },
           "audioUrl": {
