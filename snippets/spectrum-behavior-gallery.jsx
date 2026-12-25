@@ -149,44 +149,54 @@ export const SpectrumBehaviorGallery = () => {
             </tr>
           </thead>
           <tbody>
-            {demos.map((item) => {
-              const isSelected = item.id === active.id;
-              return (
-                <tr key={item.id} className={isSelected ? 'is-active' : ''}>
-                  <td>
-                    <div className="spatius-behavior-label-cell">
-                      <code>{item.label}</code>
-                      <button
-                        type="button"
-                        className={`spatius-eye-btn ${isSelected ? 'is-active' : ''}`}
-                        onClick={() => handleSelect(item.id)}
-                        aria-pressed={isSelected}
-                        aria-label={`Watch example of ${item.label}`}
-                        title={`Watch example of ${item.label}`}
-                      >
-                        <svg
-                          width="15"
-                          height="15"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                        <span>{isSelected ? 'Playing' : 'Preview'}</span>
-                      </button>
-                    </div>
-                  </td>
-                  <td>{item.description}</td>
-                  <td>{item.scope}</td>
-                </tr>
-              );
-            })}
+            {[
+              { group: 'Emotions', heading: 'Speaking emotions · Selectable per reply (5)' },
+              { group: 'Listening & Idle', heading: 'Listening & idle · Automatic when not speaking' },
+            ].map((section) => [
+              <tr key={`group-${section.group}`} className="spatius-behavior-group-row">
+                <td colSpan={3}>{section.heading}</td>
+              </tr>,
+              ...demos
+                .filter((item) => item.group === section.group)
+                .map((item) => {
+                  const isSelected = item.id === active.id;
+                  return (
+                    <tr key={item.id} className={isSelected ? 'is-active' : ''}>
+                      <td>
+                        <div className="spatius-behavior-label-cell">
+                          <code>{item.label}</code>
+                          <button
+                            type="button"
+                            className={`spatius-eye-btn ${isSelected ? 'is-active' : ''}`}
+                            onClick={() => handleSelect(item.id)}
+                            aria-pressed={isSelected}
+                            aria-label={`Watch example of ${item.label}`}
+                            title={`Watch example of ${item.label}`}
+                          >
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <span>{isSelected ? 'Playing' : 'Preview'}</span>
+                          </button>
+                        </div>
+                      </td>
+                      <td>{item.description}</td>
+                      <td>{item.scope}</td>
+                    </tr>
+                  );
+                }),
+            ])}
           </tbody>
         </table>
       </div>
