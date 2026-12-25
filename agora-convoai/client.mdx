@@ -9,7 +9,7 @@ import WebWasm from '/snippets/web-wasm.mdx';
 
 ## Before you start
 
-Confirm that your [voice agent answers in its channel](/agora-convoai/overview#setup-order) before attaching the Avatar. Complete either the [TEN graph](/agora-convoai/ten-extension) (Spectrum or Prism) or the [Convo AI agent setup](/agora-convoai/convo-ai-agent) (Prism) on the server.
+Confirm that your [voice agent answers in its channel](/agora-convoai/overview#setup-order) before attaching the Avatar. Complete the [Convo AI agent setup](/agora-convoai/convo-ai-agent) or [TEN graph](/agora-convoai/ten-extension) for Prism, or start a custom `spatius` server session for Spectrum.
 
 ### Get your credentials
 
@@ -30,83 +30,6 @@ For voice calls, grant the client channel access and audio publishing. Spectrum 
 Choose your generation and platform below. Native iOS and Android support **Prism** only ([support matrix](/reference/sdk-capabilities#integration-support)).
 
 <Tabs>
-<Tab title="Web — Spectrum (@alpha)">
-
-Install the paired `@alpha` packages with `agora-rtc-sdk-ng` (WASM is embedded; register `avatarkitVitePlugin()` from `@spatius/avatarkit/vite` in `vite.config.ts`):
-
-```bash
-npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha agora-rtc-sdk-ng
-```
-
-Connect from a user-gesture handler, subscribe to `emotion-changed`, and clean up on errors (`AgoraProvider` enables `ENABLE_VIDEO_SEI` and `ENABLE_FULL_LINK_AV_SYNC` automatically):
-
-```typescript
-import {
-  AvatarManager,
-  AvatarSDK,
-  AvatarView,
-  DrivingServiceMode,
-} from '@spatius/avatarkit'
-import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
-
-export async function startSpectrumAgoraAvatar(
-  container: HTMLElement,
-  spatiusAppId: string,
-  avatarId: string,
-  agora: { appId: string; channel: string; token: string; uid: number },
-) {
-  await AvatarSDK.initialize(spatiusAppId, {
-    drivingServiceMode: DrivingServiceMode.rtc,
-  })
-  const avatar = await AvatarManager.shared.load(avatarId)
-  const avatarView = new AvatarView(avatar, container)
-  let player: AvatarPlayer | undefined
-
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
-      avatarView.onFirstRendering = () => {
-        clearTimeout(timeout)
-        resolve()
-      }
-      avatarView.controller.onError = (err) => {
-        clearTimeout(timeout)
-        reject(err)
-      }
-    })
-    avatarView.controller.onError = (err) => console.error(err)
-
-    player = new AvatarPlayer(new AgoraProvider(), avatarView)
-    player.on('emotion-changed', (change) => {
-      console.log(change.state, change.emotion)
-    })
-    player.on('error', (err) => console.error(err))
-
-    await player.connect(agora)
-    await player.startPublishing()
-
-    return async () => {
-      try {
-        await player!.stopPublishing()
-        await player!.disconnect()
-      } finally {
-        avatarView.dispose()
-      }
-    }
-  } catch (err) {
-    try {
-      await player?.disconnect()
-    } finally {
-      avatarView.dispose()
-    }
-    throw err
-  }
-}
-```
-
-See [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) for WebGPU/WebGL2 details and `emotion-changed` payloads.
-
-</Tab>
 <Tab title="Web — Prism (1.x GA)">
 
 Install AvatarKit, the Web RTC Adapter, and Agora's Web SDK:
@@ -201,6 +124,83 @@ Your app keeps owning the client: it joins and leaves the channel, subscribes to
 </Note>
 
 [Web RTC Adapter Reference](/sdk-reference/web-sdk/rtc-adapter)
+
+</Tab>
+<Tab title="Web — Spectrum (@alpha · Custom server)">
+
+Install the paired `@alpha` packages with `agora-rtc-sdk-ng` (WASM is embedded; register `avatarkitVitePlugin()` from `@spatius/avatarkit/vite` in `vite.config.ts`). Pair this client with a custom `spatius` (`1.2.1+`) `AgoraTransportConfig` backend:
+
+```bash
+npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha agora-rtc-sdk-ng
+```
+
+Connect from a user-gesture handler, subscribe to `emotion-changed`, and clean up on errors (`AgoraProvider` enables `ENABLE_VIDEO_SEI` and `ENABLE_FULL_LINK_AV_SYNC` automatically):
+
+```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AgoraProvider, AvatarPlayer } from '@spatius/avatarkit-rtc'
+
+export async function startSpectrumAgoraAvatar(
+  container: HTMLElement,
+  spatiusAppId: string,
+  avatarId: string,
+  agora: { appId: string; channel: string; token: string; uid: number },
+) {
+  await AvatarSDK.initialize(spatiusAppId, {
+    drivingServiceMode: DrivingServiceMode.rtc,
+  })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const avatarView = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      avatarView.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      avatarView.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    avatarView.controller.onError = (err) => console.error(err)
+
+    player = new AvatarPlayer(new AgoraProvider(), avatarView)
+    player.on('emotion-changed', (change) => {
+      console.log(change.state, change.emotion)
+    })
+    player.on('error', (err) => console.error(err))
+
+    await player.connect(agora)
+    await player.startPublishing()
+
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        avatarView.dispose()
+      }
+    }
+  } catch (err) {
+    try {
+      await player?.disconnect()
+    } finally {
+      avatarView.dispose()
+    }
+    throw err
+  }
+}
+```
+
+See [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) for WebGPU/WebGL2 details and `emotion-changed` payloads.
 
 </Tab>
 <Tab title="iOS (Prism)">

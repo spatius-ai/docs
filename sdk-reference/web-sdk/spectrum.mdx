@@ -98,7 +98,7 @@ The Web adapter uses RTC mode when it creates the connection. If you attach a li
 
 ## Connect an `AvatarPlayer`
 
-Follow `initialize` → `load` → wait for `onFirstRendering` → `connect`. Pair this client with a matching Spectrum server session (`AvatarSession(model="spectrum")` in [LiveKit agent setup](/livekit-agents/server#use-a-spectrum-avatar)).
+Follow `initialize` → `load` → wait for `onFirstRendering` → `connect`. Pair this client with a matching Spectrum server session (`spatius` `1.2.1+` or `@spatius/server-sdk` `1.0.1+`).
 
 ```typescript
 import {
@@ -194,12 +194,12 @@ Check these errors when using the negotiating Web adapter (`2.0.0-beta.2`). The 
 | `LIVEKIT_ATTRIBUTE_WRITE_FAILED` | Writing `spatius.rx_protocols` attribute failed. | Verify room connectivity and token grants, then reconnect. |
 | `PROTOCOL_ANNOUNCEMENT_FAILED` | The client could not send its declaration. | Check Agora data publishing or the TRTC role and room connectivity. |
 | `UNSUPPORTED_PROTOCOL` | Client and server protocol versions do not overlap. | Verify that both ends support the same Spectrum protocol. |
-| `PROTOCOL_INFO_TIMEOUT` | No valid protocol selection arrived within 3 seconds. | Confirm the server started `model="spectrum"` in the same room. |
+| `PROTOCOL_INFO_TIMEOUT` | No valid protocol selection arrived within 3 seconds. | Confirm your server started a Spectrum session in the same room. |
 
 ## Next steps
 
 <CardGroup cols={3}>
   <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
-  <Card title="LiveKit Agent setup" icon="server" href="/livekit-agents/server#use-a-spectrum-avatar" />
+  <Card title="Hosted Persona" icon="user" href="/persona/quickstart" />
   <Card title="Client errors" icon="triangle-exclamation" href="/resources/client-error" />
 </CardGroup>

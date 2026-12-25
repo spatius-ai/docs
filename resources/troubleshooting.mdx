@@ -61,7 +61,7 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 **Confirm.** Read the error detail: `"Please select a Prism avatar."` means your ID is a **Spectrum** Avatar loaded by a Prism client or worker; `"Please select a Spectrum avatar."` means your ID is a **Prism** Avatar loaded by a Spectrum client or worker.
 
-**Fix.** Match your SDK and route to the Avatar's generation. For a Spectrum ID, switch to [LiveKit Server (`model="spectrum"`)](/livekit-agents/server#use-a-spectrum-avatar) and [Web SDK Spectrum (`@alpha`)](/sdk-reference/web-sdk/spectrum). For a Prism ID, use stable `1.x` packages and default Prism `AvatarSession()` (see [Spectrum vs Prism](/avatars/generations)).
+**Fix.** Match your SDK and route to the Avatar's generation. For a Spectrum ID, use [Hosted Persona](/persona/quickstart) or pair [Web SDK Spectrum (`@alpha`)](/sdk-reference/web-sdk/spectrum) with a Spectrum server session (`spatius` `1.2.1+` / `@spatius/server-sdk` `1.0.1+`). For a Prism ID, use stable `1.x` packages and `livekit-plugins-spatius` `AvatarSession()` (see [Spectrum vs Prism](/avatars/generations)).
 
 ### Spectrum LiveKit connection fails with protocol or metadata permission errors
 
@@ -69,7 +69,7 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 **Confirm.** Check the installed RTC adapter version. `2.0.0-beta.2` negotiates automatically. `2.0.0-alpha.3` does not emit [negotiation errors](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors).
 
-**Fix.** For `LIVEKIT_METADATA_PERMISSION_REQUIRED`, reissue the client JWT with `canUpdateOwnMetadata: true` and reconnect. For `PROTOCOL_INFO_TIMEOUT`, confirm the worker starts `AvatarSession(model="spectrum")` with a Spectrum Avatar ID in the same room.
+**Fix.** For `LIVEKIT_METADATA_PERMISSION_REQUIRED`, reissue the client JWT with `canUpdateOwnMetadata: true` and reconnect. For `PROTOCOL_INFO_TIMEOUT`, confirm your server started a Spectrum session in the same room.
 
 ### My token is rejected
 

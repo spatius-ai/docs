@@ -12,15 +12,15 @@ Use this integration when your voice agent runs on Agora RTC or TEN Framework. S
 <BuildWithAiPrompt
   title="Wire Agora + Spatius with a coding agent"
   subtitle="Paste into Cursor, Claude Code, or Codex — confirms Spectrum vs Prism and wires AgoraProvider cleanly."
-  prompt="Integrate a Spatius Avatar over Agora RTC using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Spectrum (Web @alpha + TEN preview branch or spatius server SDK AgoraTransportConfig) or Prism (Web/iOS/Android + Convo AI or TEN). Keep SPATIUS_API_KEY and AGORA_APP_CERTIFICATE server-side, assign distinct Agora UIDs for user, agent, and avatar publisher, and wire AgoraProvider cleanly."
+  prompt="Integrate a Spatius Avatar over Agora RTC using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Prism (Web/iOS/Android + Convo AI or TEN) or Spectrum (recommend Hosted Persona first, or custom spatius server SDK AgoraTransportConfig + Web @alpha AgoraProvider; do not install unmerged TEN preview branches). Keep SPATIUS_API_KEY and AGORA_APP_CERTIFICATE server-side, assign distinct Agora UIDs for user, agent, and avatar publisher, and wire AgoraProvider cleanly."
 />
 
 ## Spectrum vs Prism on Agora
 
 | Generation | Server options | Client platforms |
 | --- | --- | --- |
-| **Spectrum** *(Recommended · Web)* | [TEN Framework preview branch](/agora-convoai/ten-extension) (`model: "spectrum"`) or `spatius` server SDK (`AgoraTransportConfig`) | Web (`@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha` `AgoraProvider`) |
 | **Prism** *(GA · Multi-platform)* | [Agora Convo AI provider](/agora-convoai/convo-ai-agent) or [TEN Framework](/agora-convoai/ten-extension) | Web, iOS, and Android ([support matrix](/reference/sdk-capabilities#integration-support)) |
+| **Spectrum** *(Web · Custom server)* | Published `spatius` (`1.2.1+`) / `@spatius/server-sdk` (`1.0.1+`) `AgoraTransportConfig` *(official TEN extension support pending upstream merge)* | Web (`@spatius/avatarkit@alpha` + `@spatius/avatarkit-rtc@alpha` `AgoraProvider`) |
 
 ## How it works
 
@@ -33,7 +33,7 @@ Your backend signs distinct Agora RTC tokens and UIDs for the user, voice agent,
 ## Setup order
 
 1. **Verify your voice agent first.** Confirm your agent answers in the Agora channel before adding an Avatar.
-2. **Connect the backend.** Configure the TEN extension (Spectrum or Prism), the Convo AI avatar provider (Prism), or a custom backend using `spatius` `AgoraTransportConfig`.
+2. **Connect the backend.** Configure the Convo AI avatar provider or TEN extension (Prism), or a custom backend using `spatius` `AgoraTransportConfig` (Spectrum).
 3. **Connect the client.** Join the same channel with `AgoraProvider` on Web (`@alpha` for Spectrum, `1.x` for Prism) or iOS/Android (Prism), and complete the [Go-live checklist](/production/checklist) before shipping.
 
 ## Next steps

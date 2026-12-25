@@ -1,6 +1,6 @@
 ---
 title: "TEN Framework Extension"
-description: "Configure spatius_avatar_python for Spectrum or Prism in a TEN Framework graph over Agora."
+description: "Configure spatius_avatar_python for Prism Avatars in a TEN Framework graph over Agora."
 sidebarTitle: "TEN server"
 ---
 
@@ -8,48 +8,13 @@ sidebarTitle: "TEN server"
 
 Use this backend after your TEN voice agent answers in its Agora channel. For a managed Convo AI agent (Prism), use the [Convo AI provider](/agora-convoai/convo-ai-agent).
 
+<Note>
+**Using a Spectrum Avatar?** Official TEN Framework extension support for Spectrum is pending upstream merge. For zero-backend Spectrum launch, use [Hosted Persona](/persona/quickstart). To drive a Spectrum Avatar over Agora from your own Python backend today, install published `spatius` (`1.2.1+`) from PyPI, create `session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` (synchronous), call `await session.init()` and `await session.start()`, then `await session.begin_reply(emotion)` before `await session.send_audio(pcm, end=...)`, and render on Web with [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+</Note>
+
 Prepare your [Spatius credentials](/credentials#spatius-studio) plus your Agora App ID and App Certificate. Keep `SPATIUS_API_KEY` and `AGORA_APP_CERTIFICATE` on the server only.
 
 ## Configure `spatius_avatar_python`
-
-<Tabs>
-<Tab title="Spectrum (Preview branch)">
-
-Spectrum support (`model: "spectrum"`, per-reply emotions, and VAD listening events) is available on the public preview branch `spatius-ai/ten-framework@feat/spatius-sdk-1-2` (example graph: `spatius_spectrum_vad`).
-
-```bash
-git clone --depth 1 --branch feat/spatius-sdk-1-2 https://github.com/spatius-ai/ten-framework.git
-```
-
-Set `spectrum_controls: true` and `params.model: "spectrum"` on the `spatius_avatar_python` node:
-
-```json title="property.json (node excerpt)"
-{
-  "type": "extension",
-  "name": "avatar",
-  "addon": "spatius_avatar_python",
-  "property": {
-    "channel": "your-agora-channel",
-    "spectrum_controls": true,
-    "params": {
-      "model": "spectrum",
-      "spatius_api_key": "${env:SPATIUS_API_KEY|}",
-      "spatius_app_id": "${env:SPATIUS_APP_ID|}",
-      "spatius_avatar_id": "${env:SPATIUS_AVATAR_ID|}",
-      "agora_appid": "${env:AGORA_APP_ID}",
-      "agora_appcert": "${env:AGORA_APP_CERTIFICATE|}",
-      "agora_uid": "${env:SPATIUS_AGORA_UID|5678}",
-      "agora_token": "${env:SPATIUS_AGORA_TOKEN|}",
-      "sample_rate": 16000
-    }
-  }
-}
-```
-
-Building a custom Python backend without TEN? Create `session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` (`spatius>=1.2.1`, synchronous), call `await session.init()` and `await session.start()`, then `await session.begin_reply(emotion)` before `await session.send_audio(pcm, end=...)`.
-
-</Tab>
-<Tab title="Prism (GA)">
 
 ```json title="property.json (params)"
 {
@@ -69,9 +34,6 @@ Building a custom Python backend without TEN? Create `session = spatius.new_spec
 }
 ```
 
-</Tab>
-</Tabs>
-
 Provide either `agora_token` or `agora_appcert`, give the avatar publisher its own UID distinct from the user and agent, and match `sample_rate` to your TTS output. See [Regions](/api-reference/overview#available-regions) for optional region settings.
 
 If you sign `agora_token` yourself, grant the Avatar publisher channel access and audio and video publishing. Only the [negotiating Spectrum client](/sdk-reference/web-sdk/spectrum#agora) needs `PublishDataStream` for negotiation.
@@ -90,5 +52,5 @@ Place `spatius_avatar_python` after the component that produces final avatar spe
 
 <CardGroup cols={2}>
   <Card title="Agora client" icon="globe" href="/agora-convoai/client" />
-  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Hosted Persona" icon="user" href="/persona/quickstart" />
 </CardGroup>

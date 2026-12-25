@@ -19,8 +19,8 @@ Start with one question: **who should run the AI conversation?**
 | | Hosted Persona *(Recommended)* | LiveKit / Agora | Direct Mode |
 | --- | --- | --- | --- |
 | **Who runs STT / LLM / TTS?** | Spatius | Your voice agent | Your app supplies audio |
-| **Avatar generation** | **Spectrum** & Prism | **Spectrum** (LiveKit & Agora Web) & Prism (LiveKit, Agora) | Prism only |
-| **Emotions & listening** | Managed end to end (Spectrum) | Automatic listening; app sets per-reply emotions | Lip sync only |
+| **Avatar generation** | **Spectrum** & Prism | Prism *(GA plugins)* · Spectrum *(Web `@alpha` + custom `spatius` server)* | Prism only |
+| **Emotions & listening** | Managed end to end (Spectrum) | Prism lip sync; Spectrum via custom `spatius` server | Lip sync only |
 | **Client setup** | Zero SDK (link or `<iframe>`) | AvatarKit + RTC adapter | AvatarKit core SDK |
 | **Client platforms** | Web | Web (Spectrum & Prism); iOS, Android (Prism Agora) | Web, iOS, Android, Flutter |
 | **Custom tools & UI events** | Static knowledge (40k chars), declarative iframe | Full backend tools, dynamic context, client callbacks | Full app control |
@@ -40,8 +40,8 @@ Start with one question: **who should run the AI conversation?**
 ### Build a custom integration
 
 <CardGroup cols={2}>
-  <Card title="LiveKit Agents" icon="plug" href="/livekit-agents/quickstart">Best custom-agent path for **Spectrum** (automatic listening + per-reply emotions) and Prism voice agents.</Card>
-  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an Agora RTC or TEN Framework voice agent (Spectrum Web `@alpha`; Prism Web, iOS, Android).</Card>
+  <Card title="LiveKit Agents" icon="plug" href="/livekit-agents/quickstart">Official Python LiveKit Agents plugin and CLI starter for **Prism** voice agents (Spectrum plugin pending upstream merge).</Card>
+  <Card title="Agora Convo AI" icon="radio" href="/agora-convoai/overview">Connect an Agora Convo AI or TEN voice agent (Prism Web/iOS/Android; Spectrum Web via custom `spatius` server).</Card>
   <Card title="Direct Mode (Prism)" icon="waveform" href="/direct-mode/quickstart">Drive a Prism Avatar directly from your own 16-bit PCM audio stream or clips.</Card>
   <Card title="Video API" icon="film" href="/video/generate">Submit an audio URL or script and download a lip-synced video without a client SDK.</Card>
 </CardGroup>

@@ -71,19 +71,15 @@ a Hosted Persona (recommended for fastest zero-backend launch) or a custom integ
 or Prism, then follow the matching guide and verification checks.
 ```
 
-### Spectrum Avatar over LiveKit Agents *(Custom voice agent)*
+### Spectrum Web client *(Custom RTC server)*
 
 ```text
-Connect my LiveKit Agents voice worker and Web frontend to a Spectrum Avatar using
-https://docs.spatius.ai (read /llms.txt and /skill.md first). Install the Spectrum
-LiveKit preview plugin and start AvatarSession(model="spectrum") for automatic listening.
-Do not call avatar.expression_tool() (not provided by the plugin); to add dynamic
-per-reply emotions without an extra LLM turn, parse a lightweight leading emotion marker
-from the LLM stream, strip it before TTS and client captions, validate against
-avatar.available_emotions, and call avatar.set_reply_expression() before the reply's
-first audio frame. On Web, install @spatius/avatarkit@alpha and @spatius/avatarkit-rtc@alpha
-together, wire avatarkitVitePlugin(), wait for onFirstRendering, and subscribe to
-emotion-changed.
+Connect my Web frontend to a Spectrum Avatar over RTC using
+https://docs.spatius.ai/sdk-reference/web-sdk/spectrum (read /llms.txt and /skill.md
+first). Install @spatius/avatarkit@alpha and @spatius/avatarkit-rtc@alpha together,
+wire avatarkitVitePlugin(), wait for onFirstRendering, subscribe to emotion-changed,
+and pair with a custom server session using published spatius (1.2.1+) or
+@spatius/server-sdk (1.0.1+). Do not install unmerged LiveKit or TEN preview branches.
 ```
 
 ### Prism LiveKit starter *(From scratch)*

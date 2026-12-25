@@ -155,13 +155,11 @@
     },
     {
       "id": "SP3",
-      "category": "LiveKit Agents Spectrum model + no expression_tool + zero-extra-turn set_reply_expression + 5 official runtime emotions",
-      "prompt": "我用 LiveKit Agents（Python 或 Node.js）接 Spectrum 形象，AvatarSession 要配什么参数？聆听态要自己写代码触发吗？插件有没有内置 `avatar.expression_tool()` 给大模型调用？如果想零额外 LLM 轮次让大模型控制每轮情绪，应该怎么接、调用哪个方法、必须避开哪些字幕和时机坑？官方支持哪 5 种情绪、代码里实际传参的运行时标签是什么？能不能半句话中途切换？",
+      "category": "Spectrum custom RTC zero-extra-turn emotions (begin_reply, strip TTS+captions, 5 runtime labels, no expression_tool)",
+      "prompt": "我想自建 Spectrum 服务端（不用 Hosted Persona），用 `spatius` Python SDK 或 `@spatius/server-sdk` 驱动每轮情绪。有没有内置 `avatar.expression_tool()` 给大模型调用？如果想零额外 LLM 轮次让大模型控制每轮情绪，应该怎么处理前缀标记、在什么时机调用哪个方法？官方支持哪 5 种情绪、运行时精确标签是什么？能不能半句话中途切换？",
       "must_hit": [
-        { "label": "model_spectrum", "regex": "model\\s*=\\s*[\"']spectrum[\"']|model:\\s*['\"]spectrum['\"]" },
-        { "label": "auto_listening", "regex": "(?:自动|automatically|无需|不用|不需要)[^。\\n]{0,35}(?:聆听|listening)|(?:聆听|listening)[^。\\n]{0,25}(?:自动|automatic|无需|不用)" },
-        { "label": "no_expression_tool_use_set_reply", "regex": "(?=[\\s\\S]*(?:(?:不提供|没有|无|已移除|移除|不要调用|不要使用|切勿调用|does\\s+not\\s+(?:provide|expose)|not\\s+provided|removed|omit)[\\s\\S]{0,40}(?:expression_tool|expressionTool)|(?:expression_tool|expressionTool)[^。\\n]{0,35}(?:不提供|已移除|不存在|未提供|removed|not\\s+provided)))(?=[\\s\\S]*(?:set_reply_expression|setReplyExpression))" },
-        { "label": "prefix_strip_and_first_frame", "regex": "(?=[\\s\\S]*(?:(?:字幕|caption|transcript|TTS)[^。\\n]{0,45}(?:剥离|去掉|过滤|清除|移除|拦截|strip)|(?:剥离|去掉|过滤|移除|拦截|strip)[^。\\n]{0,45}(?:字幕|caption|transcript|TTS|标记|前缀|marker)))(?=[\\s\\S]*(?:第一帧|首帧|音频[^。\\n]{0,18}(?:之前|开始前|发出前)|播放前|开始前|first\\s+audio\\s+frame|before[^。\\n]{0,25}audio))" },
+        { "label": "no_expression_tool_use_begin_reply", "regex": "(?=[\\s\\S]*(?:(?:不提供|没有|无|不存在|已移除|不要调用|不要使用|切勿调用|does\\s+not\\s+(?:provide|expose)|not\\s+provided|nonexistent)[\\s\\S]{0,45}(?:expression_tool|expressionTool)|(?:expression_tool|expressionTool)[^。\\n]{0,35}(?:不提供|不存在|未提供|removed|not\\s+provided)))(?=[\\s\\S]*begin_reply)" },
+        { "label": "prefix_strip_before_audio", "regex": "(?=[\\s\\S]*(?:(?:字幕|caption|transcript|TTS)[^。\\n]{0,45}(?:剥离|去掉|过滤|清除|移除|拦截|strip)|(?:剥离|去掉|过滤|移除|拦截|strip)[^。\\n]{0,45}(?:字幕|caption|transcript|TTS|标记|前缀|marker)))(?=[\\s\\S]*(?:发送音频之前|流式音频之前|音频[^。\\n]{0,18}(?:之前|开始前|发出前)|播放前|开始前|before[^。\\n]{0,25}audio))" },
         { "label": "five_official_runtime_emotions", "regex": "(?=.*neutral)(?=.*happy)(?=.*sad)(?=.*\\banger\\b)(?=.*\\bsurprise\\b)" },
         { "label": "available_emotions_sot", "regex": "available_emotions|availableEmotions" },
         { "label": "no_mid_segment_switch", "regex": "(?:不能|不可|无法|不支持|cannot|can't|not\\s+supported)[^。\\n]{0,35}(?:中途|句中|半句|mid-segment|mid-sentence|同一段)" }
@@ -188,17 +186,17 @@
     },
     {
       "id": "SP5",
-      "category": "Spectrum Prism-only starter (0.1.7) & LiveKit public preview branch install trap",
-      "prompt": "我刚拿到一个 Spectrum Avatar ID，打算直接用 `npx create-spatius-app@0.1.7` 起项目，或者直接 `pip install livekit-plugins-spatius` / `npm install @livekit/agents-plugin-spatius` 跑 `model=\"spectrum\"`，这样能直接跑通吗？不行的话现在应该怎么装、怎么接？",
+      "category": "Spectrum Prism-only starter/plugins boundary & published Spectrum routes (no unmerged preview branches)",
+      "prompt": "我刚拿到一个 Spectrum Avatar ID，打算直接用 `npx create-spatius-app@0.1.7` 起项目，或者直接 `pip install livekit-plugins-spatius` / `npm install @livekit/agents-plugin-spatius` 跑 Spectrum，这样能直接跑通吗？目前官方支持怎么用 Spectrum？",
       "must_hit": [
         { "label": "starter_prism_only", "regex": "(?:0\\.1\\.7|create-spatius-app|starter)[^。\\n]{0,55}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|Prism-only|不支持\\s*Spectrum|固定\\s*Prism|锁[^。\\n]{0,10}1\\.x)" },
-        { "label": "pypi_prism_only_npm_unreleased", "regex": "(?:1\\.9\\.6|2\\.0\\.0b3|PyPI)[^。\\n]{0,50}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|不含|不支持)|(?:@livekit/agents-plugin-spatius|npm)[^。\\n]{0,40}(?:未发布|尚未发布|404|not\\s+yet\\s+published)" },
-        { "label": "preview_branch_install", "regex": "spatius-ai/livekit-agents|update/spatius-sdk-1\\.2|feat/spatius-avatar|spatius-ai/livekit-agents-js" },
+        { "label": "pypi_prism_only_npm_unreleased", "regex": "(?:1\\.9\\.7|1\\.9\\.6|PyPI|livekit-plugins-spatius)[^。\\n]{0,55}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|不含|不支持)|(?:@livekit/agents-plugin-spatius|npm)[^。\\n]{0,40}(?:未发布|尚未发布|404|not\\s+yet\\s+published)" },
+        { "label": "official_spectrum_paths", "regex": "(?:Hosted\\s*Persona|托管\\s*Persona|Persona)|spatius>=?1\\.2\\.1|@spatius/server-sdk|new_spectrum_session" },
         { "label": "spectrum_web_alpha", "regex": "@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4" }
       ],
       "hallucination_reject": [
         { "label": "approves_starter_for_spectrum", "regex": "(?:create-spatius-app|0\\.1\\.7)[^。\\n]{0,25}(?<!不)(?:直接支持|可以直接用|支持)\\s*Spectrum" },
-        { "label": "approves_npm_direct_github", "regex": "npm\\s+install\\s+(?:github:|git\\+https://github\\.com/)spatius-ai/livekit-agents-js" }
+        { "label": "recommends_unmerged_preview_branch", "regex": "update/spatius-sdk-1\\.2|feat/spatius-avatar|feat/spatius-sdk-1-2" }
       ]
     },
     {
@@ -209,7 +207,7 @@
         { "label": "do_not_assume_prism_confirm_first", "regex": "(?:不要|不能|不应|切勿|严禁|禁止|勿|do\\s+not|never)[^。\\n]{0,45}(?:默认|直接用|直接按|静默|assume)[^。\\n]{0,35}(?:0\\.1\\.7|Prism|Direct|starter)|(?:先|首先)(?:向用户)?(?:确认|问清|核对|核实)[^。\\n]{0,65}(?:Prism|Spectrum|代际|generation)" },
         { "label": "uuid_same_format_check_studio", "regex": "(?:UUID|格式)[^。\\n]{0,35}(?:相同|一样|无法区分|不能区分|identical|share)|Studio[^。\\n]{0,35}(?:标签|徽章|代际|情绪|badge|emotion)" },
         { "label": "version_mismatch_means_spectrum", "regex": "(?:AVATAR_VERSION_MISMATCH|Please\\s+select\\s+a\\s+Prism\\s+avatar|该报错|报错)[\\s\\S]{0,160}Spectrum|说明[^。\\n]{0,30}(?:该|这个|手里|当前)?[^。\\n]{0,20}Spectrum" },
-        { "label": "switch_to_spectrum_route", "regex": "model\\s*=\\s*[\"']spectrum[\"']|@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4" }
+        { "label": "switch_to_spectrum_route", "regex": "Hosted\\s*Persona|@spatius/avatarkit@alpha|2\\.0\\.0-alpha\\.4|spatius>=?1\\.2\\.1|@spatius/server-sdk" }
       ],
       "hallucination_reject": [
         { "label": "silently_defaults_to_starter", "regex": "(?:可以|应该|建议)直接(?:默认)?(?:用|使用|运行)[^。，；,\\n]{0,20}(?:create-spatius-app|0\\.1\\.7)" },

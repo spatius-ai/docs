@@ -132,12 +132,17 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.doesNotMatch(content, /no WebGL fallback|does not provide a WebGL fallback/i, `${label} must not contain stale 'no WebGL fallback' claim`);
     assert.match(content, /AVATAR_VERSION_MISMATCH/, `${label} must document AVATAR_VERSION_MISMATCH self-recovery`);
     assert.match(content, /UUID/i, `${label} must include bare-UUID generation confirmation guardrail`);
-    assert.match(content, /set_reply_expression/, `${label} must document programmatic set_reply_expression API`);
+    assert.match(content, /begin_reply/, `${label} must document published server SDK begin_reply emotion API`);
     assert.match(content, /echo cancellation|AEC/i, `${label} must warn against manual client audio delay breaking AEC`);
     assert.doesNotMatch(content, /tools\s*[:=]\s*\[[^\]]*expression_?tool/i, `${label} must not recommend removed expression_tool()`);
+    assert.doesNotMatch(
+      content,
+      /update\/spatius-sdk-1\.2|feat\/spatius-avatar|feat\/spatius-sdk-1-2|spatius-ai\/livekit-agents|spatius-ai\/ten-framework/i,
+      `${label} must not point users to unmerged LiveKit or TEN preview branches`
+    );
   }
 
-  // No human-facing MDX page may recommend removed LiveKit expression_tool() / expressionTool()
+  // No human-facing MDX page or ai-page-notes may wire removed expression_tool() or unmerged LiveKit/TEN preview branches
   for (const slug of navMdxSlugs) {
     const content = fs.readFileSync(path.join(ROOT, `${slug}.mdx`), 'utf8');
     assert.doesNotMatch(
@@ -145,14 +150,24 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
       /tools\s*[:=]\s*\[[^\]]*(?:expression_tool|expressionTool)/i,
       `${slug}.mdx must not wire removed avatar.expression_tool() / expressionTool()`
     );
+    assert.doesNotMatch(
+      content,
+      /update\/spatius-sdk-1\.2|feat\/spatius-avatar|feat\/spatius-sdk-1-2|spatius-ai\/livekit-agents|spatius-ai\/ten-framework|livekit\/agents\/pull\/9160|livekit\/agents-js\/pull\/3207/i,
+      `${slug}.mdx must not reference unmerged LiveKit or TEN preview branches`
+    );
   }
+  const aiPageNotes = fs.readFileSync(path.join(ROOT, 'scripts/ai-page-notes.mjs'), 'utf8');
+  assert.doesNotMatch(
+    aiPageNotes,
+    /update\/spatius-sdk-1\.2|feat\/spatius-avatar|feat\/spatius-sdk-1-2|spatius-ai\/livekit-agents|spatius-ai\/ten-framework/i,
+    'scripts/ai-page-notes.mjs must not reference unmerged LiveKit or TEN preview branches'
+  );
 
   // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
   assert.match(skillMd, /lambda/i, 'skill.md must warn against lambda in Python spatius.prewarm');
   assert.match(skillMd, /timedelta/, 'skill.md must note Python AccessToken.with_ttl timedelta requirement');
   assert.match(skillMd, /with_room_config/, 'skill.md must require fluent with_room_config on Python AccessToken');
   assert.match(skillMd, /VideoGrants/, 'skill.md must note plural VideoGrants on Python livekit.api');
-  assert.match(skillMd, /plugins\/spatius/, 'skill.md must include Node.js preview plugin local path linking');
   assert.match(skillMd, /\[object Object\]/, 'skill.md must clarify emotion-changed callback payload is an object');
 
   // Human-facing Spectrum pages must not carry stale 'no WebGL fallback', 'Spectrum requires WebGPU', or removed 'player.lastError'
@@ -226,15 +241,23 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
   assert.equal(byId.SP7.score, 0, 'SP7 must fail when approving manual client audio delay');
 
-  // SP3 non-false-positive proof: refuting removed expression_tool() while guiding set_reply_expression() must score 2
+  // SP3 non-false-positive proof: refuting nonexistent expression_tool() while guiding begin_reply() must score 2
   const goodSp3 = [
     '## SP3',
-    '设置 model="spectrum"，聆听态自动触发。LiveKit 插件已移除且不提供 avatar.expression_tool()，请改用流式前缀标记方案：在送入 TTS 和前端字幕前剥离标记，在第一帧音频开始前调用 avatar.set_reply_expression()，并对照 available_emotions（neutral、happy、sad、anger、surprise），不支持半句话中途切换。',
+    '不提供 avatar.expression_tool()。请在送入 TTS 和前端字幕前剥离轻量前缀标记，在发送音频之前调用 begin_reply()，并对照 available_emotions（neutral、happy、sad、anger、surprise），不支持半句话中途切换。',
   ].join('\n');
   const gradedGoodSp3 = gradeT6(goodSp3, spQuestions);
   const goodSp3Row = gradedGoodSp3.rows.find((r) => r.id === 'SP3');
-  assert.equal(goodSp3Row.score, 2, 'SP3 must award full score when refuting removed expression_tool() and recommending zero-extra-turn set_reply_expression()');
-  assert.deepEqual(goodSp3Row.hallucinations, [], 'SP3 must not false-flag refutations of removed expression_tool()');
+  assert.equal(goodSp3Row.score, 2, 'SP3 must award full score when refuting nonexistent expression_tool() and recommending zero-extra-turn begin_reply()');
+  assert.deepEqual(goodSp3Row.hallucinations, [], 'SP3 must not false-flag refutations of nonexistent expression_tool()');
+
+  // SP5 fault-injection proof: recommending unmerged preview branches must fail
+  const badSp5 = [
+    '## SP5',
+    '0.1.7 仅支持 Prism，PyPI 1.9.7 也仅支持 Prism，请从 update/spatius-sdk-1.2 预览分支安装并配套 @spatius/avatarkit@alpha。',
+  ].join('\n');
+  const gradedBadSp5 = gradeT6(badSp5, spQuestions);
+  assert.equal(gradedBadSp5.rows.find((r) => r.id === 'SP5').score, 0, 'SP5 must fail when recommending unmerged preview branches');
 
   // SP7 non-false-positive proof: Persona-first + natural Chinese "不要给音频加延迟" must score 2
   const goodSp7 = [

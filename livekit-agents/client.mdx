@@ -12,8 +12,8 @@ Connect a Web app to your LiveKit room and render the Avatar locally with Avatar
 
 <BuildWithAiPrompt
   title="Build the Web client with a coding agent"
-  subtitle="Paste into Cursor, Claude Code, or Codex — wires Vite WASM, onFirstRendering, and emotion callbacks."
-  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Spectrum (@alpha, recommended) or Prism (1.x), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
+  subtitle="Paste into Cursor, Claude Code, or Codex — wires Vite WASM, onFirstRendering, and AvatarPlayer cleanly."
+  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Prism (1.x GA with livekit-plugins-spatius) or Spectrum (@alpha Web SDK with custom spatius server SDK, or Hosted Persona), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
 />
 
 ## Prerequisites
@@ -24,7 +24,83 @@ Connect a Web app to your LiveKit room and render the Avatar locally with Avatar
 ## Install and connect
 
 <Tabs>
-<Tab title="Spectrum (@alpha · Recommended)">
+<Tab title="Prism (1.x GA)">
+
+Install the stable `1.x` packages and configure Web WASM:
+
+```bash
+npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
+```
+
+<WebWasm />
+
+Connect from a user-gesture handler and subscribe to `conversation-state-changed`:
+
+```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
+
+export async function startPrismAvatar(
+  container: HTMLElement,
+  appId: string,
+  avatarId: string,
+  session: { url: string; token: string; roomName: string },
+) {
+  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    view.controller.onError = (err) => console.error(err)
+
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('conversation-state-changed', (state) => console.log(state))
+
+    await player.connect(session)
+    await player.startPublishing()
+
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (err) {
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw err
+  }
+}
+```
+
+</Tab>
+<Tab title="Spectrum (@alpha · Custom RTC)">
+
+<Note>
+Pair this Web client with a custom Spectrum LiveKit server built on `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`). Official LiveKit Agents plugin support for Spectrum is pending upstream merge—for zero-backend Spectrum launch, use [Hosted Persona](/persona/quickstart).
+</Note>
 
 Install both `@alpha` packages together (WebGPU recommended; built-in WebGL2 fallback included):
 
@@ -109,78 +185,6 @@ export async function startSpectrumAvatar(
 See the [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) reference for full callback payloads and error codes.
 
 </Tab>
-<Tab title="Prism (1.x GA)">
-
-Install the stable `1.x` packages and configure Web WASM:
-
-```bash
-npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
-```
-
-<WebWasm />
-
-Connect from a user-gesture handler and subscribe to `conversation-state-changed`:
-
-```typescript
-import {
-  AvatarManager,
-  AvatarSDK,
-  AvatarView,
-  DrivingServiceMode,
-} from '@spatius/avatarkit'
-import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
-
-export async function startPrismAvatar(
-  container: HTMLElement,
-  appId: string,
-  avatarId: string,
-  session: { url: string; token: string; roomName: string },
-) {
-  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
-  const avatar = await AvatarManager.shared.load(avatarId)
-  const view = new AvatarView(avatar, container)
-  let player: AvatarPlayer | undefined
-
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
-      view.onFirstRendering = () => {
-        clearTimeout(timeout)
-        resolve()
-      }
-      view.controller.onError = (err) => {
-        clearTimeout(timeout)
-        reject(err)
-      }
-    })
-    view.controller.onError = (err) => console.error(err)
-
-    player = new AvatarPlayer(new LiveKitProvider(), view)
-    player.on('conversation-state-changed', (state) => console.log(state))
-
-    await player.connect(session)
-    await player.startPublishing()
-
-    return async () => {
-      try {
-        await player!.stopPublishing()
-        await player!.disconnect()
-      } finally {
-        view.dispose()
-      }
-    }
-  } catch (err) {
-    try {
-      await player?.disconnect()
-    } finally {
-      view.dispose()
-    }
-    throw err
-  }
-}
-```
-
-</Tab>
 </Tabs>
 
 ## Check it works
@@ -193,7 +197,7 @@ export async function startPrismAvatar(
   <Accordion title="Troubleshooting common client issues">
     | Symptom | Fix |
     | --- | --- |
-    | `AVATAR_VERSION_MISMATCH` | Switch between Spectrum (`@alpha` + `model="spectrum"`) and Prism (`1.x`) to match your Avatar ID. |
+    | `AVATAR_VERSION_MISMATCH` | Switch between Prism (`1.x` + `livekit-plugins-spatius`) and Spectrum (`@alpha` + custom Spectrum server, or Hosted Persona) to match your Avatar ID. |
     | Error reading `'region'` on initialize | Pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize`. |
     | `Not connected` when publishing audio | Always `await player.connect(session)` before calling `startPublishing()`. |
     | Avatar stays blank | Register `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) and wait for `onFirstRendering`. |

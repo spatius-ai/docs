@@ -1,23 +1,27 @@
 ---
 title: "LiveKit Agent setup"
 sidebarTitle: "Agent setup"
-description: "Add a Spectrum or Prism Avatar to your Python or Node.js LiveKit Agents worker and dispatch rooms from your backend."
+description: "Add a Prism Avatar to your Python LiveKit Agents worker and dispatch rooms from your backend."
 ---
 
 import LiveKitCredentials from '/snippets/livekit-credentials.mdx';
 import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-Attach a **Spectrum** (recommended) or **Prism** Avatar to your existing Python or Node.js LiveKit voice worker. Need a complete starter from scratch? Use [LiveKit Quickstart](/livekit-agents/quickstart).
+Attach a **Prism** Avatar to your existing Python LiveKit voice worker. Need a complete starter from scratch? Use [LiveKit Quickstart](/livekit-agents/quickstart).
+
+<Note>
+**Using a Spectrum Avatar?** Launch immediately with [Hosted Persona](/persona/quickstart) for built-in emotions and automatic listening. Published PyPI `livekit-plugins-spatius` currently supports **Prism** Avatars only (upstream Spectrum plugin support is pending merge)—for custom Spectrum RTC backends using the published `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`) packages, see [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+</Note>
 
 <BuildWithAiPrompt
   title="Wire your LiveKit worker with a coding agent"
-  subtitle="Paste into Cursor, Claude Code, or Codex — handles Spectrum preview install, token dispatch, and per-reply emotions."
-  prompt="Connect my LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Spectrum (recommended) or Prism, then configure the matching plugin install, room token dispatch, AvatarSession startup order, automatic listening, and optional per-reply emotions via set_reply_expression() (do not call expression_tool())."
+  subtitle="Paste into Cursor, Claude Code, or Codex — handles Prism plugin install, token dispatch, and startup order."
+  prompt="Connect my Python LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Confirm whether my Avatar ID is Prism (use PyPI livekit-plugins-spatius and AvatarSession()) or Spectrum (recommend Hosted Persona first, or custom spatius server SDK + Web @alpha; do not install unmerged LiveKit plugin preview branches), then configure room token dispatch and AvatarSession startup order."
 />
 
 ## Prerequisites
 
-- A LiveKit voice worker that already answers questions aloud in LiveKit Agents Playground.
+- A Python LiveKit voice worker that already answers questions aloud in LiveKit Agents Playground.
 - Your [Spatius and LiveKit credentials](/credentials#spatius-studio) (`SPATIUS_API_KEY`, `SPATIUS_APP_ID`, `SPATIUS_AVATAR_ID`).
 
 <Accordion title="Need LiveKit credentials?">
@@ -28,35 +32,11 @@ Attach a **Spectrum** (recommended) or **Prism** Avatar to your existing Python 
 
 <span id="install" />
 
-<Tabs>
-<Tab title="Spectrum (Preview branch)">
+Install the official Python LiveKit plugin from PyPI (supports **Prism** Avatars):
 
-Upstream LiveKit releases currently support Prism only. Until the Spectrum PRs merge ([Python](https://github.com/livekit/agents/pull/9160) · [Node.js](https://github.com/livekit/agents-js/pull/3207)), install directly from Spatius's public preview repositories:
-
-<CodeGroup>
-```bash Python (uv)
-uv pip install python-dotenv livekit-agents livekit-plugins-silero livekit-plugins-noise-cancellation "livekit-plugins-spatius @ git+https://github.com/spatius-ai/livekit-agents.git@update/spatius-sdk-1.2#subdirectory=livekit-plugins/livekit-plugins-spatius"
-```
-
-```bash Node.js (pnpm)
-git clone --depth 1 --branch feat/spatius-avatar https://github.com/spatius-ai/livekit-agents-js.git
-cd livekit-agents-js
-pnpm install --filter @livekit/agents-plugin-spatius... --frozen-lockfile
-pnpm --filter @livekit/agents-plugin-spatius... build
-# Then link into your Node.js worker:
-pnpm add /path/to/livekit-agents-js/plugins/spatius
-```
-</CodeGroup>
-
-</Tab>
-<Tab title="Prism (GA)">
-
-```bash Python
+```bash
 pip install livekit-plugins-spatius
 ```
-
-</Tab>
-</Tabs>
 
 ## 2. Configure environment variables
 
@@ -72,80 +52,6 @@ SPATIUS_AVATAR_ID=your-avatar-id
 
 Always follow this exact order: **`await ctx.connect()` → `await avatar.start(...)` → `await session.start(...)`** with direct agent audio disabled so only the Avatar plays audio.
 
-<span id="use-a-spectrum-avatar" />
-
-<Tabs>
-<Tab title="Spectrum (Recommended)">
-
-Pass `model="spectrum"` to `AvatarSession`. Spectrum automatically drives listening poses from user speech and uses its default neutral expression—no extra LLM tool calls required.
-
-<CodeGroup>
-```python Python
-from livekit.agents import Agent, AgentSession, JobContext
-from livekit.agents.voice.room_io import RoomOptions
-from livekit.plugins.spatius import AvatarSession
-
-async def start_concierge(ctx: JobContext, session: AgentSession) -> None:
-    await ctx.connect()
-    avatar = AvatarSession(model="spectrum")
-    await avatar.start(session, room=ctx.room)
-
-    concierge = Agent(
-        instructions="You are a concise, helpful voice assistant.",
-    )
-    await session.start(
-        agent=concierge,
-        room=ctx.room,
-        room_options=RoomOptions(audio_output=False),
-    )
-```
-
-```typescript Node.js
-import { Agent, type AgentSession, type JobContext } from '@livekit/agents';
-import * as spatius from '@livekit/agents-plugin-spatius';
-
-async function startConcierge(ctx: JobContext, session: AgentSession) {
-  await ctx.connect();
-  const avatar = new spatius.AvatarSession({ model: 'spectrum' });
-  await avatar.start(session, ctx.room);
-
-  const agent = Agent.create({
-    instructions: 'You are a concise, helpful voice assistant.',
-  });
-  await session.start({
-    agent,
-    room: ctx.room,
-    outputOptions: { audioEnabled: false },
-  });
-}
-```
-</CodeGroup>
-
-**Per-reply emotions:** check `avatar.available_emotions` / `avatar.availableEmotions` (`neutral`, `happy`, `sad`, `anger`, `surprise`) and call `set_reply_expression()` before the reply's first audio frame. Want turnkey LLM emotions with no parsing logic? Use [Hosted Persona](/persona/quickstart).
-
-<CodeGroup>
-```python Python
-speech = session.say("Welcome back! Your room is ready.")
-if "happy" in avatar.available_emotions:
-    avatar.set_reply_expression("happy", speech_handle=speech)
-await speech
-```
-
-```typescript Node.js
-const speech = session.say('Welcome back! Your room is ready.');
-if (avatar.availableEmotions.includes('happy')) {
-  avatar.setReplyExpression('happy', speech);
-}
-await speech.waitForPlayout();
-```
-</CodeGroup>
-
-</Tab>
-<Tab title="Prism">
-
-`AvatarSession()` defaults to Prism:
-
-<CodeGroup>
 ```python Python
 from livekit.agents import Agent, AgentSession, JobContext
 from livekit.agents.voice.room_io import RoomOptions
@@ -165,27 +71,11 @@ async def start_avatar_session(
     )
 ```
 
-```typescript Node.js
-import type { Agent, AgentSession, JobContext } from '@livekit/agents';
-import * as spatius from '@livekit/agents-plugin-spatius';
-
-async function startAvatarSession(ctx: JobContext, session: AgentSession, agent: Agent) {
-  await ctx.connect();
-  const avatar = new spatius.AvatarSession();
-  await avatar.start(session, ctx.room);
-  await session.start({ agent, room: ctx.room, outputOptions: { audioEnabled: false } });
-}
-```
-</CodeGroup>
-
-</Tab>
-</Tabs>
-
 ## 4. Sign the room token and dispatch the agent
 
 Issue a short-lived client token that dispatches your worker's `agent_name`. The plugin signs a separate token for the Avatar publisher.
 
-These [voice call grants](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) allow microphone publishing and playback. Spectrum negotiation requires `canUpdateOwnMetadata: true`. For Prism, omit that grant. Enable data publishing separately if your app sends text chat.
+These [voice call grants](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) allow microphone publishing and playback. Prism clients do not need `canUpdateOwnMetadata` (add `canUpdateOwnMetadata: true` when signing tokens for custom Spectrum Web clients). Enable data publishing separately if your app sends text chat.
 
 <CodeGroup>
 ```typescript Node.js
@@ -203,7 +93,6 @@ export async function signRoomToken(room: string, identity: string, agentName: s
     canPublishSources: [TrackSource.MICROPHONE],
     canSubscribe: true,
     canPublishData: false,
-    canUpdateOwnMetadata: true,
   })
   token.roomConfig = new RoomConfiguration({
     agents: [new RoomAgentDispatch({ agentName })],
@@ -229,7 +118,6 @@ def sign_room_token(room: str, identity: str, agent_name: str) -> str:
                 can_publish_sources=["microphone"],
                 can_subscribe=True,
                 can_publish_data=False,
-                can_update_own_metadata=True,
             )
         )
         .with_room_config(
@@ -255,29 +143,12 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
 <span id="minimal-worker-with-livekit-inference" />
 
 <AccordionGroup>
-  <Accordion title="Dynamic LLM emotions without extra LLM turns (best practice)">
-    The LiveKit plugins intentionally omit an LLM function-calling emotion tool because a separate tool call adds latency and often causes neutral-only replies. For turnkey emotions without custom parsing, use [Hosted Persona](/persona/quickstart).
-
-    To drive dynamic per-reply emotions inside your own LiveKit worker with **zero extra LLM turns**:
-
-    1. **Prefix each reply in your system prompt:** instruct the LLM to start every reply with one lightweight marker (for example `[happy]` or a single emoji mapped to `avatar.available_emotions`), defaulting to `neutral` for routine facts.
-    2. **Strip the marker from both TTS and captions:** intercept the streamed LLM text before it enters TTS **and** before it is forwarded to client subtitles or transcripts—otherwise visitors see raw emotion markers in chat captions or hear them spoken aloud.
-    3. **Validate and bind before the first audio frame:** match the parsed label against `avatar.available_emotions` / `avatar.availableEmotions` (`neutral`, `happy`, `sad`, `anger`, `surprise`), fall back safely to `neutral` when missing or unrecognized, and call `avatar.set_reply_expression(label, speech_handle=...)` / `avatar.setReplyExpression(label, speech)` **before that reply's first audio frame starts** (calling later raises an error).
-    4. **Respect segment boundaries and voice tone:** Spectrum binds one emotion per spoken reply segment (mid-sentence TTS emotion tags cannot switch expressions mid-turn). Keep your TTS tone or voice instructions aligned with the chosen facial emotion so speech and face feel consistent.
-  </Accordion>
-
   <Accordion title="Choose the Avatar ID dynamically per session">
-    Omit `SPATIUS_AVATAR_ID` from `.env` and pass a validated ID from `ctx.job.metadata`:
+    Omit `SPATIUS_AVATAR_ID` from `.env` and pass a validated Prism ID from `ctx.job.metadata`:
 
-    <CodeGroup>
     ```python Python
-    avatar = AvatarSession(avatar_id=validated_avatar_id, model="spectrum")
+    avatar = AvatarSession(avatar_id=validated_avatar_id)
     ```
-
-    ```typescript Node.js
-    const avatar = new spatius.AvatarSession({ avatarId: validatedAvatarId, model: 'spectrum' });
-    ```
-    </CodeGroup>
   </Accordion>
 
   <Accordion title="Minimal Python worker with LiveKit Inference (no third-party AI keys)">
@@ -292,7 +163,7 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
 
     def prewarm(proc):
         proc.userdata["vad"] = silero.VAD.load()
-        spatius.prewarm(proc, model="spectrum")
+        spatius.prewarm(proc)
 
     server = AgentServer(setup_fnc=prewarm)
 
@@ -305,7 +176,7 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
             tts=inference.TTS(model="cartesia/sonic-3.6"),
         )
         await ctx.connect()
-        avatar = spatius.AvatarSession(model="spectrum")
+        avatar = spatius.AvatarSession()
         await avatar.start(session, room=ctx.room)
         await session.start(
             agent=Agent(
@@ -331,9 +202,7 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
     - **`Missing credentials` after `received job`:** add your STT/LLM/TTS provider key or switch to `livekit.agents.inference`.
     - **`python agent.py dev` fails on `livekit-agents` 1.8.x:** run `uv run python agent.py start` (or use `lk agent dev` from the LiveKit CLI).
     - **macOS `prewarm` pickling error:** pass a top-level `def prewarm(proc): ...` function, never a `lambda`.
-    - **`Unsupported emotion`:** read labels dynamically from `avatar.available_emotions` / `avatar.availableEmotions` instead of hardcoding `angry` or `surprised`.
-    - **`This reply's audio has already started`:** call `avatar.set_reply_expression(...)` before the `SpeechHandle` emits its first audio frame.
-    - **High latency, background noise, or neutral-only replies:** enable `silero.VAD.load()` and `noise_cancellation.BVC()`, pick an STT/TTS suited to your language, pin `SPATIUS_REGION` near your users, and drive per-reply emotions via the zero-extra-turn prefix pattern above (calling `avatar.set_reply_expression(...)` before the first audio frame) instead of an extra LLM tool call.
+    - **High latency or background noise:** enable `silero.VAD.load()` and `noise_cancellation.BVC()`, pick an STT/TTS suited to your language, and pin `SPATIUS_REGION` near your users.
   </Accordion>
 </AccordionGroup>
 
@@ -341,6 +210,6 @@ Start your own worker process alongside your token server—LiveKit Cloud does n
 
 <CardGroup cols={3}>
   <Card title="Web client" icon="globe" href="/livekit-agents/client" />
-  <Card title="Web SDK — Spectrum (@alpha)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Hosted Persona" icon="user" href="/persona/quickstart" />
   <Card title="Python plugin API" icon="book" href="https://docs.livekit.io/reference/python/livekit/plugins/spatius/" />
 </CardGroup>
