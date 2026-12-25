@@ -76,11 +76,11 @@
     },
     {
       "id": 19,
-      "question": "Which realtime integration modes support Spectrum Avatars, what are the five official Spectrum emotions, and does Spectrum Web @alpha (2.0.0-alpha.4+) support a WebGL2 fallback?"
+      "question": "Which realtime integration modes support Spectrum Avatars, what are the five official Spectrum emotions, and does Spectrum Web 2.x (@spatius/avatarkit@2) support a WebGL2 fallback?"
     },
     {
       "id": 20,
-      "question": "Which LiveKit viewer token grant is required for Spectrum Web @alpha protocol negotiation, and which player event reports displayed speaking state and emotion?"
+      "question": "Which LiveKit viewer token grant is required for Spectrum Web 2.x protocol negotiation, and which player event reports displayed speaking state and emotion?"
     },
     {
       "id": 21,

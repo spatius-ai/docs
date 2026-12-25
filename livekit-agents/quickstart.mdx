@@ -12,13 +12,13 @@ import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 Build a local LiveKit voice-avatar app (Python agent worker, backend token endpoint, and Vite Web frontend) for **Prism** Avatars using the pinned CLI starter (`create-spatius-app@0.1.7`).
 
 <Note>
-**Using a Spectrum Avatar?** Launch in minutes with [Hosted Persona](/persona/quickstart) (built-in emotions, automatic listening, no backend). `create-spatius-app@0.1.7` and the published PyPI `livekit-plugins-spatius` package currently support **Prism** Avatars only—for custom Spectrum Web clients with your own server-side `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`) integration, see [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+**Using a Spectrum Avatar?** Launch in minutes with [Hosted Persona](/persona/quickstart) (built-in emotions, automatic listening, no backend). `create-spatius-app@0.1.7` and the published PyPI `livekit-plugins-spatius` package currently support **Prism** Avatars only—for custom Spectrum Web clients with your own server-side `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`) integration, see [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum).
 </Note>
 
 <BuildWithAiPrompt
   title="Build this quickstart with a coding agent"
   subtitle="Paste into Cursor, Claude Code, or Codex — confirms Spectrum vs Prism and wires credentials cleanly."
-  prompt="Build a local Web app where I can talk to a Spatius Avatar over LiveKit using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Spectrum (recommend Hosted Persona first, or custom spatius server SDK + Web @alpha) or Prism (use create-spatius-app@0.1.7 or livekit-plugins-spatius). Keep all API keys and LiveKit signing secrets server-side, wire explicit agent dispatch, configure Vite WASM handling, wait for onFirstRendering, and tell me how to verify the live spoken reply."
+  prompt="Build a local Web app where I can talk to a Spatius Avatar over LiveKit using https://docs.spatius.ai (read /llms.txt and /skill.md first). Ask me for my Avatar ID and confirm whether it is Spectrum (recommend Hosted Persona first, or custom spatius server SDK + Web 2.x) or Prism (use create-spatius-app@0.1.7 or livekit-plugins-spatius + Web @1). Keep all API keys and LiveKit signing secrets server-side, wire explicit agent dispatch, configure Vite WASM handling, wait for onFirstRendering, and tell me how to verify the live spoken reply."
 />
 
 <Accordion title="Get your Spatius and LiveKit credentials">
@@ -76,7 +76,7 @@ Open `http://localhost:5173`, click **Start conversation**, allow microphone acc
     - **Two overlapping voices?** Keep `audio_output=False` inside `room_io.RoomOptions` so only the Avatar plays audio.
     - **High latency or background noise?** Enable `silero.VAD.load()` and `noise_cancellation.BVC()`, pick an STT/TTS tuned for your language, and set `SPATIUS_REGION` near your users (`us-west`, `ap-northeast`, or `cn-beijing`).
     - **Audio/lip sync or self-interruption on speakers?** Never add manual client-side audio delay to chase lip sync—it breaks browser echo cancellation (AEC) and makes the Avatar interrupt itself.
-    - **`AVATAR_VERSION_MISMATCH`?** `create-spatius-app@0.1.7` supports Prism Avatar IDs only. For a Spectrum Avatar ID, use [Hosted Persona](/persona/quickstart) or [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+    - **`AVATAR_VERSION_MISMATCH`?** `create-spatius-app@0.1.7` supports Prism Avatar IDs only. For a Spectrum Avatar ID, use [Hosted Persona](/persona/quickstart) or [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum).
     - **Prism CLI fails on Node 22 with `npm 10`?** Upgrade npm (`npm install -g npm@11`), pass `pnpm` or `bun`, or follow [Agent setup](/livekit-agents/server) and [Web client](/livekit-agents/client) directly instead of copying raw starter templates.
     - **Browser check:** LiveKit Web motion extraction requires `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
     - **Before production:** Authenticate your token endpoint, bind local dev servers to `127.0.0.1`, deploy your worker to the same LiveKit project, and complete the [Go-live checklist](/production/checklist).

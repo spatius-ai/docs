@@ -5,7 +5,7 @@ description: "Reference for @spatius/avatarkit-rtc, the Web transport adapter fo
 ---
 
 <Note>
-Using a **Spectrum** Avatar? See the [Web SDK Spectrum (@alpha) reference](/sdk-reference/web-sdk/spectrum) for `@alpha` installation, WebGPU requirements, `canUpdateOwnMetadata: true`, and `emotion-changed` callbacks.
+Using a **Spectrum** Avatar? See the [Web SDK — Spectrum (2.x) reference](/sdk-reference/web-sdk/spectrum) for `@spatius/avatarkit@2` / `@spatius/avatarkit-rtc@2` installation, `canUpdateOwnMetadata: true`, and `emotion-changed` callbacks. For **Prism** Avatars, pin `@1` as shown below (npm `latest` is `2.x` for Spectrum).
 </Note>
 
 `@spatius/avatarkit-rtc` feeds motion data from a supported RTC room into AvatarKit for local rendering. In its managed path, it also creates the RTC client and plays the remote audio.
@@ -30,17 +30,17 @@ The RTC Adapter is part of the Web SDK family. Native Agora clients use `AvatarK
 Install the peer for the provider your application uses.
 
 <Tabs>
-<Tab title="LiveKit">
+<Tab title="LiveKit (Prism 1.x)">
 
 ```bash
-npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
+npm install @spatius/avatarkit@1 @spatius/avatarkit-rtc@1 livekit-client
 ```
 
 </Tab>
-<Tab title="Agora">
+<Tab title="Agora (Prism 1.x)">
 
 ```bash
-npm install @spatius/avatarkit @spatius/avatarkit-rtc agora-rtc-sdk-ng
+npm install @spatius/avatarkit@1 @spatius/avatarkit-rtc@1 agora-rtc-sdk-ng
 ```
 
 </Tab>

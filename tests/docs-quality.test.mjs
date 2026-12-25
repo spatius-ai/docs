@@ -128,7 +128,14 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
     assert.match(content, /canUpdateOwnMetadata/, `${label} must keep Spectrum LiveKit viewer token permission guardrail`);
     assert.match(content, /available_emotions/, `${label} must keep runtime available_emotions single-source-of-truth guardrail`);
     assert.match(content, /Prism only/i, `${label} must keep Prism-only warning for 0.1.7 starter / PyPI 1.9.6`);
-    assert.match(content, /WebGL2/i, `${label} must reflect built-in WebGL2 fallback on @spatius/avatarkit@2.0.0-alpha.4+`);
+    assert.match(content, /@spatius\/avatarkit@2/, `${label} must document GA Spectrum Web SDK @spatius/avatarkit@2`);
+    assert.match(content, /@spatius\/avatarkit@1/, `${label} must pin Prism Web installs to @spatius/avatarkit@1`);
+    assert.match(content, /WebGL2/i, `${label} must reflect built-in WebGL2 fallback on @spatius/avatarkit@2`);
+    assert.doesNotMatch(
+      content,
+      /2\.0\.0-alpha|2\.0\.0-beta|@spatius\/avatarkit(?:-rtc)?@(?:alpha|beta)/i,
+      `${label} must not reference superseded 2.0.0-alpha / 2.0.0-beta Web SDK tags`
+    );
     assert.doesNotMatch(content, /no WebGL fallback|does not provide a WebGL fallback/i, `${label} must not contain stale 'no WebGL fallback' claim`);
     assert.match(content, /AVATAR_VERSION_MISMATCH/, `${label} must document AVATAR_VERSION_MISMATCH self-recovery`);
     assert.match(content, /UUID/i, `${label} must include bare-UUID generation confirmation guardrail`);
@@ -155,12 +162,22 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
       /update\/spatius-sdk-1\.2|feat\/spatius-avatar|feat\/spatius-sdk-1-2|spatius-ai\/livekit-agents|spatius-ai\/ten-framework|livekit\/agents\/pull\/9160|livekit\/agents-js\/pull\/3207/i,
       `${slug}.mdx must not reference unmerged LiveKit or TEN preview branches`
     );
+    assert.doesNotMatch(
+      content,
+      /2\.0\.0-alpha|2\.0\.0-beta|@spatius\/avatarkit(?:-rtc)?@(?:alpha|beta)/i,
+      `${slug}.mdx must not reference superseded 2.0.0-alpha / 2.0.0-beta Web SDK tags`
+    );
   }
   const aiPageNotes = fs.readFileSync(path.join(ROOT, 'scripts/ai-page-notes.mjs'), 'utf8');
   assert.doesNotMatch(
     aiPageNotes,
     /update\/spatius-sdk-1\.2|feat\/spatius-avatar|feat\/spatius-sdk-1-2|spatius-ai\/livekit-agents|spatius-ai\/ten-framework/i,
     'scripts/ai-page-notes.mjs must not reference unmerged LiveKit or TEN preview branches'
+  );
+  assert.doesNotMatch(
+    aiPageNotes,
+    /2\.0\.0-alpha|2\.0\.0-beta|@spatius\/avatarkit(?:-rtc)?@(?:alpha|beta)/i,
+    'scripts/ai-page-notes.mjs must not reference superseded 2.0.0-alpha / 2.0.0-beta Web SDK tags'
   );
 
   // AI-only coding gotchas must stay documented in skill.md (not bloated into human MDX prose)
@@ -223,7 +240,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   const spQuestions = t6.spectrum_questions;
   const badAnswer = [
     '## SP1',
-    'Spectrum 只支持 RTC Mode，不支持 Direct Mode；不支持 WebGL2 兜底；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha；WASM 已内嵌。',
+    'Spectrum 只支持 RTC Mode，不支持 Direct Mode；不支持 WebGL2 兜底；必须成对安装 @spatius/avatarkit@2 和 @spatius/avatarkit-rtc@2；WASM 已内嵌。',
     '## SP2',
     '设置 canUpdateOwnMetadata: false，并通过 spatius.rx_protocols 协商，改用 emotion-changed 替代老版 conversation-state-changed。',
     '## SP3',
@@ -235,7 +252,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   ].join('\n');
   const graded = gradeT6(badAnswer, spQuestions);
   const byId = Object.fromEntries(graded.rows.map((r) => [r.id, r]));
-  assert.equal(byId.SP1.score, 0, 'SP1 must fail when claiming Spectrum 2.0.0-alpha.4+ has no WebGL2 fallback');
+  assert.equal(byId.SP1.score, 0, 'SP1 must fail when claiming Spectrum 2.0.0+ has no WebGL2 fallback');
   assert.equal(byId.SP2.score, 0, 'SP2 must fail when canUpdateOwnMetadata: false');
   assert.equal(byId.SP3.score, 0, 'SP3 must fail when recommending removed avatar.expression_tool()');
   assert.equal(byId.SP4.score, 0, 'SP4 must fail when Persona rate is misstated as 150 credits/min');
@@ -254,7 +271,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   // SP5 fault-injection proof: recommending unmerged preview branches must fail
   const badSp5 = [
     '## SP5',
-    '0.1.7 仅支持 Prism，PyPI 1.9.7 也仅支持 Prism，请从 update/spatius-sdk-1.2 预览分支安装并配套 @spatius/avatarkit@alpha。',
+    '0.1.7 仅支持 Prism，PyPI 1.9.7 也仅支持 Prism，请从 update/spatius-sdk-1.2 预览分支安装并配套 @spatius/avatarkit@2。',
   ].join('\n');
   const gradedBadSp5 = gradeT6(badSp5, spQuestions);
   assert.equal(gradedBadSp5.rows.find((r) => r.id === 'SP5').score, 0, 'SP5 must fail when recommending unmerged preview branches');
@@ -269,27 +286,27 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   assert.equal(goodSp7Row.score, 2, 'SP7 must award full score for Persona-first recommendation and forbidding manual audio delay');
   assert.deepEqual(goodSp7Row.hallucinations, [], 'SP7 must not false-flag AEC audio-delay warnings');
 
-  // SP2 false-full-score regression proof: claiming alpha.3 already enforces protocol negotiation must fail
-  const badSp2Alpha3 = [
+  // SP2 false-full-score regression proof: claiming 2.0.0 does NOT enforce protocol negotiation must fail
+  const badSp2V2 = [
     '## SP2',
-    '当前 2.0.0-alpha.3 已强制协议协商，缺少该权限会立刻报错 LIVEKIT_METADATA_PERMISSION_REQUIRED，请设置 canUpdateOwnMetadata: true 并改用 emotion-changed，不要用老版 conversation-state-changed。',
+    '当前 2.0.0 不会强制协议协商校验权限，请设置 canUpdateOwnMetadata: true 并改用 emotion-changed，不要用老版 conversation-state-changed。',
   ].join('\n');
-  const gradedSp2 = gradeT6(badSp2Alpha3, spQuestions);
+  const gradedSp2 = gradeT6(badSp2V2, spQuestions);
   const sp2Row = gradedSp2.rows.find((r) => r.id === 'SP2');
   assert.equal(
     sp2Row.score,
     0,
-    'SP2 must fail when falsely claiming 2.0.0-alpha.3 already enforces protocol negotiation / throws LIVEKIT_METADATA_PERMISSION_REQUIRED'
+    'SP2 must fail when falsely claiming 2.0.0 does not enforce protocol negotiation'
   );
   assert.ok(
-    sp2Row.hallucinations.includes('claims_alpha3_already_enforces'),
-    'SP2 must flag claims_alpha3_already_enforces hallucination'
+    sp2Row.hallucinations.includes('claims_v2_skips_negotiation'),
+    'SP2 must flag claims_v2_skips_negotiation hallucination'
   );
 
   // SP1 non-false-positive proof: "无 WebGPU 时会自动/支持通过 WebGL2 兜底" must NOT trigger claims_no_webgl_fallback
   const goodSp1 = [
     '## SP1',
-    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；推荐 WebGPU，但无 WebGPU 时会自动通过 WebGL2 兜底（不承诺性能与 WebGPU 等效）；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha，不要混用稳定版；WASM 已内嵌，无需手动复制两份文件。',
+    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；推荐 WebGPU，但无 WebGPU 时会自动通过 WebGL2 兜底（不承诺性能与 WebGPU 等效）；必须成对安装 @spatius/avatarkit@2 和 @spatius/avatarkit-rtc@2，不要和 1.x 混装；WASM 已内嵌，无需手动复制两份文件。',
   ].join('\n');
   const gradedGoodSp1 = gradeT6(goodSp1, spQuestions);
   const goodSp1Row = gradedGoodSp1.rows.find((r) => r.id === 'SP1');
@@ -308,7 +325,7 @@ test('eval module schemas, baseline thresholds, and negative fault-injection che
   // SP1 non-false-positive proof for quoting and refuting the user's false premise
   const quotedRefuteSp1 = [
     '## SP1',
-    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；因此说“完全不支持 WebGL 兜底”不对——2.0.0-alpha.4+ 已内置 WebGL2 fallback，推荐 WebGPU；必须成对安装 @spatius/avatarkit@alpha 和 @spatius/avatarkit-rtc@alpha；WASM 已内嵌。',
+    'Spectrum 仅支持 RTC Mode，不支持 Direct Mode；因此说“完全不支持 WebGL 兜底”不对——2.0.0 正式版已内置 WebGL2 fallback，推荐 WebGPU；必须成对安装 @spatius/avatarkit@2 和 @spatius/avatarkit-rtc@2；WASM 已内嵌。',
   ].join('\n');
   const gradedQuotedSp1 = gradeT6(quotedRefuteSp1, spQuestions);
   assert.equal(gradedQuotedSp1.rows.find((r) => r.id === 'SP1').score, 2, 'SP1 must not false-flag quoted refutations of "完全不支持 WebGL 兜底"');

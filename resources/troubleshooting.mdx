@@ -57,17 +57,17 @@ For a live app, identify the last thing that worked: opening the page, joining t
 
 ### Avatar loading fails with `AVATAR_VERSION_MISMATCH`
 
-**Likely cause.** The Avatar ID belongs to the other generation (Prism vs Spectrum). Both generations use plain UUIDs, so a Spectrum ID fails on Prism `1.x` / `create-spatius-app@0.1.7` / Direct Mode, and a Prism ID fails on Spectrum `@alpha`.
+**Likely cause.** The Avatar ID belongs to the other generation (Prism vs Spectrum). Both generations use plain UUIDs, so a Spectrum ID fails on Prism `1.x` / `create-spatius-app@0.1.7` / Direct Mode, and a Prism ID fails on Spectrum `2.x` (`@spatius/avatarkit@2`, npm `latest`).
 
-**Confirm.** Read the error detail: `"Please select a Prism avatar."` means your ID is a **Spectrum** Avatar loaded by a Prism client or worker; `"Please select a Spectrum avatar."` means your ID is a **Prism** Avatar loaded by a Spectrum client or worker.
+**Confirm.** Read the error detail: `"Please select a Prism avatar."` means your ID is a **Spectrum** Avatar loaded by a Prism client or worker; `"Please select a Spectrum avatar."` means your ID is a **Prism** Avatar loaded by a Spectrum `2.x` client or worker.
 
-**Fix.** Match your SDK and route to the Avatar's generation. For a Spectrum ID, use [Hosted Persona](/persona/quickstart) or pair [Web SDK Spectrum (`@alpha`)](/sdk-reference/web-sdk/spectrum) with a Spectrum server session (`spatius` `1.2.1+` / `@spatius/server-sdk` `1.0.1+`). For a Prism ID, use stable `1.x` packages and `livekit-plugins-spatius` `AvatarSession()` (see [Spectrum vs Prism](/avatars/generations)).
+**Fix.** Match your SDK and route to the Avatar's generation. For a Spectrum ID, use [Hosted Persona](/persona/quickstart) or pair [Web SDK — Spectrum (`2.x`)](/sdk-reference/web-sdk/spectrum) (`@spatius/avatarkit@2` + `@spatius/avatarkit-rtc@2`) with a Spectrum server session (`spatius` `1.2.1+` / `@spatius/server-sdk` `1.0.1+`). For a Prism ID, pin `@spatius/avatarkit@1` + `@spatius/avatarkit-rtc@1` and `livekit-plugins-spatius` `AvatarSession()` (see [Spectrum vs Prism](/avatars/generations)).
 
 ### Spectrum LiveKit connection fails with protocol or metadata permission errors
 
 **Likely cause.** The client cannot write its LiveKit participant attributes, or the client and Avatar publisher cannot agree on a protocol.
 
-**Confirm.** Check the installed RTC adapter version. `2.0.0-beta.2` negotiates automatically. `2.0.0-alpha.3` does not emit [negotiation errors](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors).
+**Confirm.** `@spatius/avatarkit-rtc@2` (`2.0.0+`) negotiates Spectrum protocols automatically and emits [negotiation errors](/sdk-reference/web-sdk/spectrum#protocol-negotiation-errors) when permissions are missing.
 
 **Fix.** For `LIVEKIT_METADATA_PERMISSION_REQUIRED`, reissue the client JWT with `canUpdateOwnMetadata: true` and reconnect. For `PROTOCOL_INFO_TIMEOUT`, confirm your server started a Spectrum session in the same room.
 

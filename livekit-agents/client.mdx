@@ -13,7 +13,7 @@ Connect a Web app to your LiveKit room and render the Avatar locally with Avatar
 <BuildWithAiPrompt
   title="Build the Web client with a coding agent"
   subtitle="Paste into Cursor, Claude Code, or Codex — wires Vite WASM, onFirstRendering, and AvatarPlayer cleanly."
-  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Prism (1.x GA with livekit-plugins-spatius) or Spectrum (@alpha Web SDK with custom spatius server SDK, or Hosted Persona), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
+  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Prism (pin @spatius/avatarkit@1 + @spatius/avatarkit-rtc@1 with livekit-plugins-spatius) or Spectrum (@spatius/avatarkit@2 + @spatius/avatarkit-rtc@2 with custom spatius server SDK, or Hosted Persona), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
 />
 
 ## Prerequisites
@@ -26,10 +26,10 @@ Connect a Web app to your LiveKit room and render the Avatar locally with Avatar
 <Tabs>
 <Tab title="Prism (1.x GA)">
 
-Install the stable `1.x` packages and configure Web WASM:
+Install the Prism `1.x` packages (pin `@1`, because npm `latest` is `2.x` for Spectrum) and configure Web WASM:
 
 ```bash
-npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
+npm install @spatius/avatarkit@1 @spatius/avatarkit-rtc@1 livekit-client
 ```
 
 <WebWasm />
@@ -96,19 +96,19 @@ export async function startPrismAvatar(
 ```
 
 </Tab>
-<Tab title="Spectrum (@alpha · Custom RTC)">
+<Tab title="Spectrum (2.x · Custom RTC)">
 
 <Note>
 Pair this Web client with a custom Spectrum LiveKit server built on `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`). Official LiveKit Agents plugin support for Spectrum is pending upstream merge—for zero-backend Spectrum launch, use [Hosted Persona](/persona/quickstart).
 </Note>
 
-Install both `@alpha` packages together (WebGPU recommended; built-in WebGL2 fallback included):
+Install both `2.x` packages together (`2.0.0+`, npm `latest`; WebGPU recommended with built-in WebGL2 fallback):
 
 ```bash
-npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha livekit-client
+npm install @spatius/avatarkit@2 @spatius/avatarkit-rtc@2 livekit-client
 ```
 
-Register `avatarkitVitePlugin()` in `vite.config.ts` (WASM is embedded automatically in `@alpha`):
+Register `avatarkitVitePlugin()` in `vite.config.ts` (WASM is embedded automatically in `2.x`):
 
 ```typescript title="vite.config.ts"
 import { defineConfig } from 'vite'
@@ -182,7 +182,7 @@ export async function startSpectrumAvatar(
 }
 ```
 
-See the [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) reference for full callback payloads and error codes.
+See the [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) reference for full callback payloads and error codes.
 
 </Tab>
 </Tabs>
@@ -197,7 +197,7 @@ See the [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) referen
   <Accordion title="Troubleshooting common client issues">
     | Symptom | Fix |
     | --- | --- |
-    | `AVATAR_VERSION_MISMATCH` | Switch between Prism (`1.x` + `livekit-plugins-spatius`) and Spectrum (`@alpha` + custom Spectrum server, or Hosted Persona) to match your Avatar ID. |
+    | `AVATAR_VERSION_MISMATCH` | Switch between Prism (`@1` + `livekit-plugins-spatius`) and Spectrum (`@2` + custom Spectrum server, or Hosted Persona) to match your Avatar ID. |
     | Error reading `'region'` on initialize | Pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize`. |
     | `Not connected` when publishing audio | Always `await player.connect(session)` before calling `startPublishing()`. |
     | Avatar stays blank | Register `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) and wait for `onFirstRendering`. |
@@ -212,7 +212,7 @@ See the [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) referen
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Web SDK — Spectrum (@alpha)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Web SDK — Spectrum (2.x)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
   <Card title="Lifecycle & state" icon="arrows-spin" href="/concepts/lifecycle" />
   <Card title="Go-live checklist" icon="circle-check" href="/production/checklist" />
 </CardGroup>

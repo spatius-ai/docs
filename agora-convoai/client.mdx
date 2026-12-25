@@ -32,10 +32,10 @@ Choose your generation and platform below. Native iOS and Android support **Pris
 <Tabs>
 <Tab title="Web — Prism (1.x GA)">
 
-Install AvatarKit, the Web RTC Adapter, and Agora's Web SDK:
+Install Prism `1.x` AvatarKit, the Web RTC Adapter (pin `@1`, because npm `latest` is `2.x` for Spectrum), and Agora's Web SDK:
 
 ```bash
-pnpm add @spatius/avatarkit @spatius/avatarkit-rtc agora-rtc-sdk-ng
+pnpm add @spatius/avatarkit@1 @spatius/avatarkit-rtc@1 agora-rtc-sdk-ng
 ```
 
 <WebWasm />
@@ -126,12 +126,12 @@ Your app keeps owning the client: it joins and leaves the channel, subscribes to
 [Web RTC Adapter Reference](/sdk-reference/web-sdk/rtc-adapter)
 
 </Tab>
-<Tab title="Web — Spectrum (@alpha · Custom server)">
+<Tab title="Web — Spectrum (2.x · Custom server)">
 
-Install the paired `@alpha` packages with `agora-rtc-sdk-ng` (WASM is embedded; register `avatarkitVitePlugin()` from `@spatius/avatarkit/vite` in `vite.config.ts`). Pair this client with a custom `spatius` (`1.2.1+`) `AgoraTransportConfig` backend:
+Install the paired `2.x` packages (`2.0.0+`, npm `latest`) with `agora-rtc-sdk-ng` (WASM is embedded; register `avatarkitVitePlugin()` from `@spatius/avatarkit/vite` in `vite.config.ts`). Pair this client with a custom `spatius` (`1.2.1+`) `AgoraTransportConfig` backend:
 
 ```bash
-npm install @spatius/avatarkit@alpha @spatius/avatarkit-rtc@alpha agora-rtc-sdk-ng
+npm install @spatius/avatarkit@2 @spatius/avatarkit-rtc@2 agora-rtc-sdk-ng
 ```
 
 Connect from a user-gesture handler, subscribe to `emotion-changed`, and clean up on errors (`AgoraProvider` enables `ENABLE_VIDEO_SEI` and `ENABLE_FULL_LINK_AV_SYNC` automatically):
@@ -200,7 +200,7 @@ export async function startSpectrumAgoraAvatar(
 }
 ```
 
-See [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) for WebGPU/WebGL2 details and `emotion-changed` payloads.
+See [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) for WebGPU/WebGL2 details and `emotion-changed` payloads.
 
 </Tab>
 <Tab title="iOS (Prism)">

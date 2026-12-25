@@ -10,12 +10,12 @@ Spatius renders Avatars locally on the user's device using **AvatarKit**. Pair t
 
 | Track | Platforms | Packages | Best for |
 | --- | --- | --- | --- |
-| **Spectrum** *(Next-gen · `@alpha`)* | Web (WebGPU, WebGL2 fallback) | Paired `@alpha` Web core + RTC packages | Expressive Web avatars with 5 emotions and automatic listening over RTC. |
-| **Prism** *(GA)* | Web, iOS, Android, Flutter | Stable mainline packages | Multi-platform RTC (LiveKit / Agora) or Direct Mode audio playback. |
+| **Spectrum** *(Next-gen · `2.x`)* | Web (WebGPU, WebGL2 fallback) | Paired `2.x` Web core + RTC packages (`@2` / `latest`) | Expressive Web avatars with 5 emotions and automatic listening over RTC. |
+| **Prism** *(GA · `1.x`)* | Web, iOS, Android, Flutter | Web `@1` + native mainline packages | Multi-platform RTC (LiveKit / Agora) or Direct Mode audio playback. |
 
 <CardGroup cols={2}>
-  <Card title="Web SDK — Spectrum (@alpha)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum">Install the paired `@alpha` packages and wire `emotion-changed` over LiveKit RTC.</Card>
-  <Card title="Web SDK — Prism (1.x)" icon="globe" href="/sdk-reference/web-sdk/reference">Stable Web core API reference for RTC and Direct Mode.</Card>
+  <Card title="Web SDK — Spectrum (2.x)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum">Install the paired `2.x` packages and wire `emotion-changed` over RTC.</Card>
+  <Card title="Web SDK — Prism (1.x)" icon="globe" href="/sdk-reference/web-sdk/reference">Prism `1.x` Web core API reference for RTC and Direct Mode.</Card>
   <Card title="Web RTC Adapter" icon="plug" href="/sdk-reference/web-sdk/rtc-adapter">Connect `AvatarPlayer` to LiveKit or Agora rooms.</Card>
   <Card title="iOS, Android & Flutter" icon="mobile" href="/reference/sdk-capabilities">Compare native platform capabilities and packaged RTC providers.</Card>
 </CardGroup>
@@ -24,7 +24,7 @@ Spatius renders Avatars locally on the user's device using **AvatarKit**. Pair t
 
 Check the upstream registries for the latest releases instead of relying on hardcoded version numbers:
 
-- **Web (`@alpha` & GA):** [`@spatius/avatarkit`](https://www.npmjs.com/package/@spatius/avatarkit) · [`@spatius/avatarkit-rtc`](https://www.npmjs.com/package/@spatius/avatarkit-rtc)
+- **Web (`2.x` Spectrum & `1.x` Prism):** [`@spatius/avatarkit`](https://www.npmjs.com/package/@spatius/avatarkit) · [`@spatius/avatarkit-rtc`](https://www.npmjs.com/package/@spatius/avatarkit-rtc)
 - **iOS:** [`avatarkit-ios-release`](https://github.com/spatius-ai/avatarkit-ios-release/releases) · [`AvatarKitRTC` specs](https://github.com/spatius-ai/avatarkit-specs)
 - **Android:** [`ai.spatius:avatarkit`](https://central.sonatype.com/artifact/ai.spatius/avatarkit) · [`ai.spatius:avatarkit-rtc`](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc)
 - **Flutter:** [`spatius_avatarkit`](https://pub.dev/packages/spatius_avatarkit)

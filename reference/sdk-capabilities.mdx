@@ -20,8 +20,8 @@ For backend HTTP requests, open the [API Reference](/api-reference/overview). Us
 
 | Platform or package | Reference page | Main use |
 | --- | --- | --- |
-| Web `@spatius/avatarkit` (Prism 1.x) | [AvatarKit Web SDK Reference](/sdk-reference/web-sdk/reference) | Stable Prism Web AvatarKit initialization, loading, rendering, Direct Mode, state, enums, and errors. |
-| Web `@spatius/avatarkit@alpha` (Spectrum) | [Web SDK Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum) | Spectrum RTC WebGPU rendering, embedded WASM, protocol negotiation, listening, and `emotion-changed` callbacks. |
+| Web `@spatius/avatarkit@1` (Prism `1.x`) | [AvatarKit Web SDK Reference](/sdk-reference/web-sdk/reference) | Prism `1.x` Web AvatarKit initialization, loading, rendering, Direct Mode, state, enums, and errors. |
+| Web `@spatius/avatarkit@2` (Spectrum `2.x`) | [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) | Spectrum `2.0.0+` RTC WebGPU/WebGL2 rendering, embedded WASM, protocol negotiation, listening, and `emotion-changed` callbacks. |
 | Web toolchain | [Toolchain Setup](/sdk-reference/web-sdk/toolchain) | Configure bundlers to serve AvatarKit WebAssembly assets correctly. |
 | Web RTC Adapter `@spatius/avatarkit-rtc` | [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) | Render avatar output from LiveKit or Agora RTC providers on Web. |
 | iOS AvatarKit | [iOS SDK Reference](/sdk-reference/ios-sdk/api-reference) | Native iOS AvatarKit methods, enums, callbacks, and rendering controls. |
@@ -68,7 +68,7 @@ For backend HTTP requests, open the [API Reference](/api-reference/overview). Us
 | Integration | Web | iOS | Android | Flutter | Server-side component |
 | --- | --- | --- | --- | --- | --- |
 | Direct Mode Integration | Yes (Prism only) | Yes (Prism only) | Yes (Prism only) | Yes (Prism only) | Session Token endpoint |
-| LiveKit Agents Integration | Bundled `LiveKitProvider` (Prism 1.x GA; Spectrum `@alpha` with custom server) | `RTCProvider` extension point; native LiveKit provider not bundled | `RTCProvider` extension point; native LiveKit provider not bundled | Not documented | [Python plugin (Prism)](/livekit-agents/server#install) |
+| LiveKit Agents Integration | Bundled `LiveKitProvider` (Prism `1.x` GA; Spectrum `2.x` with custom server) | `RTCProvider` extension point; native LiveKit provider not bundled | `RTCProvider` extension point; native LiveKit provider not bundled | Not documented | [Python plugin (Prism)](/livekit-agents/server#install) |
 | Agora Convo AI Integration | Web RTC client | AvatarKit RTC client | AvatarKit RTC client | Not documented | Agora avatar provider or TEN extension |
 
 ## Region support

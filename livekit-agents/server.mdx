@@ -10,13 +10,13 @@ import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 Attach a **Prism** Avatar to your existing Python LiveKit voice worker. Need a complete starter from scratch? Use [LiveKit Quickstart](/livekit-agents/quickstart).
 
 <Note>
-**Using a Spectrum Avatar?** Launch immediately with [Hosted Persona](/persona/quickstart) for built-in emotions and automatic listening. Published PyPI `livekit-plugins-spatius` currently supports **Prism** Avatars only (upstream Spectrum plugin support is pending merge)—for custom Spectrum RTC backends using the published `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`) packages, see [Web SDK — Spectrum (@alpha)](/sdk-reference/web-sdk/spectrum).
+**Using a Spectrum Avatar?** Launch immediately with [Hosted Persona](/persona/quickstart) for built-in emotions and automatic listening. Published PyPI `livekit-plugins-spatius` currently supports **Prism** Avatars only (upstream Spectrum plugin support is pending merge)—for custom Spectrum RTC backends using the published `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`) packages, see [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum).
 </Note>
 
 <BuildWithAiPrompt
   title="Wire your LiveKit worker with a coding agent"
   subtitle="Paste into Cursor, Claude Code, or Codex — handles Prism plugin install, token dispatch, and startup order."
-  prompt="Connect my Python LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Confirm whether my Avatar ID is Prism (use PyPI livekit-plugins-spatius and AvatarSession()) or Spectrum (recommend Hosted Persona first, or custom spatius server SDK + Web @alpha; do not install unmerged LiveKit plugin preview branches), then configure room token dispatch and AvatarSession startup order."
+  prompt="Connect my Python LiveKit Agents worker to a Spatius Avatar using https://docs.spatius.ai/livekit-agents/server (read /llms.txt and /skill.md first). Confirm whether my Avatar ID is Prism (use PyPI livekit-plugins-spatius and AvatarSession()) or Spectrum (recommend Hosted Persona first, or custom spatius server SDK + Web 2.x; do not install unmerged LiveKit plugin preview branches), then configure room token dispatch and AvatarSession startup order."
 />
 
 ## Prerequisites

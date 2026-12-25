@@ -90,10 +90,10 @@ Pick **one** platform below. For streaming TTS, send ordered whole-sample chunks
 Inside the user's click handler, `await view.controller.initializeAudioContext()` **before** `start()`. Direct Mode bills **10 credits/min** with no silence timeout—close on `playing → idle` for single-phrase pages.
 </Warning>
 
-Install `@spatius/avatarkit` and configure Web WASM:
+Install Prism `1.x` `@spatius/avatarkit@1` (npm `latest` is `2.x` for Spectrum) and configure Web WASM:
 
 ```bash
-npm install @spatius/avatarkit
+npm install @spatius/avatarkit@1
 ```
 
 <WebWasm />

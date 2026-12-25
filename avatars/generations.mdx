@@ -12,8 +12,8 @@ Spatius offers two Avatar generations built on our hybrid 3D Gaussian architectu
 | --- | --- | --- |
 | **Visuals & expression** | Upgraded realism, **5 official emotions**, and **10+ automatic idle and listening animations**. | Natural lip sync and neutral presence. |
 | **Hosted Persona** | Supported on Web (share link & iframe) with per-emotion toggles and listening control. | Supported on Web (share link & iframe); emotion controls stay hidden. |
-| **Developer integrations** | **RTC Mode** on Web via `@alpha` Web SDK + published `spatius` / `@spatius/server-sdk` *(official LiveKit & TEN plugins pending upstream merge)*. | **RTC Mode** (LiveKit Agents, Agora Convo AI, TEN) and **Direct Mode**. |
-| **Client platforms** | Web (`@alpha` packages; WebGPU recommended with built-in WebGL2 fallback). | Web, iOS, Android, and Flutter. |
+| **Developer integrations** | **RTC Mode** on Web via `2.x` Web SDK + published `spatius` / `@spatius/server-sdk` *(official LiveKit & TEN plugins pending upstream merge)*. | **RTC Mode** (LiveKit Agents, Agora Convo AI, TEN) and **Direct Mode**. |
+| **Client platforms** | Web (`@spatius/avatarkit@2` + `@spatius/avatarkit-rtc@2`; WebGPU recommended with built-in WebGL2 fallback). | Web (`@1` packages), iOS, Android, and Flutter. |
 | **Pricing** | **50 credits/min** hosted Persona (launch rate); **10 credits/min** realtime Avatar. | Same rates. |
 
 ## Choosing a generation
@@ -23,7 +23,7 @@ Spatius offers two Avatar generations built on our hybrid 3D Gaussian architectu
 
 ## Key rules to know
 
-- **Generations are separate assets:** Prism and Spectrum use different asset formats and rendering pipelines. An existing Prism Avatar ID cannot be upgraded to Spectrum in place, and Spectrum Web `@alpha` packages cannot be mixed with Prism `1.x` packages.
+- **Generations are separate assets:** Prism and Spectrum use different asset formats and rendering pipelines. An existing Prism Avatar ID cannot be upgraded to Spectrum in place, and Spectrum Web `2.x` packages cannot be mixed with Prism `1.x` packages (pin `@1` for Prism, because npm `latest` is `2.x`).
 - **UUID format is identical:** Both generations use standard UUIDs. Check an Avatar's generation badge in [Spatius Studio](https://app.spatius.ai) before choosing an integration track. If you wire an ID to the wrong track, the SDK returns `AVATAR_VERSION_MISMATCH`.
 - **Published Personas lock their generation:** Draft Personas can switch freely between Prism and Spectrum. Once you click **Publish** for the first time, that Persona's generation is locked (you can still swap in other Avatars of the same generation without breaking its link or embed).
 
@@ -32,5 +32,5 @@ Spatius offers two Avatar generations built on our hybrid 3D Gaussian architectu
 <CardGroup cols={3}>
   <Card title="Persona quickstart" icon="user" href="/persona/quickstart" />
   <Card title="Preview Spectrum emotions" icon="face-smile" href="/persona/emotions-and-listening" />
-  <Card title="Web SDK — Spectrum (@alpha)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Web SDK — Spectrum (2.x)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
 </CardGroup>

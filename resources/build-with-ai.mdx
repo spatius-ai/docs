@@ -76,10 +76,11 @@ or Prism, then follow the matching guide and verification checks.
 ```text
 Connect my Web frontend to a Spectrum Avatar over RTC using
 https://docs.spatius.ai/sdk-reference/web-sdk/spectrum (read /llms.txt and /skill.md
-first). Install @spatius/avatarkit@alpha and @spatius/avatarkit-rtc@alpha together,
-wire avatarkitVitePlugin(), wait for onFirstRendering, subscribe to emotion-changed,
-and pair with a custom server session using published spatius (1.2.1+) or
-@spatius/server-sdk (1.0.1+). Do not install unmerged LiveKit or TEN preview branches.
+first). Install @spatius/avatarkit@2 and @spatius/avatarkit-rtc@2 together (2.0.0+,
+npm latest), wire avatarkitVitePlugin(), wait for onFirstRendering, subscribe to
+emotion-changed, grant canUpdateOwnMetadata: true on LiveKit client tokens, and pair
+with a custom server session using published spatius (1.2.1+) or @spatius/server-sdk
+(1.0.1+). Do not install unmerged LiveKit or TEN preview branches.
 ```
 
 ### Prism LiveKit starter *(From scratch)*

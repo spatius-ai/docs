@@ -166,7 +166,7 @@ Internal links help both human readers and AI retrieval agents traverse related 
 - **Hard content guardrails:**
   - Never use the word `Unlimited` for plan quotas, concurrency, or session lengths.
   - Never conflate `psn_...` (Persona ID for hosted share links and embeds) with Avatar ID (UUID used by Avatar SDKs and Video API).
-  - Keep Spectrum public documentation scoped to RTC Mode, WebGPU recommended with built-in WebGL2 fallback in `@spatius/avatarkit@2.0.0-alpha.4+` (without guaranteeing WebGPU performance parity), and the five official emotions (product/UI names: Neutral, Happy, Sad, Angry, Surprised; exact runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always treat `avatar.available_emotions` / `avatar.availableEmotions` as the single source of truth). Do not document Spectrum Direct Mode or unapproved internal emotion enums.
+  - Keep Spectrum public documentation scoped to RTC Mode, WebGPU recommended with built-in WebGL2 fallback in `@spatius/avatarkit@2` (`2.0.0+`, without guaranteeing WebGPU performance parity), and the five official emotions (product/UI names: Neutral, Happy, Sad, Angry, Surprised; exact runtime API strings on current Spectrum Avatars: `neutral`, `happy`, `sad`, `anger`, `surprise`—always treat `available_emotions` / `availableEmotions` as the single source of truth). Do not document Spectrum Direct Mode or unapproved internal emotion enums.
 
 ## Video API contract checks
 
@@ -180,7 +180,7 @@ Date release snapshots, link to published packages, and distinguish current rele
 
 ## SDK release documentation scope
 
-Public SDK pages cover mainline GA releases by default. The Spectrum Web preview (`@spatius/avatarkit@alpha` and `@spatius/avatarkit-rtc@alpha`) is documented separately at `sdk-reference/web-sdk/spectrum.mdx` for RTC Mode only. Keep stable Prism 1.x API contracts on their existing pages; do not extend Web alpha claims to native SDKs. Customer-specific and legacy-compatibility builds belong in their branch README, CHANGELOG, release notes, or private delivery documentation—never add customer-specific compatibility suffixes, download links, or custom build requirements to this public site.
+Public SDK pages cover mainline GA releases by default. Spectrum Web `2.x` (`@spatius/avatarkit@2` and `@spatius/avatarkit-rtc@2`, `2.0.0+`, npm `latest`) is documented separately at `sdk-reference/web-sdk/spectrum.mdx` for RTC Mode only. Keep Prism `1.x` (`@1`) API contracts on their existing pages and always pin `@1` in Prism install commands because npm `latest` is `2.x`; do not extend Web `2.x` claims to native SDKs. Customer-specific and legacy-compatibility builds belong in their branch README, CHANGELOG, release notes, or private delivery documentation—never add customer-specific compatibility suffixes, download links, or custom build requirements to this public site.
 
 Before submitting an SDK documentation PR, classify the source releases by branch and delivery purpose, then verify the changed versions, links, and requirements against published mainline packages. Keep ordinary mainline toolchain requirements supported by published package evidence, and record the mainline release tag and PR in your submission.
 
