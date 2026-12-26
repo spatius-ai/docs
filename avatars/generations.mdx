@@ -4,6 +4,8 @@ sidebarTitle: "Spectrum vs Prism"
 description: "Choose between Spectrum (next-gen expressive Web avatars) and Prism (multi-platform GA avatars)."
 ---
 
+import { SpectrumLaunchFilm } from '/snippets/spectrum-launch-film.jsx';
+
 Spatius offers two Avatar generations built on our hybrid 3D Gaussian architecture. For new Web integrations and hosted Personas, start with **Spectrum**. Choose **Prism** when you need native mobile SDKs or Direct Mode.
 
 ## Quick comparison
@@ -15,6 +17,10 @@ Spatius offers two Avatar generations built on our hybrid 3D Gaussian architectu
 | **Developer integrations** | **RTC Mode** on Web via `2.x` Web SDK + published `spatius` / `@spatius/server-sdk` *(official LiveKit & TEN plugins pending upstream merge)*. | **RTC Mode** (LiveKit Agents, Agora Convo AI, TEN) and **Direct Mode**. |
 | **Client platforms** | Web (`@spatius/avatarkit@2` + `@spatius/avatarkit-rtc@2`; WebGPU recommended with built-in WebGL2 fallback). | Web (`@1` packages), iOS, Android, and Flutter. |
 | **Pricing** | **50 credits/min** hosted Persona (launch rate); **10 credits/min** realtime Avatar. | Same rates. |
+
+## See Spectrum in action
+
+<SpectrumLaunchFilm />
 
 ## Choosing a generation
 

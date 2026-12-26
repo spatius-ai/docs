@@ -236,6 +236,10 @@ test('hard release guardrails: no Unlimited claims, official 5-emotion allowlist
       `Missing SpectrumHeroStrip video asset: ${vp}`
     );
   }
+
+  for (const rel of ['videos/spectrum/spectrum-launch-film.mp4', 'images/spectrum-launch-poster.jpg']) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing Spectrum launch film asset: ${rel}`);
+  }
 });
 
 test('eval module schemas, baseline thresholds, and negative fault-injection checks are intact', () => {
