@@ -1,24 +1,40 @@
 ---
 title: "LiveKit Agents Integration"
 sidebarTitle: "Overview"
-description: "Use LiveKit Agents and Spatius to build voice avatars."
+description: "Add a Prism Avatar to your Python LiveKit voice agent, or launch a Spectrum Avatar via Hosted Persona."
 ---
 
 import { LiveKitPluginDiagram } from '/snippets/spatius-diagrams.jsx'
 
-## Architecture
+Connect a **Prism** Avatar to your Python LiveKit Agents voice pipeline. Your worker keeps full control over STT, LLM, TTS, and tools—Spatius turns the agent's speech audio into a real-time 3D avatar rendered in your Web app.
+
+<Note>
+**Using a Spectrum Avatar?** Launch right away with [Hosted Persona](/persona/quickstart) for built-in emotions and automatic listening with zero backend. Official LiveKit Agents plugin support for Spectrum is pending upstream release—for custom Spectrum RTC servers using `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`), see [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum).
+</Note>
+
+## How it works
 
 <Frame>
   <LiveKitPluginDiagram />
 </Frame>
 
-## Runtime boundary
+1. Your **LiveKit Agents worker** (Python) runs the voice session and passes reply audio to Motion Server via `livekit-plugins-spatius`.
+2. **Motion Server** joins the LiveKit room and publishes synchronized audio and compact motion data.
+3. Your **Web app** connects with AvatarKit + the LiveKit RTC adapter and renders the Avatar locally.
 
-Your LiveKit Agents worker owns the voice agent and sends its speech audio to Motion Server through `livekit-plugins-spatius`. The Web client joins the same room, while AvatarKit renders the avatar locally from the synchronized audio and motion data.
+<Note>
+LiveKit Agents Playground displays a black carrier track for Spatius because rendering happens locally inside AvatarKit. Always verify the live Avatar in your Web client.
+</Note>
 
-## Next steps
+## Before you start
 
-<CardGroup cols={2}>
-  <Card title="Agent setup" icon="server" href="/livekit-agents/server" />
-  <Card title="Client" icon="globe" href="/livekit-agents/client" />
+- Verify your voice worker already answers questions aloud in LiveKit Agents Playground. Need a complete starter first? Jump to [LiveKit Quickstart](/livekit-agents/quickstart).
+- Gather your [Spatius and LiveKit credentials](/credentials).
+
+## Integration steps
+
+<CardGroup cols={3}>
+  <Card title="1. Quickstart" icon="bolt" href="/livekit-agents/quickstart">Run a complete Prism LiveKit Web app locally with one CLI starter.</Card>
+  <Card title="2. Agent setup" icon="server" href="/livekit-agents/server">Add `AvatarSession` to your Python LiveKit Agents worker.</Card>
+  <Card title="3. Web client" icon="globe" href="/livekit-agents/client">Connect `AvatarPlayer` in your browser and render the live face.</Card>
 </CardGroup>

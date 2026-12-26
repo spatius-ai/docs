@@ -3,7 +3,7 @@
   "info": {
     "title": "Spatius Video API",
     "version": "1.0.0",
-    "description": "Generate transparent video or an MP4 with a background image. Use App credentials. Account restrictions, plan concurrency and billing apply. See the [Video generation guide](/api-reference/video-generation) and [Authentication](/api-reference/authentication)."
+    "description": "Generate transparent video or an MP4 with a background image. Use App credentials. Account restrictions, plan concurrency and billing apply. See the [Video generation guide](/video/generate#create-poll-and-download) and [Authentication](/api-reference/overview#request-headers)."
   },
   "servers": [
     {
@@ -31,7 +31,13 @@
     "/videos": {
       "post": {
         "operationId": "createVideo",
-        "summary": "Create a Video",
+        "summary": "Create Video",
+        "x-mint": {
+          "href": "/api-reference/videos/create-video",
+          "metadata": {
+            "sidebarTitle": "Create Video"
+          }
+        },
         "tags": [
           "Videos"
         ],
@@ -102,7 +108,13 @@
     "/video-jobs/{jobId}": {
       "get": {
         "operationId": "getVideoJob",
-        "summary": "Get a Video Job",
+        "summary": "Get Video Job",
+        "x-mint": {
+          "href": "/api-reference/video-jobs/get-video-job",
+          "metadata": {
+            "sidebarTitle": "Get Video Job"
+          }
+        },
         "tags": [
           "Video Jobs"
         ],
@@ -181,6 +193,12 @@
       "get": {
         "operationId": "listVideoJobs",
         "summary": "List Video Jobs",
+        "x-mint": {
+          "href": "/api-reference/video-jobs/list-video-jobs",
+          "metadata": {
+            "sidebarTitle": "List Video Jobs"
+          }
+        },
         "tags": [
           "Video Jobs"
         ],
@@ -318,7 +336,7 @@
       },
       "VideoSettings": {
         "type": "object",
-        "description": "Control output size, Avatar placement, background image scaling, and idle time. The frame can contain up to 2,073,600 pixels. Request validation uses 1024 for each omitted dimension. The final size can depend on the image. An invalid derived size can fail the job during preparation. Fixed opening and closing transitions apply even when idle time is zero. See [Output sizing](/api-reference/video-generation#output-sizing).",
+        "description": "Control output size, Avatar placement, background image scaling, and idle time. The frame can contain up to 2,073,600 pixels. Request validation uses 1024 for each omitted dimension. The final size can depend on the image. An invalid derived size can fail the job during preparation. Fixed opening and closing transitions apply even when idle time is zero. See [Output sizing](/video/generate#output-sizing).",
         "properties": {
           "width": {
             "type": "integer",
@@ -382,7 +400,7 @@
         "properties": {
           "avatarId": {
             "type": "string",
-            "description": "An existing public Avatar, an Avatar actively assigned to your account, or an Avatar explicitly allowed for your account. Access is checked on every creation and before rendering.",
+            "description": "An existing public Prism Avatar, a Prism Avatar actively assigned to your account, or a Prism Avatar explicitly allowed for your account. Spectrum Avatars are currently not supported by the Video API. Access and generation compatibility are checked on every creation and before rendering.",
             "format": "uuid"
           },
           "audioUrl": {
@@ -395,7 +413,7 @@
           },
           "backgroundUrl": {
             "type": "string",
-            "description": "Omit this field for transparent output. Supply a public HTTP(S) image URL for a single MP4 with the background applied. An empty string is invalid. If the image cannot be loaded, the job fails. Use PNG, JPEG, or WebP up to 50 MiB. Signed URLs are supported. Keep the URL accessible for up to 30 minutes and omit embedded credentials. See [Media requirements](/api-reference/video-generation#media-requirements) and [Output sizing](/api-reference/video-generation#output-sizing).",
+            "description": "Omit this field for transparent output. Supply a public HTTP(S) image URL for a single MP4 with the background applied. An empty string is invalid. If the image cannot be loaded, the job fails. Use PNG, JPEG, or WebP up to 50 MiB. Signed URLs are supported. Keep the URL accessible for up to 30 minutes and omit embedded credentials. See [Media requirements](/video/generate#media-requirements) and [Output sizing](/video/generate#output-sizing).",
             "format": "uri",
             "minLength": 1,
             "maxLength": 4096,
@@ -481,7 +499,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Stable failure code. See [Video job errors](/api-reference/video-generation#job-errors).",
+            "description": "Stable failure code. See [Video job errors](/video/generate#job-errors).",
             "minLength": 1,
             "maxLength": 128
           },

@@ -1,72 +1,47 @@
 ---
-title: "How It Works"
-sidebarTitle: "How It Works"
-description: "Spatius architecture: Motion Server receives avatar speech audio, returns motion data, and AvatarKit renders locally."
+title: "How Spatius works"
+sidebarTitle: "How Spatius works"
+description: "Hybrid cloud-to-device 3D Gaussian rendering: Motion Server streams compact motion data, and AvatarKit renders locally."
 ---
 
-In realtime integrations, Motion Server returns motion data and AvatarKit renders the Avatar on the client. The flow below describes live playback. For asynchronous rendering and video downloads, see the [Video API guide](/api-reference/video-generation).
+import { OverallFlowDiagram } from '/snippets/spatius-diagrams.jsx'
 
-## Overall Flow
+Unlike cloud video-streaming avatars, Spatius splits the work between **Spatius Cloud** and the **user's device**. Motion Server turns speech into compact motion vectors (~10–15 KB/s), and AvatarKit renders the 3D avatar locally—keeping compute cost low, bandwidth minimal, and facial detail sharp.
 
-<div style={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 12 }}>
+## Architecture at a glance
 
-```mermaid actions={false}
----
-config:
-  "look": "handDrawn"
-  "theme": "base"
-  "themeVariables":
-    "background": "#ffffff"
-    "textColor": "#111827"
-    "lineColor": "#64748b"
-    "primaryColor": "#e8f4fd"
-    "primaryTextColor": "#111827"
-    "primaryBorderColor": "#2196F3"
-    "secondaryColor": "#f3e5f5"
-    "secondaryTextColor": "#111827"
-    "secondaryBorderColor": "#9C27B0"
-    "tertiaryColor": "#fff3e0"
-    "tertiaryTextColor": "#111827"
-    "tertiaryBorderColor": "#FF9800"
-    "clusterBkg": "#f8fafc"
-    "clusterBorder": "#cbd5e1"
-    "edgeLabelBackground": "#ffffff"
----
-graph LR
-    A["<b>avatar speech audio</b><br/>usually TTS output"]
-    B["<b>Motion Server</b><br/>generates motion data"]
-    C["<b>AvatarKit</b><br/>local playback and rendering"]
-    D["<b>your app</b><br/>observes state and handles recovery"]
+<Frame caption="Speech enters Motion Server, which streams synchronized audio and compact motion data over RTC (or Direct WebSocket for Prism) to AvatarKit running locally on the user's device.">
+  <OverallFlowDiagram />
+</Frame>
 
-    A --> B
-    A -->|"audio"| C
-    B -->|"motion data"| C
-    C --> D
-```
+## Where each component runs
 
-</div>
+### Motion Server *(Spatius Cloud)*
 
-> For one Avatar response: the audio the Avatar should speak is sent to Motion Server, Motion Server generates motion data, AvatarKit plays the audio locally while rendering synchronized lip and body motion, and your app observes the process through state callbacks.
+- **Input:** Speech audio from a hosted Persona, a LiveKit or Agora voice agent, or your own audio stream—plus optional Spectrum emotion and listening signals.
+- **Output:** Compact motion data (~10–15 KB/s), far smaller than a video stream.
+- **Transport:** Publishes synchronized audio and motion data into a LiveKit room or Agora channel for RTC integrations, or returns motion data over WebSocket for Prism Direct Mode.
 
-## Core Components
+### AvatarKit SDK *(User's Device)*
 
-### AvatarKit Client SDK
+Runs inside your user's browser or mobile app (Web, iOS, Android, Flutter). It downloads the encrypted 3D Gaussian avatar asset, renders frames locally on the GPU, and keeps audio and lip movements synchronized automatically.
 
-The client SDK covers Web, iOS, Android, and Flutter. It renders the Avatar on the client and keeps avatar speech audio and motion data synchronized.
+<CardGroup cols={2}>
+  <Card title="Web SDK — Spectrum (2.x)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Client SDKs overview" icon="cubes" href="/client-sdk/overview" />
+</CardGroup>
 
-Reference: [Web](/sdk-reference/web-sdk/reference) | [iOS](/sdk-reference/ios-sdk/api-reference) | [Android](/sdk-reference/android-sdk/api-reference) | [Flutter](/sdk-reference/flutter-sdk/api-reference)
+## Three integration models
 
-### Motion Server
+- **Hosted Persona:** Spatius runs speech recognition, LLM, voice synthesis, Motion Server, and the hosted web call UI. You embed an iframe or share a link—no AvatarKit SDK required.
+- **Voice Agent over RTC *(Recommended for developers)*:** Your LiveKit or Agora worker runs the conversation; the Spatius plugin sends reply audio to Motion Server, and AvatarKit renders the face inside your app. Required for **Spectrum** custom integrations and supported by **Prism**.
+- **Direct Mode *(Prism only)*:** Your client sends PCM speech audio directly to Motion Server using a backend-issued Session Token.
 
-> Cloud service provided by Spatius.
-
-- **Input**: avatar speech audio, usually the TTS output from an ASR -> LLM -> TTS pipeline.
-- **Output**: motion data, ~10–15 KB/s, much lower than a video stream.
-- **Role**: provides motion data that AvatarKit uses to animate the Avatar. **AvatarKit synchronizes audio and motion data playback, so application developers don't need to manage it.**
+Need an offline file instead of a live session? Use the asynchronous [Video API](/video/generate) to render a downloadable video.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
-  <Card title="Run the Web quickstart" icon="bolt" href="/quickstarts/web-sdk" />
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
+  <Card title="Choose how to integrate" icon="plug" href="/integrations/overview" />
 </CardGroup>

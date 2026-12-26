@@ -1,78 +1,218 @@
 ---
-title: "LiveKit Agents Integration Client"
-sidebarTitle: "Client"
-description: "Connect a Web client to a LiveKit Agents room and render the avatar."
+title: "LiveKit Web client"
+sidebarTitle: "Web client"
+description: "Connect your browser app to a LiveKit Agents room and render a Spectrum or Prism Avatar locally."
+hideFooterPagination: true
 ---
 
-## Before you start
+import WebWasm from '/snippets/web-wasm.mdx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-- Complete the [Agent setup](/livekit-agents/server).
-- Create a backend endpoint that returns a short-lived LiveKit token, server URL, and room name for the client.
-- Use the same Spatius App ID and Avatar ID as the worker. Keep the Spatius API Key on the worker.
+Connect a Web app to your LiveKit room and render the Avatar locally with AvatarKit. Complete [Agent setup](/livekit-agents/server) first so a voice worker joins the room.
 
-This packaged LiveKit client path is currently available on Web. The native RTC SDKs expose an `RTCProvider` extension point, but do not bundle a native `LiveKitProvider`.
+<BuildWithAiPrompt
+  title="Build the Web client with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — wires Vite WASM, onFirstRendering, and AvatarPlayer cleanly."
+  prompt="Connect my Web frontend to a Spatius LiveKit room using https://docs.spatius.ai/livekit-agents/client (read /llms.txt and /skill.md first). Ask me whether my Avatar ID is Prism (pin @spatius/avatarkit@1 + @spatius/avatarkit-rtc@1 with livekit-plugins-spatius) or Spectrum (@spatius/avatarkit@2 + @spatius/avatarkit-rtc@2 with custom spatius server SDK, or Hosted Persona), configure Vite with avatarkitVitePlugin(), wait for onFirstRendering before creating AvatarPlayer, and call startPublishing() only after player.connect() succeeds."
+/>
 
-## Install
+## Prerequisites
+
+- A backend endpoint returning a short-lived LiveKit `{ url, token, roomName }` (keep signing secrets and `SPATIUS_API_KEY` server-side).
+- A browser supporting `RTCRtpScriptTransform` (`typeof globalThis.RTCRtpScriptTransform !== 'undefined'`).
+
+## Install and connect
+
+<Tabs>
+<Tab title="Prism (1.x GA)">
+
+Install the Prism `1.x` packages (pin `@1`, because npm `latest` is `2.x` for Spectrum) and configure Web WASM:
 
 ```bash
-npm install @spatius/avatarkit @spatius/avatarkit-rtc livekit-client
+npm install @spatius/avatarkit@1 @spatius/avatarkit-rtc@1 livekit-client
 ```
 
-Configure your build tool to load the AvatarKit WebAssembly assets. See [Toolchain Setup](/sdk-reference/web-sdk/toolchain).
+<WebWasm />
 
-## Connect and render
+Connect from a user-gesture handler and subscribe to `conversation-state-changed`:
 
 ```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
 import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
-import { AvatarSDK, AvatarView, AvatarManager, DrivingServiceMode } from '@spatius/avatarkit'
 
-interface LiveKitSession {
-  url: string
-  token: string
-  roomName: string
-}
-
-export async function startAvatar(
+export async function startPrismAvatar(
   container: HTMLElement,
-  session: LiveKitSession,
+  appId: string,
+  avatarId: string,
+  session: { url: string; token: string; roomName: string },
 ) {
-  await AvatarSDK.initialize('your-spatius-app-id', {
-    drivingServiceMode: DrivingServiceMode.rtc,
-  })
+  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
 
-  const avatar = await AvatarManager.shared.load('your-spatius-avatar-id')
-  const avatarView = new AvatarView(avatar, container)
-  await new Promise<void>((resolve) => {
-    avatarView.onFirstRendering = resolve
-  })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    view.controller.onError = (err) => console.error(err)
 
-  const provider = new LiveKitProvider()
-  const player = new AvatarPlayer(provider, avatarView)
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('conversation-state-changed', (state) => console.log(state))
 
-  await player.connect(session)
-  await player.startPublishing()
+    await player.connect(session)
+    await player.startPublishing()
 
-  return {
-    player,
-    async dispose() {
-      await player.stopPublishing()
-      await player.disconnect()
-      avatarView.dispose()
-    },
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (err) {
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw err
   }
 }
 ```
 
-`startPublishing()` requests microphone permission, so call `startAvatar()` from a user action. Run the returned `dispose()` function when the experience ends.
+</Tab>
+<Tab title="Spectrum (2.x · Custom RTC)">
 
-The adapter creates and owns the LiveKit `Room` in this path. If your app must supply an existing room, follow the advanced `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
+<Note>
+Pair this Web client with a custom Spectrum LiveKit server built on `spatius` (`1.2.1+`) or `@spatius/server-sdk` (`1.0.1+`). Official LiveKit Agents plugin support for Spectrum is pending upstream merge—for zero-backend Spectrum launch, use [Hosted Persona](/persona/quickstart).
+</Note>
 
-To show when the Avatar is speaking, listen for `'conversation-state-changed'` on the player. AvatarKit's own conversation state callback does not fire in RTC mode. See [Conversation state](/sdk-reference/web-sdk/rtc-adapter#conversation-state).
+Install both `2.x` packages together (`2.0.0+`, npm `latest`; WebGPU recommended with built-in WebGL2 fallback):
+
+```bash
+npm install @spatius/avatarkit@2 @spatius/avatarkit-rtc@2 livekit-client
+```
+
+Register `avatarkitVitePlugin()` in `vite.config.ts` (WASM is embedded automatically in `2.x`):
+
+```typescript title="vite.config.ts"
+import { defineConfig } from 'vite'
+import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
+
+export default defineConfig({ plugins: [avatarkitVitePlugin()] })
+```
+
+Connect from a user-gesture handler and subscribe to `emotion-changed`:
+
+```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
+
+export async function startSpectrumAvatar(
+  container: HTMLElement,
+  appId: string,
+  avatarId: string,
+  session: { url: string; token: string; roomName: string },
+) {
+  await AvatarSDK.initialize(appId, { drivingServiceMode: DrivingServiceMode.rtc })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30_000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (err) => {
+        clearTimeout(timeout)
+        reject(err)
+      }
+    })
+    view.controller.onError = (err) => console.error(err)
+
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('emotion-changed', (change) => {
+      console.log(change.state, change.emotion)
+    })
+    player.on('error', (err) => console.error(err))
+
+    await player.connect(session)
+    await player.startPublishing()
+
+    return async () => {
+      try {
+        await player!.stopPublishing()
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (err) {
+    // Always release the RTC connection if mic permission or startup fails
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw err
+  }
+}
+```
+
+See the [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) reference for full callback payloads and error codes.
+
+</Tab>
+</Tabs>
+
+## Check it works
+
+1. **First frame renders:** the Avatar appears in your container before joining the room.
+2. **Worker connects:** your backend dispatches the room and your worker logs an active job.
+3. **Synced conversation:** ask a question aloud and confirm one voice reply with matching lip movements.
+
+<AccordionGroup>
+  <Accordion title="Troubleshooting common client issues">
+    | Symptom | Fix |
+    | --- | --- |
+    | `AVATAR_VERSION_MISMATCH` | Switch between Prism (`@1` + `livekit-plugins-spatius`) and Spectrum (`@2` + custom Spectrum server, or Hosted Persona) to match your Avatar ID. |
+    | Error reading `'region'` on initialize | Pass `{ drivingServiceMode: DrivingServiceMode.rtc }` as the second argument to `AvatarSDK.initialize`. |
+    | `Not connected` when publishing audio | Always `await player.connect(session)` before calling `startPublishing()`. |
+    | Avatar stays blank | Register `avatarkitVitePlugin()` (Vite) or `withAvatarkit()` (Next.js) and wait for `onFirstRendering`. |
+    | Two overlapping voices | Keep `audio_output=False` / `audioEnabled: false` on your worker so only AvatarKit plays audio. |
+    | Audio plays, lips do not move | Verify `RTCRtpScriptTransform` support in the browser. |
+  </Accordion>
+  <Accordion title="Using an existing LiveKit Room object">
+    By default, `AvatarPlayer` creates and manages its own LiveKit `Room`. If your app already manages the `Room` instance, follow the host-owned `attach()` flow in the [RTC Adapter reference](/sdk-reference/web-sdk/rtc-adapter#host-owned-rtc-clients).
+  </Accordion>
+</AccordionGroup>
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Integration demo" icon="github" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/livekit-demo" />
-  <Card title="RTC Adapter API" icon="code" href="/sdk-reference/web-sdk/rtc-adapter" />
-  <Card title="Client lifecycle" icon="arrows-rotate" href="/concepts/lifecycle" />
+  <Card title="Web SDK — Spectrum (2.x)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Lifecycle & state" icon="arrows-spin" href="/concepts/lifecycle" />
+  <Card title="Go-live checklist" icon="circle-check" href="/production/checklist" />
 </CardGroup>

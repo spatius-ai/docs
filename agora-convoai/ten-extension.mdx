@@ -1,14 +1,22 @@
 ---
 title: "TEN Framework Extension"
-sidebarTitle: "TEN Extension"
-description: "Configure spatius_avatar_python in a TEN Framework graph."
+description: "Configure spatius_avatar_python for Prism Avatars in a TEN Framework graph over Agora."
+sidebarTitle: "TEN server"
 ---
 
-## Configure
+## Before you start
 
-Get the App ID and API Key from [Apps](https://app.spatius.ai/apps) (**Developer → API Key**) and the Avatar ID from the [Avatar Library](https://app.spatius.ai/avatars/library). Keep the Spatius API Key and Agora App Certificate in the TEN environment.
+Use this backend after your TEN voice agent answers in its Agora channel. For a managed Convo AI agent (Prism), use the [Convo AI provider](/agora-convoai/convo-ai-agent).
 
-```json
+<Note>
+**Using a Spectrum Avatar?** Official TEN Framework extension support for Spectrum is pending upstream merge. For zero-backend Spectrum launch, use [Hosted Persona](/persona/quickstart). To drive a Spectrum Avatar over Agora from your own Python backend today, install published `spatius` (`1.2.1+`) from PyPI, create `session = spatius.new_spectrum_session(avatar_id=..., app_id=..., api_key=..., transport=spatius.AgoraTransportConfig(channel_name, token, uid))` (synchronous), call `await session.init()` and `await session.start()`, then `await session.begin_reply(emotion)` before `await session.send_audio(pcm, end=...)`, and render on Web with [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum).
+</Note>
+
+Prepare your [Spatius credentials](/credentials#spatius-studio) plus your Agora App ID and App Certificate. Keep `SPATIUS_API_KEY` and `AGORA_APP_CERTIFICATE` on the server only.
+
+## Configure `spatius_avatar_python`
+
+```json title="property.json (params)"
 {
   "params": {
     "spatius_api_key": "${env:SPATIUS_API_KEY|}",
@@ -26,11 +34,13 @@ Get the App ID and API Key from [Apps](https://app.spatius.ai/apps) (**Developer
 }
 ```
 
-Provide either `agora_token` or `agora_appcert`. Keep the App Certificate on the backend, give the avatar publisher its own UID, and match `sample_rate` to the TTS output. See [Regions](/api-reference/regions) for optional region values.
+Provide either `agora_token` or `agora_appcert`, give the avatar publisher its own UID distinct from the user and agent, and match `sample_rate` to your TTS output. See [Regions](/api-reference/overview#available-regions) for optional region settings.
+
+If you sign `agora_token` yourself, grant the Avatar publisher channel access and audio and video publishing. Only the [negotiating Spectrum client](/sdk-reference/web-sdk/spectrum#agora) needs `PublishDataStream` for negotiation.
 
 ## Wire the graph
 
-Place `spatius_avatar_python` after the component that produces final avatar speech audio.
+Place `spatius_avatar_python` after the component that produces final avatar speech audio:
 
 | TEN input | Purpose |
 | --- | --- |
@@ -38,11 +48,9 @@ Place `spatius_avatar_python` after the component that produces final avatar spe
 | `data_in: tts_audio_end` | Marks the end of the current response. |
 | `cmd_in: flush` | Interrupts the current response. |
 
-The extension and every client must join the same Agora channel. Give the avatar publisher, conversational agent, and each client a different UID. Generate client RTC tokens on your backend; never put the Agora App Certificate in the app.
-
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Client" icon="globe" href="/agora-convoai/client" />
-  <Card title="Audio" icon="waveform" href="/concepts/audio" />
+  <Card title="Agora client" icon="globe" href="/agora-convoai/client" />
+  <Card title="Hosted Persona" icon="user" href="/persona/quickstart" />
 </CardGroup>

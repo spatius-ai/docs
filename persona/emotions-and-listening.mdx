@@ -1,0 +1,85 @@
+---
+title: "Emotions and listening"
+sidebarTitle: "Emotions & listening"
+description: "Preview Spectrum's five official emotions and automatic listening animations, and enable them in Studio or custom RTC integrations."
+---
+
+import { SpectrumBehaviorGallery } from '/snippets/spectrum-behavior-gallery.jsx';
+
+**Spectrum** Avatars go beyond lip sync with **5 official emotions** (**Neutral**, **Happy**, **Sad**, **Angry**, **Surprised**) and **10+ automatic idle and listening animations**—included at no extra credit fee.
+
+## Interactive previews
+
+Select any row below to watch a silent looping demo.
+
+<SpectrumBehaviorGallery />
+
+## Use in Studio *(Hosted Persona · Recommended)*
+
+No code is needed when Spatius runs the conversation—Hosted Persona handles emotion selection, listening, and voice pacing end to end:
+
+1. Select a **[Spectrum](/avatars/generations)** Avatar in **Build → Avatar** and turn on **Intelligence**.
+2. Under **Emotions**, toggle any combination of **Happy**, **Sad**, **Angry**, and **Surprised** (**Neutral** stays active as the default fallback).
+3. Keep **Listening** on so the Avatar nods and responds naturally while visitors speak.
+4. Click **Publish** and test via [Share link](/persona/share-link) or [Web embed](/persona/web-embed).
+
+<span id="custom-emotions-in-livekit-agents" />
+
+## Use in custom RTC servers
+
+Official LiveKit Agents and TEN Framework plugins for Spectrum are pending upstream release. For turnkey emotions and listening today, use **Hosted Persona** above.
+
+If you run your own RTC backend with the published Python `spatius` (`1.2.1+`) or Node.js `@spatius/server-sdk` (`1.0.1+`) SDKs, read supported labels from the session's `available_emotions` / `availableEmotions` and call `begin_reply(emotion)` before sending each reply's speech audio.
+
+<Note>
+**Runtime emotion strings:** Always read `available_emotions` (Python) or `availableEmotions` (Node.js) rather than hardcoding UI display names—current Spectrum Avatars use exact runtime strings `neutral`, `happy`, `sad`, `anger`, and `surprise`.
+</Note>
+
+<AccordionGroup>
+  <Accordion title="Best practice: dynamic LLM emotions with zero extra turns">
+    Avoid adding a separate LLM function-calling roundtrip for emotions—it adds latency and often causes neutral-only replies. Want turnkey emotion orchestration with no parsing code? Use [Hosted Persona](/persona/quickstart).
+
+    In a custom RTC server, attach emotions in a single LLM turn:
+    - **Prefix & strip cleanly:** ask the LLM to prepend one lightweight emotion marker (such as `[happy]` or a single emoji) and strip that prefix from **both** the TTS text stream and client-facing captions before forwarding.
+    - **Bind before speech audio starts:** validate the parsed label against `available_emotions` / `availableEmotions` (defaulting to `neutral` if missing or unrecognized) and call `begin_reply(label)` before streaming audio for that reply.
+    - **Keep voice and face aligned:** one emotion applies to the whole reply segment (no mid-sentence switching via streaming TTS tags); match TTS prosody to the chosen expression.
+  </Accordion>
+</AccordionGroup>
+
+## Sync client UI state *(Web SDK `2.x`)*
+
+Subscribe to `emotion-changed` on `AvatarPlayer` to observe the live `idle` / `speaking` state and active emotion:
+
+```typescript
+player.on('emotion-changed', (change) => {
+  console.log(change.state, change.emotion)
+})
+```
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Can the Avatar change emotions mid-sentence?">
+    No. Each emotion applies to the next spoken audio segment. Once that segment ends, the agent can choose a new emotion for the following reply.
+  </Accordion>
+  <Accordion title="What happens if the user interrupts a reply?">
+    The Avatar returns smoothly to idle, and the interrupted emotion never carries over to the next turn.
+  </Accordion>
+  <Accordion title="Does typing a text message trigger listening animations?">
+    No. Listening animations respond only to visitor voice input. Text turns go straight to the spoken reply.
+  </Accordion>
+  <Accordion title="Do cloned voices work with Spectrum emotions?">
+    Yes. Facial emotions stay fully active with cloned voices, though vocal prosody may remain steadier than with official preset voices.
+  </Accordion>
+  <Accordion title="Can I adjust emotion intensity or trigger individual idle gestures?">
+    Not in this release. Spatius exposes the five official emotions and a listening on/off toggle; idle choreography and transitions run automatically.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Persona quickstart" icon="bolt" href="/persona/quickstart" />
+  <Card title="Web SDK — Spectrum (2.x)" icon="globe" href="/sdk-reference/web-sdk/spectrum" />
+  <Card title="Spectrum vs Prism" icon="layer-group" href="/avatars/generations" />
+</CardGroup>
