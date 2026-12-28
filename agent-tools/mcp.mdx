@@ -12,7 +12,7 @@ contextual:
     - grok
 ---
 
-Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. Configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
+Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. To call tools, configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
 
 <Note>
 Use `mcp.spatius.ai/mcp` for ten reads and two creation tools. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
@@ -23,7 +23,7 @@ Use `mcp.spatius.ai/mcp` for ten reads and two creation tools. The documentation
 Create a dedicated application in [Spatius Studio](https://app.spatius.ai) so you can rotate its key independently. Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` from that same application in the trusted environment that launches your MCP client.
 
 <Warning>
-If credentials are missing, ask the user to set the variables locally. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
+If credentials are missing, ask the user to set the variables locally before calling a tool. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
 </Warning>
 
 ## Connect a client
@@ -80,7 +80,7 @@ Choose your client, then [verify read access](#verify-read-access). Review what 
     ```
   </Tab>
   <Tab title="Other clients">
-    Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. Have your client inject exactly one of these formats on every request.
+    Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. For authenticated requests, use exactly one of these formats.
 
     | Format | HTTP headers |
     | --- | --- |
@@ -110,7 +110,13 @@ npx skills add https://docs.spatius.ai
 
 ## Verify read access
 
-Restart your client and call `spatius_video_list` with `{"pageSize": 1}`. Initialization and `tools/list` check the credential format only. They cannot verify the App ID and key pair, quota, or account access.
+You can complete the handshake (`initialize` and `notifications/initialized`), list tools (`tools/list`) and check connectivity (`ping`) without credentials. The server handles these requests locally. It makes no calls to the Spatius API and does not verify account access or quota.
+
+During discovery, the server checks only the format of any credentials you send. It returns HTTP 401 for credentials in the query string or for incomplete, mixed or malformed authentication headers.
+
+All other methods, including every `tools/call`, require valid credentials. Without them, these requests return HTTP 401.
+
+To verify your App ID and API key, you need a successful read-only tool call. Restart your client and call `spatius_video_list` with `{"pageSize": 1}`.
 
 On success, `result.isError` is `false`. Check `result.structuredContent.pagination` and, if present, `result.structuredContent.jobs`. An empty page can still mean success. If `result.isError` is `true`, [check the tool error](#tool-errors).
 
