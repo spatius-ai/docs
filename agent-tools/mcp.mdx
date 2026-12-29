@@ -12,7 +12,7 @@ contextual:
     - grok
 ---
 
-Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. Configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
+Connect your agent to the hosted Spatius MCP Server at `https://mcp.spatius.ai/mcp` over Streamable HTTP. To call tools, configure your App ID and API key manually in HTTP headers. The server does not support browser sign-in (OAuth) or dynamic client registration (DCR).
 
 <Note>
 Use `mcp.spatius.ai/mcp` for ten reads and two creation tools. The documentation site's connection shortcuts install a separate server at `docs.spatius.ai/mcp` for documentation tools.
@@ -23,7 +23,7 @@ Use `mcp.spatius.ai/mcp` for ten reads and two creation tools. The documentation
 Create a dedicated application in [Spatius Studio](https://app.spatius.ai) so you can rotate its key independently. Set `SPATIUS_APP_ID` and `SPATIUS_API_KEY` from that same application in the trusted environment that launches your MCP client.
 
 <Warning>
-If credentials are missing, ask the user to set the variables locally. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
+If credentials are missing, ask the user to set the variables locally before calling a tool. Never ask for keys in chat. Keep secrets out of URLs, prompts, tool arguments, source control, and client-side code.
 </Warning>
 
 ## Connect a client
@@ -80,7 +80,7 @@ Choose your client, then [verify read access](#verify-read-access). Review what 
     ```
   </Tab>
   <Tab title="Other clients">
-    Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. Have your client inject exactly one of these formats on every request.
+    Choose **Streamable HTTP**. Send `POST` requests directly to `https://mcp.spatius.ai/mcp` without redirects. For authenticated requests, use exactly one of these formats.
 
     | Format | HTTP headers |
     | --- | --- |
@@ -110,7 +110,13 @@ npx skills add https://docs.spatius.ai
 
 ## Verify read access
 
-Restart your client and call `spatius_video_list` with `{"pageSize": 1}`. Initialization and `tools/list` check the credential format only. They cannot verify the App ID and key pair, quota, or account access.
+You can complete the handshake (`initialize` and `notifications/initialized`), list tools (`tools/list`) and check connectivity (`ping`) without credentials. The server handles these requests locally. It makes no calls to the Spatius API and does not verify account access or quota.
+
+During discovery, the server checks only the format of any credentials you send. It returns HTTP 401 for credentials in the query string or for incomplete, mixed or malformed authentication headers.
+
+All other methods, including every `tools/call`, require valid credentials. Without them, these requests return HTTP 401.
+
+To verify your App ID and API key, you need a successful read-only tool call. Restart your client and call `spatius_video_list` with `{"pageSize": 1}`.
 
 On success, `result.isError` is `false`. Check `result.structuredContent.pagination` and, if present, `result.structuredContent.jobs`. An empty page can still mean success. If `result.isError` is `true`, [check the tool error](#tool-errors).
 
@@ -169,8 +175,8 @@ Link to the official video pricing page and wait for my explicit approval before
 Get explicit human approval before creating a video or Avatar. The MCP server does not enforce this step. Never resubmit a creation request automatically.
 </Warning>
 
-- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/video-generation). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
-- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/custom-avatar-creation). An accepted request reserves quota.
+- **Videos** — `spatius_video_create` is available by default, subject to your plan, balance, and account restrictions. You do not need Avatar creation access. Check [video generation pricing](/pricing/overview#video-generation-pricing). Before asking for approval, save a UUID as `requestId` with the original request body. This key is optional. MCP neither generates nor returns it. Without it, every submission creates a new request.
+- **Custom Avatars** — Only `spatius_avatar_create` requires a [separate access application](https://app.spatius.ai/feedback/create). Confirm image rights and check [Avatar Creation pricing](/pricing/overview#custom-avatar-creation-pricing). An accepted request reserves quota.
 
 ### Choose a Prism Avatar for video
 
@@ -205,7 +211,7 @@ All reads require App credentials. Apps on the same account share custom assets,
 
 For older video jobs, `source` can be an empty string or absent in both list and detail responses. Billing fields can also be absent.
 
-Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-a-video-job). Refreshing links does not extend `job.expiresAt`.
+Download the file at `videoUrl` without App credentials. Transparent videos use WebM. Other videos use MP4. For the transparent HEVC MP4, read `hevcVideoUrl` from the [REST job detail](/api-reference/video-jobs/get-video-job). Refreshing links does not extend `job.expiresAt`.
 
 ### Creation
 
@@ -262,5 +268,5 @@ A successful read can return `job.status` of `failed`. Check `job.error` for `co
 
 Check existing jobs before considering any retry, including after a timeout. Never assume a missing list entry rules out a submission.
 
-- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/api-reference/video-generation#access-and-safe-retries).
+- **Video** — Check `spatius_video_list` and follow an existing job with `spatius_video_get`. The list cannot search or deduplicate by `requestId`. If you lack the original key or body, stop and contact support. If the outcome remains uncertain and you have both, get explicit confirmation before [retrying with the original key and identical body](/video/generate).
 - **Avatar** — Check `spatius_avatar_job_list` and follow an existing job with `spatius_avatar_job_get`. Avatar creation has no retry key. Reconcile the outcome manually and contact support if it remains unclear.

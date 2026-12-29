@@ -8,7 +8,9 @@
     "check": "pnpm run check:spell && pnpm run check:grammar && pnpm run check:links",
     "check:spell": "cspell --config ./cspell.config.yaml --no-progress --show-suggestions \"**/*.{md,mdx}\"",
     "check:grammar": "node node_modules/@vvago/vale/index.js && node_modules/@vvago/vale/bin/vale --version && node_modules/@vvago/vale/bin/vale sync && node_modules/@vvago/vale/bin/vale --glob='*.{md,mdx}' .",
-    "check:links": "mint broken-links"
+    "check:links": "mint broken-links",
+    "eval:dry-run": "node eval/run-eval.mjs --suite t6 --dry-run",
+    "eval:t6": "node eval/run-eval.mjs --suite t6"
   },
   "devDependencies": {
     "@vvago/vale": "3.12.0",

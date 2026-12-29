@@ -1,0 +1,74 @@
+---
+title: "Templates and scaffolding"
+description: "Embed a ready-made talking Avatar on a website or generate a project for your own LiveKit or Agora app."
+sidebarTitle: "Templates"
+---
+
+## What you'll build
+
+For a website, choose a template that already does the job you want. For a custom voice app, use `create-spatius-app` to generate the Web client, API, and provider setup.
+
+## Before you start
+
+**All nine templates** require your Spatius App ID and server-side API Key ([Spatius credentials](/credentials#spatius-studio)) plus a WebGPU or WebGL2 browser—**whether you run locally or deploy to Cloudflare**. For local development, install Node.js 20.3 or newer and put your Spatius credentials in the local server environment. For one-click deployment, use a Cloudflare account and store those same credentials as Worker secrets. The templates can use starter minutes for speech and replies, or your own server-side `OPENAI_API_KEY`. For voice input, allow microphone access.
+
+**The generator** needs Node.js 22.12 or newer and a Spatius Studio account. Prepare LiveKit credentials and Python 3.11–3.14, or prepare Agora credentials. It creates the project locally and includes a deployment guide. [Generator README](https://github.com/spatius-ai/create-spatius-app)
+
+Each of these nine templates supports one-click deployment to Cloudflare.
+
+<CardGroup cols={2}>
+  <Card title="Welcome" icon="hand" href="https://github.com/spatius-ai/welcome#setup-and-local-development">Ask about your business and see the page that supports the spoken answer.</Card>
+  <Card title="Language partner" icon="language" href="https://github.com/spatius-ai/language-partner">Practice a conversation in another language and review corrections.</Card>
+  <Card title="Homework tutor" icon="graduation-cap" href="https://github.com/spatius-ai/homework-tutor">Type a problem or photograph it with a camera and work through it on a whiteboard.</Card>
+  <Card title="Course presenter" icon="chalkboard-user" href="https://github.com/spatius-ai/course-presenter">Follow a narrated PDF slide deck and ask questions about the lesson.</Card>
+  <Card title="Sales role-play" icon="handshake" href="https://github.com/spatius-ai/sales-roleplay">Practice responding to a buyer's objections before a sales call.</Card>
+  <Card title="Sales expert" icon="briefcase" href="https://github.com/spatius-ai/sales-expert">Talk to a buyer and invite a second Avatar to answer technical questions.</Card>
+  <Card title="Interview practice" icon="user-tie" href="https://github.com/spatius-ai/interview-practice">Rehearse an interview for a job description and get feedback on answers.</Card>
+  <Card title="New hire onboarding" icon="user-plus" href="https://github.com/spatius-ai/new-hire-onboarding">Ask about the employee handbook and find the colleague who can help.</Card>
+  <Card title="Meet the CEO" icon="building" href="https://github.com/spatius-ai/meet-the-ceo">Receive a personal welcome and ask how your role fits the company's story.</Card>
+</CardGroup>
+
+## Steps
+
+### Embed a template on a website
+
+1. Open the repository for your chosen template and select **Deploy to Cloudflare** in its README. Follow the deployment flow and configure the Spatius credentials as Worker secrets.
+2. Open the deployed page. Try it there before embedding it. For example, in **Language partner**, choose a language and a setting, select **Start talking**, and speak or type.
+3. If your site editor accepts an HTML embed block, paste the snippet from that template's README. For Language partner, replace `YOUR-PARTNER-ADDRESS` with the host you just deployed:
+
+```html
+<script src="https://YOUR-PARTNER-ADDRESS/embed.js" data-lang="fr" data-scene="hotel" async></script>
+```
+
+**Welcome** uses a different embedding method. Serve its stylesheet, script, assets, and `/api` routes on the same origin as the page. Follow its instructions under “Put it on your own website.”
+
+### Generate a project for custom development
+
+Generate the project with `create-spatius-app@0.1.7` (requires Node.js 22.12+ and npm 11+, or `pnpm` / `bun`). Copying the template directory skips the generator setup. The first dependency installation can take several minutes. Let it finish. If your tool times out, increase its time limit and rerun the install in the generated directory.
+
+```sh
+npx create-spatius-app@0.1.7 my-app
+cd my-app
+npm run dev
+```
+
+Select **npm** (11+) or **pnpm** for these commands. Choose the provider you already have, install the dependencies, and configure credentials when prompted. The terminal prints the local URL. For LiveKit the same command starts the Python worker. The generated `DEPLOYMENT.md` covers hosting when you are ready. [Generator release](https://github.com/spatius-ai/create-spatius-app/tree/v0.1.7)
+
+## Check it works
+
+Open the deployed template or local app and ask a question aloud. Look for an answer relevant to the question, audible speech, and matching mouth movements. If you embedded a template, repeat the check on the host page.
+
+## Troubleshooting
+
+| Symptom | What to check | How to fix it |
+| --- | --- | --- |
+| The standalone page works but its widget is missing | In the host page's Network panel, check which host serves the script, assets, and API. | Use that template's embed snippet. For Welcome, serve the page and its API together. |
+| The template asks for a key after earlier conversations worked | Check whether its starter minutes have run out. | Configure your OpenAI key on the server and restart or redeploy the template. |
+| The generated app opens but the agent never joins | Check the generated terminal output and the provider credentials. | Run `npx create-spatius-app setup . --interactive` in the project and restart the dev command. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Your first Web conversation" icon="microphone" href="/livekit-agents/quickstart" />
+  <Card title="Build with AI" icon="wand-magic-sparkles" href="/resources/build-with-ai" />
+</CardGroup>

@@ -1,0 +1,203 @@
+---
+title: "Web SDK — Spectrum (2.x)"
+sidebarTitle: "Spectrum (2.x)"
+description: "API reference for @spatius/avatarkit@2 and @spatius/avatarkit-rtc@2: WebGPU/WebGL2 rendering, emotions, listening, and RTC events."
+---
+
+Use the paired **`2.x`** Web packages (`2.0.0+`, npm `latest`) to render **Spectrum** Avatars over RTC (LiveKit, Agora, or TRTC) with five official emotions and automatic listening animations.
+
+<Note>
+Always install `@spatius/avatarkit@2` and `@spatius/avatarkit-rtc@2` together—never mix `2.x` with Prism `1.x`. Version `2.x` requires **Spectrum** Avatar assets; keep `@spatius/avatarkit@1` and `@spatius/avatarkit-rtc@1` for Prism Avatars. Spectrum supports **RTC Mode only** (no Direct Mode) on Web today.
+</Note>
+
+## Installation & build setup
+
+```bash
+npm install @spatius/avatarkit@2 @spatius/avatarkit-rtc@2 livekit-client
+```
+
+- **Browser runtime:** **WebGPU** over HTTPS or `localhost` is recommended for best performance; `@spatius/avatarkit@2` (`2.0.0+`) also includes a built-in **WebGL2** fallback.
+- **Embedded WASM:** Renderer WebAssembly is bundled automatically—register the Vite plugin from `@spatius/avatarkit/vite` (no manual `.wasm` file copy required):
+
+```typescript title="vite.config.ts"
+import { defineConfig } from 'vite'
+import { avatarkitVitePlugin } from '@spatius/avatarkit/vite'
+
+export default defineConfig({ plugins: [avatarkitVitePlugin()] })
+```
+
+Check [Packages & releases](/resources/versions#official-package-registries) for published npm releases.
+
+## RTC permissions for voice calls
+
+When upgrading from Prism, check the **client token** first. `@spatius/avatarkit-rtc@2` (`2.0.0+`) negotiates Spectrum protocols automatically and requires the client capability below. The Avatar publisher and voice agent need no additional grants for negotiation.
+
+Use separate identities for the server-side **Avatar publisher**, the **client** running the Web SDK, and the **voice agent**. The agent keeps its own credentials. Send only the client's token to the browser.
+
+“Yes” means the voice call needs the capability. A dash means Spatius does not require it. Add permissions separately for app features such as text chat.
+
+### LiveKit
+
+| Grant | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| `roomJoin` for the target room | Yes | Yes | Yes |
+| `canSubscribe` | — | Yes | Yes |
+| `canPublish` | Yes | Yes | Yes |
+| `canPublishSources` | Microphone, camera | Microphone | Microphone |
+| `canPublishData` | Yes | — | — |
+| `canUpdateOwnMetadata` | — | — | **Yes** |
+
+The LiveKit Agents plugin signs the Avatar publisher token. It sets `lk.publish_on_behalf` at signing time and uses data publishing for playback RPCs. The publisher reads client attributes without subscribing to media.
+
+<span id="livekit-viewer-token-grant" />
+
+The Spectrum client writes `spatius.rx_protocols` on its own participant. `canPublishData` cannot replace `canUpdateOwnMetadata`. Apply this grant to the [client token](/livekit-agents/server#4-sign-the-room-token-and-dispatch-the-agent):
+
+```typescript
+import { TrackSource } from 'livekit-server-sdk'
+
+token.addGrant({
+  room,
+  roomJoin: true,
+  canPublish: true,
+  canPublishSources: [TrackSource.MICROPHONE],
+  canSubscribe: true,
+  canPublishData: false,
+  canUpdateOwnMetadata: true,
+})
+```
+
+### Agora
+
+| RTC privilege | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| `JoinChannel` (1) | Yes | Yes | Yes |
+| `PublishAudioStream` (2) | Yes | Yes | Yes |
+| `PublishVideoStream` (3) | Yes | — | — |
+| `PublishDataStream` (4) | — | — | **Yes** |
+
+The Spectrum client announces its protocols with `sendStreamMessage`. A standard Agora Publisher token already covers this. If you customize privileges, grant the client data publishing explicitly. Microphone access alone does not guarantee it.
+
+The Avatar publisher receives the announcement and sends motion data as video SEI. If you supply your own [TEN token](/agora-convoai/ten-extension), scope it to the Avatar UID and channel. A generated Publisher token may also allow data publishing.
+
+### Tencent Cloud TRTC
+
+For an existing TRTC integration, check the room mode and role. These are capabilities, not individual `UserSig` fields.
+
+| Capability | Publisher, both models | Prism client | Spectrum client |
+| --- | :---: | :---: | :---: |
+| Join with a valid `UserSig` | Yes | Yes | Yes |
+| Publish audio | Yes | Yes | Yes |
+| Publish video | Yes | — | — |
+| Receive audio and video | — | Yes | Yes |
+| Send custom messages | — | — | **Yes** |
+
+The Web adapter uses RTC mode when it creates the connection. If you attach a live streaming client, use the anchor role. An audience member cannot send the `sendCustomMessage` announcement, even if they can receive the Avatar stream.
+
+## Connect an `AvatarPlayer`
+
+Follow `initialize` → `load` → wait for `onFirstRendering` → `connect`. Pair this client with a matching Spectrum server session (`spatius` `1.2.1+` or `@spatius/server-sdk` `1.0.1+`).
+
+```typescript
+import {
+  AvatarManager,
+  AvatarSDK,
+  AvatarView,
+  DrivingServiceMode,
+} from '@spatius/avatarkit'
+import { AvatarPlayer, LiveKitProvider } from '@spatius/avatarkit-rtc'
+
+export async function connectSpectrumAvatar(
+  container: HTMLElement,
+  appId: string,
+  avatarId: string,
+  connection: { url: string; token: string; roomName: string },
+) {
+  await AvatarSDK.initialize(appId, {
+    drivingServiceMode: DrivingServiceMode.rtc,
+  })
+  const avatar = await AvatarManager.shared.load(avatarId)
+  const view = new AvatarView(avatar, container)
+  let player: AvatarPlayer | undefined
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Avatar render timeout')), 30000)
+      view.onFirstRendering = () => {
+        clearTimeout(timeout)
+        resolve()
+      }
+      view.controller.onError = (error) => {
+        clearTimeout(timeout)
+        reject(error)
+      }
+    })
+    view.controller.onError = (error) => console.error(error)
+    player = new AvatarPlayer(new LiveKitProvider(), view)
+    player.on('error', (error) => console.error(error))
+    player.on('emotion-changed', (change) => {
+      console.log(change.state, change.emotion, change.reqId, change.conversationId)
+    })
+    await player.connect(connection)
+    return async () => {
+      try {
+        await player!.disconnect()
+      } finally {
+        view.dispose()
+      }
+    }
+  } catch (error) {
+    try {
+      await player?.disconnect()
+    } finally {
+      view.dispose()
+    }
+    throw error
+  }
+}
+```
+
+Call `await player.startPublishing()` only **after** `await player.connect(connection)` succeeds. Do not call `controller.start()` or `controller.send()` in RTC Mode.
+
+## Events & callbacks
+
+```typescript
+player.on('emotion-changed', (change) => {
+  // state: 'idle' | 'speaking'; transitions report 'idle'
+  console.log(change.state, change.emotion, change.reqId, change.conversationId)
+})
+player.on('conversation-updated', (update) => {
+  console.log(update.event.type, update.reqId, update.connectionId, update.revision)
+})
+player.on('stalled', (context) => {
+  console.log(context.reqId, context.conversationId)
+})
+```
+
+| Event | Payload & behavior |
+| --- | --- |
+| `emotion-changed` | `{ state, emotion, reqId, conversationId }`. Active displayed emotion (`neutral`, `happy`, `sad`, `anger`, `surprise`) and `'idle' \| 'speaking'` state. Replaces Prism `1.x` `conversation-state-changed`. |
+| `conversation-updated` | `{ event, reqId, conversationId, connectionId, revision }`. Accepted server control signal. |
+| `stalled` | `{ reqId, conversationId }`. Motion data delivery stalled. |
+| `error` | Connection, asset, or playback error. |
+
+Remove listeners with `player.off(event, handler)`. Note that `reqId` and `conversationId` are independent (nullable) identifiers—do not use them for billing or reply-completion correlation.
+
+## Protocol negotiation errors
+
+`@spatius/avatarkit-rtc@2` (`2.0.0+`) emits these errors if client permissions or server negotiation fail:
+
+| Error code | Cause | Fix |
+| --- | --- | --- |
+| `LIVEKIT_METADATA_PERMISSION_REQUIRED` | Viewer JWT lacks `canUpdateOwnMetadata: true`. | Re-issue token with `canUpdateOwnMetadata: true`. |
+| `LIVEKIT_ATTRIBUTE_WRITE_FAILED` | Writing `spatius.rx_protocols` attribute failed. | Verify room connectivity and token grants, then reconnect. |
+| `PROTOCOL_ANNOUNCEMENT_FAILED` | The client could not send its declaration. | Check Agora data publishing or the TRTC role and room connectivity. |
+| `UNSUPPORTED_PROTOCOL` | Client and server protocol versions do not overlap. | Verify that both ends support the same Spectrum protocol. |
+| `PROTOCOL_INFO_TIMEOUT` | No valid protocol selection arrived within 3 seconds. | Confirm your server started a Spectrum session in the same room. |
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Hosted Persona" icon="user" href="/persona/quickstart" />
+  <Card title="Client errors" icon="triangle-exclamation" href="/resources/client-error" />
+</CardGroup>

@@ -1,0 +1,128 @@
+---
+title: "Example projects"
+description: "Run a scenario on Web, iOS, or Android, or find the integration project that matches your voice agent."
+---
+
+Starting from scratch? Use the Web starter for one local development command, or pick a [deployable template](/resources/templates) for a specific use case. The projects below demonstrate separate integration and scenario setups.
+
+<span id="scenario-quickstarts" />
+
+## Scenario demos
+
+Run the classroom, live room, bank support, or companion scene with the shared demo backend. This walkthrough includes Web instructions and links to both native Agora clients.
+
+## What you'll build
+
+Choose one of four scenes in the scenario demo and talk to its Avatar. All three clients use the same local Python backend. Pick the client you want to run. [Scene descriptions and source](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a)
+
+| Client | Voice integration | Instructions |
+| --- | --- | --- |
+| Web | LiveKit Agents Integration or Agora Convo AI Integration | Follow the Web steps below. |
+| iOS | Agora Convo AI Integration | [Run the iOS demo](/agora-convoai/mobile-demos#ios-demo) |
+| Android | Agora Convo AI Integration | [Run the Android demo](/agora-convoai/mobile-demos#android-demo) |
+
+<span id="start-a-new-app" />
+
+To build your own Web app from an empty directory, follow the [LiveKit quickstart](/livekit-agents/quickstart).
+
+<span id="prerequisites" />
+
+## Before you start
+
+For the Web demo, install Node.js 22.12 or later, pnpm, and Python 3.
+
+### Get your credentials
+
+Prepare your [Spatius credentials](/credentials#spatius-studio) and the credentials for one voice provider.
+
+- **LiveKit.** Prepare your LiveKit credentials. In your browser console, check that `typeof globalThis.RTCRtpScriptTransform !== 'undefined'` returns `true` before using the RTC Adapter.
+- **Agora.** Prepare your Agora credentials, including the published agent's Pipeline ID.
+
+Keep the Spatius API Key, LiveKit signing credentials, and Agora App Certificate on the backend. The browser receives client-safe IDs and short-lived RTC credentials.
+
+<span id="run-it" />
+<span id="run-an-existing-scene-instead" />
+
+## Steps
+
+### Start the scenario backend
+
+From the directory where you keep projects, check out the demo and install its backend dependencies.
+
+```sh
+git clone https://github.com/spatius-ai/spatius-scenario-demo.git
+cd spatius-scenario-demo
+git checkout 81dcff4af275f84f326f7494df601ba55723bd7a
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+In `backend/.env` set `SPATIUS_APP_ID` and `SPATIUS_API_KEY`. For `TRANSPORT=livekit` set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. The backend includes the worker and uses LiveKit Inference. For `TRANSPORT=agora` set `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` for your project, and `AGORA_PIPELINE_ID` for the agent published in it. Match its ASR settings and TTS sample rate to the backend. [Scenario backend setup](https://github.com/spatius-ai/spatius-scenario-demo/tree/81dcff4af275f84f326f7494df601ba55723bd7a/backend)
+
+Run `python server.py` in the backend terminal. It listens on port `8787`.
+
+### Open the Web client
+
+In a second terminal, from the repository root:
+
+```sh
+cd web
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open `http://localhost:5180/spatius-scenario-demo/`, confirm the backend configuration, and choose **Bank support**.
+
+<Warning>
+The scenario backend accepts unauthenticated session requests. For local testing, configure its listener for `127.0.0.1` only. Require user authentication before exposing its endpoints.
+</Warning>
+
+## Check it works
+
+| Checkpoint | What to look for |
+| --- | --- |
+| 1. Page opens | The Web client shows the scene picker. |
+| 2. Client joins | Start a conversation. Look for the browser participant in the LiveKit room or the client UID in the Agora channel. |
+| 3. Agent takes the session | Wait for the LiveKit agent's `ready` signal or the Agora agent UID to join the channel. |
+| 4. Avatar appears | You can see the first rendered frame in the app. |
+| 5. First reply | Enable the microphone and ask “Can you hear me?” Hear an answer to your question and watch the mouth move with that answer. |
+
+## Troubleshooting
+
+| Symptom | Confirm and fix |
+| --- | --- |
+| LiveKit Agent Console or Playground shows a black screen | Those viewers display the carrier video track. Open the app with AvatarKit and its RTC Adapter to see the Avatar. |
+| The browser joins but nobody answers | Check the room name in the worker log and whether the microphone is publishing. Use the same LiveKit project and dispatch name on both sides. The scenario backend starts its own worker. |
+| The app opens but the Avatar never appears | Check `RTCRtpScriptTransform` on LiveKit. In the Network panel open the requested `.wasm` file. It must return `200` and `application/wasm`. Restore the [build tool setup](/sdk-reference/web-sdk/toolchain) and reload. |
+
+## Integration demos
+
+<Card
+  title="spatius-ai/spatius-integration-demo"
+  icon="github"
+  href="https://github.com/spatius-ai/spatius-integration-demo"
+  horizontal
+>
+  Runnable servers and clients for every integration path.
+</Card>
+
+<CardGroup cols={2}>
+  <Card title="Direct Mode Web" icon="book-open" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/web/reference">React, Vue, vanilla, and Next.js Web clients.</Card>
+  <Card title="Direct Mode iOS" icon="apple" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/ios">Native iOS Direct Mode client example.</Card>
+  <Card title="Direct Mode Android" icon="android" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/android">Native Android Direct Mode client example.</Card>
+  <Card title="Direct Mode Flutter" icon="mobile" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/direct-mode/clients/flutter">Flutter Direct Mode client example.</Card>
+  <Card title="LiveKit Agent quickstart" icon="book-open" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agent-quickstart">Separate Gemini worker and LiveKit client demo.</Card>
+  <Card title="LiveKit Web reference" icon="book-open" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/platform-integrations/livekit-agents-demo/livekit-agents-reference-demo">Full Web client alongside its LiveKit worker.</Card>
+  <Card title="LiveKit RTC clients and server" icon="book-open" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/livekit-demo">End-to-end LiveKit room backend and Web client.</Card>
+  <Card title="Agora Convo AI clients" icon="book-open" href="https://github.com/spatius-ai/spatius-integration-demo/tree/main/agora-demo">Web, iOS, and Android RTC clients for Agora.</Card>
+</CardGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Your first Web conversation" icon="microphone" href="/livekit-agents/quickstart" />
+  <Card title="Production checklist" icon="clipboard-check" href="/production/checklist" />
+</CardGroup>

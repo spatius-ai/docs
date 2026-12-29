@@ -1,0 +1,37 @@
+---
+title: "What is a Persona"
+sidebarTitle: "What is a Persona"
+description: "How a hosted Persona combines an Avatar, managed Intelligence, and a Background into a publishable Web experience."
+---
+
+import { PersonaArchitectureDiagram } from '/snippets/spatius-diagrams.jsx'
+
+A **Persona** is a complete, hosted conversational experience. It combines an **Avatar** (appearance), **Intelligence** (prompt, voice, emotions, knowledge), and a **Background**—so Spatius handles speech recognition, replies, voice synthesis, and rendering end to end.
+
+<Frame caption="A Persona packages an Avatar, optional Intelligence, and a Background for zero-SDK Web channels while keeping its Avatar ID reusable for custom integrations.">
+  <PersonaArchitectureDiagram />
+</Frame>
+
+## What is included
+
+- **Voice and text calls:** Visitors can speak, type, and interrupt the Persona mid-reply.
+- **Spectrum emotions and listening:** Pair a Persona with a [Spectrum Avatar](/avatars/generations) to turn on five official emotions and automatic listening nods at no extra credit cost.
+- **Zero-SDK Web publishing:** Publish in Studio to get a hosted **[Share link](/persona/share-link)** (`/p/{share_token}`) or a declarative **[Web embed](/persona/web-embed)** (`<iframe>`).
+- **Single-session memory:** Context stays active within a single call and clears when the visitor disconnects.
+
+## Persona ID vs Avatar ID
+
+- **Persona ID (`psn_...`)** identifies a published Persona configuration for hosted share links and iframe embeds.
+- **Avatar ID (UUID)** identifies the reusable 3D appearance used by [Integrations](/integrations/overview) and the [Video API](/video/generate).
+
+<Note>
+**Looking for a Persona JavaScript SDK?** Hosted Personas currently publish via **Share link** and declarative **`<iframe>` embed** only (no public Persona SDK or `postMessage` bridge in this release). If you need custom frontend UI, client event callbacks, backend tool calling, or native mobile support, use [Integrations](/integrations/overview) with LiveKit or Agora and the [AvatarKit SDK](/client-sdk/overview).
+</Note>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Persona quickstart" icon="bolt" href="/persona/quickstart" />
+  <Card title="Embed on your website" icon="code" href="/persona/web-embed" />
+  <Card title="Emotions & listening" icon="face-smile" href="/persona/emotions-and-listening" />
+</CardGroup>

@@ -1,0 +1,46 @@
+---
+title: "Packages and releases"
+sidebarTitle: "Packages & releases"
+description: "Find official package registries, release channels, and example lock files for Spatius SDKs and plugins."
+---
+
+Spatius publishes client SDKs, RTC adapters, and server plugins directly to their native package registries. Always check the official registry below for the latest release tags and notes.
+
+<span id="spectrum-web-preview-alpha" />
+
+## Official package registries
+
+| Platform / stack | Package | Channel & release source |
+| --- | --- | --- |
+| **Web (Spectrum `2.x` · `latest`)** | `@spatius/avatarkit@2` + `@spatius/avatarkit-rtc@2` | Stable `2.0.0+` (`latest`) for Spectrum Avatars only—never mix with `1.x`. [Core on npm](https://www.npmjs.com/package/@spatius/avatarkit?activeTab=versions) · [RTC on npm](https://www.npmjs.com/package/@spatius/avatarkit-rtc?activeTab=versions) |
+| **Web (Prism `1.x`)** | `@spatius/avatarkit@1` + `@spatius/avatarkit-rtc@1` | Pin `@1` for Prism Avatars (npm `latest` is `2.x`). [Core on npm](https://www.npmjs.com/package/@spatius/avatarkit) · [RTC on npm](https://www.npmjs.com/package/@spatius/avatarkit-rtc) |
+| **LiveKit Agents (Python · Prism)** | `livekit-plugins-spatius` | [PyPI releases](https://pypi.org/project/livekit-plugins-spatius/) · Official PyPI plugin currently supports Prism Avatars. |
+| **Server SDKs (Python & Node.js)** | `spatius` · `@spatius/server-sdk` | [Python on PyPI](https://pypi.org/project/spatius/) · [Node.js on npm](https://www.npmjs.com/package/@spatius/server-sdk) (supports Prism & Spectrum RTC sessions). |
+| **iOS** | `AvatarKit` + `AvatarKitRTC` | [GitHub Releases](https://github.com/spatius-ai/avatarkit-ios-release/releases) · [CocoaPods / SPM specs](https://github.com/spatius-ai/avatarkit-specs) |
+| **Android** | `ai.spatius:avatarkit` + `ai.spatius:avatarkit-rtc` | [Maven Central (`avatarkit`)](https://central.sonatype.com/artifact/ai.spatius/avatarkit) · [Maven Central (`avatarkit-rtc`)](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc) |
+| **Flutter** | `spatius_avatarkit` | [pub.dev versions](https://pub.dev/packages/spatius_avatarkit/versions) |
+| **Starter CLI (Prism)** | `create-spatius-app` | [npm releases](https://www.npmjs.com/package/create-spatius-app) |
+
+## Reproducing examples and compatibility
+
+Spatius does not publish a cross-version compatibility matrix across arbitrary SDK, RTC adapter, and worker combinations.
+
+- Keep your lockfile (`package-lock.json`, `pnpm-lock.yaml`, `uv.lock`) when upgrading, and re-verify first-frame rendering and spoken lip sync on your target device.
+- Pair `@spatius/avatarkit@2` with `@spatius/avatarkit-rtc@2` for Spectrum Avatars (review [voice call permissions](/sdk-reference/web-sdk/spectrum#rtc-permissions-for-voice-calls) before deploying), and pin `@spatius/avatarkit@1` with `@spatius/avatarkit-rtc@1` for Prism Avatars.
+- Each starter and demo repository pins its tested dependency set in its own lockfile:
+  - [LiveKit Web starter (`create-spatius-app`)](https://github.com/spatius-ai/create-spatius-app)
+  - [Scenario demos (`spatius-scenario-demo`)](https://github.com/spatius-ai/spatius-scenario-demo)
+  - [Integration demos (`spatius-integration-demo`)](https://github.com/spatius-ai/spatius-integration-demo)
+
+<span id="changes-that-affect-existing-apps" />
+<span id="names-in-older-projects" />
+<span id="session-token-model-selection" />
+
+For breaking changes and migration steps, see [Upgrade and migrate](/resources/upgrade-and-migrate).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="SDK capability matrix" icon="table" href="/reference/sdk-capabilities" />
+  <Card title="Troubleshoot by symptom" icon="wrench" href="/resources/troubleshooting" />
+</CardGroup>

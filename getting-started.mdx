@@ -1,29 +1,49 @@
 ---
-title: "Welcome to Spatius"
-sidebarTitle: "Welcome"
-description: "What Spatius is, the core components, and how to start integrating."
+title: "Spatius Documentation"
+sidebarTitle: "Introduction"
+description: "Build real-time interactive 3D avatars rendered on the user's device, or generate downloadable videos."
 ---
 
-import { SpatiusArchitectureDiagram } from '/snippets/spatius-diagrams.jsx'
+import { SpectrumHeroStrip } from '/snippets/spectrum-hero-strip.jsx';
+import { BuildWithAiPrompt } from '/snippets/build-with-ai-prompt.jsx';
 
-For live interactions, Motion Server converts avatar speech audio into motion data and AvatarKit renders the avatar on the client. To generate a downloadable video from audio or a script, use the [Video API](/api-reference/video-generation).
+Spatius turns speech into lifelike 3D avatar conversations rendered directly on the user's device. Let a hosted **Persona** run the whole call, plug a **Spectrum** or **Prism** Avatar into your own voice agent, or generate a video from audio or a script.
 
-<Frame>
-  <SpatiusArchitectureDiagram />
-</Frame>
+<SpectrumHeroStrip />
 
-## Core components
+## Three ways to start
 
-| Term | What it is |
-| --- | --- |
-| **Spatius** | The platform — [Spatius Studio](https://app.spatius.ai) for managing apps and avatars, Motion Server in the cloud, and the AvatarKit SDKs you ship in your app. |
-| **AvatarKit** | The client SDK family that downloads avatar assets, renders the avatar locally, and plays synchronized audio. Available for Web, iOS, Android, and Flutter. |
-| **Motion Server** | The Spatius cloud service that receives avatar speech audio and returns lip-sync motion data, ~10–15 KB/s. |
+<CardGroup cols={3}>
+  <Card title="Publish a Persona (Recommended)" icon="user" href="/persona/quickstart">Fastest way to launch. Configure a Spectrum Avatar, voice, emotions, and prompt in Studio, then share a link or embed an iframe—no backend required.</Card>
+  <Card title="Connect your voice agent" icon="plug" href="/integrations/overview">Already run your own STT, LLM, and TTS? Connect a Spectrum or Prism Avatar over LiveKit or Agora.</Card>
+  <Card title="Generate a video" icon="film" href="/video/generate">Download a transparent video or an MP4 with a background image.</Card>
+</CardGroup>
+
+<BuildWithAiPrompt
+  title="Start with a coding agent"
+  subtitle="Paste into Cursor, Claude Code, or Codex — recommends Hosted Persona first, or wires custom RTC cleanly."
+  prompt="Integrate Spatius using https://docs.spatius.ai (read /llms.txt and /skill.md first). Recommend Hosted Persona first for fastest zero-backend launch with managed Spectrum emotions and listening; if I want a custom voice agent (LiveKit/Agora), Direct Mode, or the Video API—or if I share an Avatar ID—confirm the route and Avatar generation (Spectrum vs Prism) before writing code."
+/>
+
+Connect your agent to the [Spatius MCP Server](/agent-tools/mcp) to find Avatars, submit jobs, and check their status.
+
+## How it works
+
+1. **Speech enters the pipeline.** Either a hosted Persona or your own voice agent produces reply audio.
+2. **Motion Server streams motion data.** Spatius converts speech into compact motion parameters (~10–15 KB/s) instead of streaming heavy video.
+3. **AvatarKit renders locally.** The user's browser or mobile device renders the 3D Gaussian avatar in sync with the audio.
+
+Explore the full flow in [How Spatius works](/concepts/how-it-works), or compare our next-generation **Spectrum** model with **Prism** in [Spectrum vs Prism](/avatars/generations).
+
+## Start free in Studio
+
+Every [Spatius Studio](https://app.spatius.ai) account starts with **1,000 free monthly credits** (no credit card required)—enough for 20 minutes of hosted Persona calls or 100 minutes of realtime Avatar integration.
 
 ## Next steps
 
-<CardGroup cols={3}>
-  <Card title="Compare integrations" icon="plug" href="/integrations/overview" />
-  <Card title="Web quickstart" icon="bolt" href="/quickstarts/web-sdk" />
-  <Card title="Connect to the MCP Server" icon="wrench" href="/agent-tools/mcp" />
+<CardGroup cols={2}>
+  <Card title="Preview Spectrum emotions" icon="face-smile" href="/persona/emotions-and-listening" />
+  <Card title="Compare integrations" icon="code-branch" href="/integrations/overview" />
+  <Card title="Get your credentials" icon="key" href="/credentials" />
+  <Card title="Pricing and credits" icon="calculator" href="/pricing/overview" />
 </CardGroup>

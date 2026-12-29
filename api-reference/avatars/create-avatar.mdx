@@ -1,0 +1,8 @@
+---
+title: "Create Avatar"
+sidebarTitle: "Create Avatar"
+description: "Submit a portrait image URL to create a Custom Avatar asynchronously."
+openapi: "/openapi/avatar-open-api.json POST /avatars"
+---
+
+Send `X-App-ID` and `X-API-Key` from your backend ([Authentication](/api-reference/overview#request-headers)). Poll the returned `jobId` via [Get Avatar Job](/api-reference/avatar-jobs/get-avatar-job).

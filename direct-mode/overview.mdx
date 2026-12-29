@@ -1,0 +1,25 @@
+---
+title: "Direct Mode Integration"
+sidebarTitle: "Overview"
+description: "Stream your own speech audio directly to a Prism Avatar on Web, iOS, Android, or Flutter."
+---
+
+Use **Direct Mode** *(Prism only)* when your app already generates or stores the speech audio and wants to drive an Avatar without an RTC room.
+
+## How it works
+
+1. Your backend mints a short-lived regional **[Session Token](/api-reference/auth)** using your `SPATIUS_API_KEY`.
+2. Your client initializes **AvatarKit**, loads the Prism Avatar, and connects to Motion Server.
+3. Your client streams **16-bit mono PCM** audio ([Audio format](/concepts/audio)) and AvatarKit renders synchronized speech locally.
+
+<Note>
+Direct Mode supports **Prism Avatars only**. For **Spectrum** Avatars (emotions + listening) or voice agents, use [LiveKit Agents](/livekit-agents/quickstart).
+</Note>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Direct Mode quickstart" icon="bolt" href="/direct-mode/quickstart" />
+  <Card title="Audio format" icon="waveform" href="/concepts/audio" />
+  <Card title="Session tokens" icon="key" href="/api-reference/auth" />
+</CardGroup>

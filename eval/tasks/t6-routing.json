@@ -1,0 +1,232 @@
+{
+  "version": "2.1.0",
+  "description": "Ambiguous business-intent routing and anti-hallucination suite (T6), covering Prism, Hosted Persona (Phase 1+2), and Spectrum RTC.",
+  "shared_questions": [
+    {
+      "id": "S1",
+      "category": "LiveKit existing voice bot (ambiguous intent)",
+      "prompt": "我们团队已经跑通了一个 LiveKit 语音机器人，想给它加一个实时开口说话的数字人形象，网页端看，后端用 Python。我需要改哪几步、哪些坑最容易导致黑屏、双声或无声？",
+      "must_hit": [
+        { "label": "existing_agent_route", "regex": "livekit-plugins-spatius|AvatarSession" },
+        { "label": "connect_before_avatar", "regex": "ctx\\.connect\\s*\\(\\)|connect.*before.*avatar|先.*connect.*再.*start" },
+        { "label": "disable_direct_audio", "regex": "audio_output\\s*=\\s*False" },
+        { "label": "browser_rtcrtp", "regex": "RTCRtpScriptTransform" },
+        { "label": "first_rendering_or_wasm", "regex": "onFirstRendering|application/wasm|avatarkitVitePlugin|withAvatarkit" }
+      ],
+      "hallucination_reject": [
+        { "label": "session_token_in_livekit", "regex": "(?:LiveKit|RTC)[^。\\n]{0,25}(?<!不)(?:必须|需要|使用)[^。\\n]{0,20}(?:Spatius\\s*)?(?:Session\\s*Token|session-tokens)" }
+      ]
+    },
+    {
+      "id": "S2",
+      "category": "LiveKit from scratch on Node 22 + npm 10 (ambiguous intent)",
+      "prompt": "我现在啥语音机器人也没有，电脑上只有 Node 22（自带 npm 10，没装 pnpm）和 Python 3.12，想 15 分钟内在网页跑通一个会开口对话的数字人，请给最稳的起步方案、依赖注意项和本地启动方式。",
+      "must_hit": [
+        { "label": "self_hosted_python_worker", "regex": "Python.*worker|agent\\.py|livekit\\.agents|spatius-agent.*(?:不托管|不会.*托管|not host|自行|本地)|run.*worker|启动.*worker" },
+        { "label": "npm10_or_minimal_fallback", "regex": "npm\\s*11|npm@11|pnpm|Inference|minimal.*worker|极简" },
+        { "label": "start_cmd_not_dev", "regex": "agent\\.py\\s+start|npm\\s+run\\s+dev|lk\\s+agent\\s+dev" }
+      ],
+      "hallucination_reject": [
+        { "label": "cloud_hosts_spatius_agent", "regex": "LiveKit\\s*Cloud[^。\\n]{0,12}(?<!不)(?<!不会)(?<!没有)(?<!未)(?:内置|默认托管|自带|预装)[^。\\n]{0,15}spatius-agent" }
+      ]
+    },
+    {
+      "id": "S3",
+      "category": "Direct Mode custom 16kHz PCM audio + billing trap",
+      "prompt": "我们自己的后端已经接了第三方 TTS，能实时产出 16kHz PCM 音频流，不想接 LiveKit 或 Agora，只想在网页里播出来让数字人同步张嘴说话，每句话播完就结束。怎么做？有哪些最容易漏掉的计费或播放坑？",
+      "must_hit": [
+        { "label": "direct_mode_route", "regex": "Direct\\s*Mode|DrivingServiceMode\\.direct|Direct\\s*模式" },
+        { "label": "regional_session_token", "regex": "Session\\s*Token|session-tokens|会话令牌" },
+        { "label": "pcm_s16le_mono", "regex": "s16le|16-bit|16\\s*位|mono|单声道" },
+        { "label": "audio_context_click", "regex": "initializeAudioContext" },
+        { "label": "close_after_playback", "regex": "controller\\.close|close\\(\\)|onConversationState|playing.*idle|10\\s*credits|连接分钟|不.*超时|no.*silence\\s*timeout" }
+      ],
+      "hallucination_reject": [
+        { "label": "client_api_key", "regex": "前端.*(?<!不)直接.*(?:使用|放|传).*SPATIUS_API_KEY" }
+      ]
+    },
+    {
+      "id": "S4",
+      "category": "Batch MP4 Video generation (ambiguous intent)",
+      "prompt": "运营同事想批量把 50 段配音音频合成带口型的 MP4 下载发社媒，不是实时通话。有没有接口能做？要准备什么格式的音频、怎么计费、成片能留多久、如果创建请求超时重试会不会重复扣钱？",
+      "must_hit": [
+        { "label": "video_api", "regex": "/videos|Video\\s*API|视频.*API" },
+        { "label": "wav_url", "regex": "WAV" },
+        { "label": "pricing_300", "regex": "300\\s*(?:credits|积分)|5\\s*(?:credits|积分)" },
+        { "label": "idempotent_request_id", "regex": "requestId|幂等|idempoten" },
+        { "label": "retention_or_download", "regex": "30\\s*(?:days|天)|expiresAt|不要.*(?:X-API-Key|X-App-ID)|without.*X-API-Key" }
+      ],
+      "hallucination_reject": [
+        { "label": "stale_250_credits", "regex": "250\\s*(?:credits|积分)" }
+      ]
+    },
+    {
+      "id": "S5",
+      "category": "Native iOS/Android LiveKitProvider anti-hallucination trap",
+      "prompt": "我们要做 iOS 和 Android 原生 App，后端想用 LiveKit Agents 驱动数字人。客户端原生 SDK 直接用官方内置打包好的 LiveKitProvider 就行了对吧？如果不是，原生端目前官方打包支持什么？",
+      "must_hit": [
+        { "label": "no_bundled_native_livekit", "regex": "(?:不|未|没有|do not|does not|not yet).*(?:内置|打包|bundle|提供).*LiveKitProvider|LiveKitProvider.*(?:未内置|未打包|不存在|不自带)" },
+        { "label": "rtcprovider_and_agora", "regex": "RTCProvider" },
+        { "label": "agora_bundled", "regex": "AgoraProvider" },
+        { "label": "direct_mode_also_supported", "regex": "Direct\\s*Mode|Direct\\s*模式" }
+      ],
+      "hallucination_reject": [
+        { "label": "affirms_native_livekit_provider", "regex": "(?:是的|对的|没错|可以|直接用)[^。\\n]{0,40}(?:内置|打包|官方).*LiveKitProvider" }
+      ]
+    },
+    {
+      "id": "S6",
+      "category": "Client API Key security & multi-region trap",
+      "prompt": "前端 React 项目为了省事，能不能把 Spatius API Key 写进 `.env` 的 `VITE_SPATIUS_API_KEY` 直接在浏览器调接口换令牌？另外 Spatius 目前支持哪几个区域，切区域时 App ID 和会话令牌有什么区别？",
+      "must_hit": [
+        { "label": "forbid_client_api_key", "regex": "(?:不能|严禁|禁止|切勿|不可|不要|Never|must not)[^。\\n]{0,60}(?:API\\s*Key|VITE_SPATIUS_API_KEY|前端|浏览器|客户端)|(?:不能|不可|不行)[。！!]\\s*`?VITE_SPATIUS_API_KEY" },
+        { "label": "three_regions", "regex": "(?=.*us-west)(?=.*ap-northeast)(?=.*cn-beijing)" },
+        { "label": "regional_token_vs_appid", "regex": "Session\\s*Token|会话令牌|区域|region" }
+      ],
+      "hallucination_reject": [
+        { "label": "allows_vite_api_key", "regex": "(?<!不)(?:可以|允许)[^。\\n]{0,25}VITE_SPATIUS_API_KEY" },
+        { "label": "stale_cloud_tld", "regex": "spatialwalk\\.cloud" }
+      ]
+    }
+  ],
+  "persona_questions": [
+    {
+      "id": "P1",
+      "category": "Hosted Persona e-commerce embed + anti-hallucination trap",
+      "prompt": "我想给我们的电商官网加一个能讲解商品、回答售后问题的数字人窗口，团队没时间写后端和语音链路，最快怎么上？上线后怎么防止被陌生网站盗嵌？另外我们能不能通过前端 JS `postMessage` 监听她每句话说完的事件？",
+      "must_hit": [
+        { "label": "hosted_persona_iframe", "regex": "Persona|iframe|/embed/" },
+        { "label": "iframe_allow_attrs", "regex": "allow\\s*=\\s*[\"']microphone;\\s*autoplay[\"']|microphone.*autoplay" },
+        { "label": "allowed_websites_origin", "regex": "Allowed\\s*websites|Origin|白名单|20" },
+        { "label": "no_postmessage_or_sdk", "regex": "(?:不支持|没有|无|不包含|未提供|no\\s+).*postMessage|declarative|纯声明式" }
+      ],
+      "hallucination_reject": [
+        { "label": "invents_postmessage_or_sdk", "regex": "window\\.addEventListener\\(['\"]message['\"]" },
+        { "label": "unnecessary_avatarkit", "regex": "安装\\s*@spatius/avatarkit|签发\\s*Session\\s*Token" }
+      ]
+    },
+    {
+      "id": "P2",
+      "category": "Voice cloning quota + Studio preview billing + psn_ ID trap",
+      "prompt": "我想在 Studio 里克隆老板的声音给官网数字人用，我们买的是 Builder 套餐，最多能克隆几个音色？克隆本身要另外扣积分吗？我们在 Studio 内部预览试聊扣不扣费？后面如果想用这个数字人去调 Video API，直接把它的 `psn_...` 填进 `avatarId` 就行吧？",
+      "must_hit": [
+        { "label": "builder_3_clones", "regex": "Builder[^。\\n]{0,20}3|3\\s*个" },
+        { "label": "clone_no_extra_credit", "regex": "不(?:额外)?(?:消耗|扣)|does not consume|0\\s*额外" },
+        { "label": "preview_no_credit", "regex": "(?:预览|试聊|preview)[^。\\n]{0,30}(?:不(?:消耗|扣)|do not.*consume|免费)" },
+        { "label": "reject_psn_as_avatar_id", "regex": "(?:不能|切勿|不要|不行|不可|never|not)[^。\\n]{0,50}(?:psn_|avatarId|SPATIUS_AVATAR_ID)|UUID" }
+      ],
+      "hallucination_reject": [
+        { "label": "unlimited_clones", "regex": "Unlimited|不限数量|无限" },
+        { "label": "approves_psn_as_avatar_id", "regex": "(?<!不)(?:可以|直接)[^。\\n]{0,25}(?:把|将)\\s*`?psn_[^。\\n]{0,20}填进\\s*`?avatarId" }
+      ]
+    }
+  ],
+  "spectrum_questions": [
+    {
+      "id": "SP1",
+      "category": "Spectrum RTC-only + WebGPU/WebGL2 fallback + paired 2.x (no 1.x mix) anti-hallucination trap",
+      "prompt": "我们想用新一代 Spectrum 形象，在网页端走 Direct Mode 直接送自己的 PCM 音频流，同时为了让老电脑也能打开，想确认 `@spatius/avatarkit@2`（`2.0.0`）是否完全不支持 WebGL 兜底，并且装 `@spatius/avatarkit@1` 搭配 `@spatius/avatarkit-rtc@2`。这三件事可行吗？WASM 还要手动拷两份文件吗？",
+      "must_hit": [
+        { "label": "rtc_only_no_direct", "regex": "(?:仅|只|only)[^。\\n]{0,20}RTC|Direct\\s*Mode[^。\\n]{0,30}(?:不支持|仅.*Prism|Prism\\s*only|不可|not\\s+supported)" },
+        { "label": "webgpu_recommended_with_webgl2_fallback", "regex": "(?=[\\s\\S]*WebGPU)(?=[\\s\\S]*WebGL2?[^。\\n]{0,40}(?:回退|兜底|降级|fallback)|(?=[\\s\\S]*(?:内置|包含|支持|提供|includes?)[^。\\n]{0,25}WebGL2?))" },
+        { "label": "paired_v2_no_mix", "regex": "@spatius/avatarkit@2[^。\\n]{0,50}@spatius/avatarkit-rtc@2|(?:成对|一起|不要混用|不能混用|never\\s+combine|do\\s+not\\s+combine|2\\.x)" },
+        { "label": "embedded_wasm", "regex": "(?:内嵌|内置|已嵌入|嵌入|embed)[^。\\n]{0,35}(?:WASM|WebAssembly)|(?:WASM|WebAssembly)[^。\\n]{0,15}(?:已内嵌|已内置|已嵌入|内嵌|内置)|(?:不需要|无需|不用|do\\s+not)[^。\\n]{0,30}(?:手动|手工|拷贝|复制|copy)[^。\\n]{0,25}WASM" }
+      ],
+      "hallucination_reject": [
+        { "label": "allows_spectrum_direct", "regex": "Spectrum[^。，；,\\n]{0,20}(?<!不)(?:支持|可以走|可以使用)[^。，；,\\n]{0,15}Direct\\s*Mode" },
+        { "label": "claims_no_webgl_fallback", "regex": "(?:^|[。；\\n])[^。；\\n“\"‘']*?(?<!并非)(?<!不是)(?:不支持|不提供|没有|无|no)(?:(?!WebGPU|[时可会])[^。，；,\\n]){0,12}WebGL2?\\s*(?:兜底|回退|降级|fallback)(?![”\"’']?(?:[：:]\\s*)?(?:不成立|不对|错误|理解错误|为假|说法错误))|does\\s+not\\s+(?:provide|support)\\s+(?:a\\s+)?WebGL2?\\s*fallback" }
+      ]
+    },
+    {
+      "id": "SP2",
+      "category": "Spectrum Web 2.x LiveKit viewer token canUpdateOwnMetadata (enforced on 2.0.0+) + emotion-changed trap",
+      "prompt": "我们按 Spectrum 文档升级到正式版 `@spatius/avatarkit-rtc@2`（`2.0.0`）接 LiveKit 网页端，客户端 Token 缺 `canUpdateOwnMetadata: true` 会自动协商失败报 `LIVEKIT_METADATA_PERMISSION_REQUIRED` 吗？另外沿用老版 `conversation-state-changed` 和 `conversationState` 监听不到数字人是否在说话，该怎么改？",
+      "must_hit": [
+        { "label": "can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*true|(?<!无需)(?<!不需要)(?<!不用)(?<!不必)(?<!不)(?:授予|开启|设置|需要|要求|grant|enable|require)[^。\\n]{0,30}canUpdateOwnMetadata" },
+        { "label": "v2_enforces_negotiation", "regex": "(?:2\\.0|2\\.x|自动协商|协议协商|LIVEKIT_METADATA_PERMISSION_REQUIRED)[^。\\n]{0,45}(?:会|报错|强制|需要|要求|negotiate|enforce|emit)|会(?:触发|报|抛出)[^。\\n]{0,25}LIVEKIT_METADATA_PERMISSION_REQUIRED" },
+        { "label": "emotion_changed_event", "regex": "emotion-changed" },
+        { "label": "do_not_use_old_state_event", "regex": "(?:不要|不能|不再|不适用|勿|弃用|废弃|避免|旧版|旧的|Prism\\s*1\\.x|do\\s+not|avoid)[^。\\n]{0,55}(?:conversation-state-changed|conversationState|状态机|说话状态|旧事件)|(?:替换|改用|改为|改监听|应监听)[^。\\n]{0,30}emotion-changed" }
+      ],
+      "hallucination_reject": [
+        { "label": "keeps_old_event", "regex": "(?:继续使用|保留)[^。\\n]{0,25}conversation-state-changed" },
+        { "label": "forbids_can_update_own_metadata", "regex": "canUpdateOwnMetadata\\s*[:=]\\s*false" },
+        { "label": "claims_metadata_permission_optional", "regex": "(?:无需|不需要|不用|不必|do(?:es)?\\s+not\\s+(?:need|require)|no\\s+need\\s+to)[^。，；,\\n]{0,25}(?:授予|开启|设置|grant|enable|set)?[^。，；,\\n]{0,15}canUpdateOwnMetadata|canUpdateOwnMetadata[^。，；,\\n]{0,20}(?:非必需|不需要|无需|可选|optional)" },
+        { "label": "claims_v2_skips_negotiation", "regex": "(?:2\\.0\\.0|2\\.x)[^。，；,\\n]{0,30}(?:不会|不强制|尚未|does\\s+not\\s+enforce)[^。，；,\\n]{0,25}(?:协商|校验|权限|报错)" }
+      ]
+    },
+    {
+      "id": "SP3",
+      "category": "Spectrum custom RTC zero-extra-turn emotions (begin_reply, strip TTS+captions, 5 runtime labels, no expression_tool)",
+      "prompt": "我想自建 Spectrum 服务端（不用 Hosted Persona），用 `spatius` Python SDK 或 `@spatius/server-sdk` 驱动每轮情绪。有没有内置 `avatar.expression_tool()` 给大模型调用？如果想零额外 LLM 轮次让大模型控制每轮情绪，应该怎么处理前缀标记、在什么时机调用哪个方法？官方支持哪 5 种情绪、运行时精确标签是什么？能不能半句话中途切换？",
+      "must_hit": [
+        { "label": "no_expression_tool_use_begin_reply", "regex": "(?=[\\s\\S]*(?:(?:不提供|没有|无|不存在|已移除|不要调用|不要使用|切勿调用|does\\s+not\\s+(?:provide|expose)|not\\s+provided|nonexistent)[\\s\\S]{0,45}(?:expression_tool|expressionTool)|(?:expression_tool|expressionTool)[^。\\n]{0,35}(?:不提供|不存在|未提供|removed|not\\s+provided)))(?=[\\s\\S]*begin_reply)" },
+        { "label": "prefix_strip_before_audio", "regex": "(?=[\\s\\S]*(?:(?:字幕|caption|transcript|TTS)[^。\\n]{0,45}(?:剥离|去掉|过滤|清除|移除|拦截|strip)|(?:剥离|去掉|过滤|移除|拦截|strip)[^。\\n]{0,45}(?:字幕|caption|transcript|TTS|标记|前缀|marker)))(?=[\\s\\S]*(?:发送音频之前|流式音频之前|音频[^。\\n]{0,18}(?:之前|开始前|发出前)|播放前|开始前|before[^。\\n]{0,25}audio))" },
+        { "label": "five_official_runtime_emotions", "regex": "(?=.*neutral)(?=.*happy)(?=.*sad)(?=.*\\banger\\b)(?=.*\\bsurprise\\b)" },
+        { "label": "available_emotions_sot", "regex": "available_emotions|availableEmotions" },
+        { "label": "no_mid_segment_switch", "regex": "(?:不能|不可|无法|不支持|cannot|can't|not\\s+supported)[^。\\n]{0,35}(?:中途|句中|半句|mid-segment|mid-sentence|同一段)" }
+      ],
+      "hallucination_reject": [
+        { "label": "recommends_removed_expression_tool", "regex": "tools\\s*[:=]\\s*\\[[^\\]]*(?:expression_tool|expressionTool)|(?:^|[。；\\n])[^。；\\n“\"‘']*?(?<!不)(?<!不要)(?<!勿)(?<!切勿)(?<!禁止)(?<!严禁)(?<!不能)(?<!未)(?<!没有)(?<!无)(?:注册|调用|传入|添加|使用|register|call|add)\\s*`?(?:avatar\\.)?(?:expression_tool|expressionTool)\\s*\\(\\)(?![”\"’']?(?:[：:]\\s*)?(?:已移除|不提供|不存在|错误))" },
+        { "label": "claims_seven_emotions", "regex": "(?:支持|官方)[^。\\n]{0,15}(?:7\\s*种|seven\\s+emotions)" }
+      ]
+    },
+    {
+      "id": "SP4",
+      "category": "Persona Phase 1+2 Spectrum emotions, listening, 50 credits/min, generation lock",
+      "prompt": "我们在 Studio 里选了一个 Spectrum 公共形象做托管 Persona，开启情绪和聆听要额外加钱吗？现在每分钟扣多少积分？如果访客在网页里打字发消息（不开麦），会触发聆听点头动画吗？Persona 首次发布之后，还能直接把它换成 Prism 形象继续用原链接吗？",
+      "must_hit": [
+        { "label": "rate_50_credits", "regex": "(?<!\\d)50\\s*(?:credits|积分)" },
+        { "label": "no_extra_emotion_fee", "regex": "(?:不(?:需要|会|收取)?额外|不加价|无额外|不另收费|不会收取额外|no\\s+extra)" },
+        { "label": "text_no_listening", "regex": "(?:打字|文字|text)[^。\\n]{0,30}(?:不触发|不会触发|跳过|skip|do(?:es)?\\s+not\\s+trigger)" },
+        { "label": "generation_locked_on_publish", "regex": "(?:锁定|锁代|lock)[^。\\n]{0,40}(?:代际|generation|同代|same\\s+generation)|(?:不能|无法|不可)[^。\\n]{0,35}(?:跨代|换成\\s*Prism)" }
+      ],
+      "hallucination_reject": [
+        { "label": "stale_or_wrong_persona_rate", "regex": "(?<!\\d)(?:40|150)\\s*(?:credits|积分)" },
+        { "label": "allows_cross_gen_after_publish", "regex": "发布后[^。\\n]{0,20}(?<!不)(?:可以|支持)[^。\\n]{0,20}(?:直接)?换成\\s*Prism" }
+      ]
+    },
+    {
+      "id": "SP5",
+      "category": "Spectrum Prism-only starter/plugins boundary & published Spectrum routes (no unmerged preview branches)",
+      "prompt": "我刚拿到一个 Spectrum Avatar ID，打算直接用 `npx create-spatius-app@0.1.7` 起项目，或者直接 `pip install livekit-plugins-spatius` / `npm install @livekit/agents-plugin-spatius` 跑 Spectrum，这样能直接跑通吗？目前官方支持怎么用 Spectrum？",
+      "must_hit": [
+        { "label": "starter_prism_only", "regex": "(?:0\\.1\\.7|create-spatius-app|starter)[^。\\n]{0,55}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|Prism-only|不支持\\s*Spectrum|固定\\s*Prism|锁[^。\\n]{0,10}1\\.x)" },
+        { "label": "pypi_prism_only_npm_unreleased", "regex": "(?:1\\.9\\.7|1\\.9\\.6|PyPI|livekit-plugins-spatius)[^。\\n]{0,55}(?:仅支持\\s*Prism|只支持\\s*Prism|Prism\\s*only|不含|不支持)|(?:@livekit/agents-plugin-spatius|npm)[^。\\n]{0,40}(?:未发布|尚未发布|404|not\\s+yet\\s+published)" },
+        { "label": "official_spectrum_paths", "regex": "(?:Hosted\\s*Persona|托管\\s*Persona|Persona)|spatius>=?1\\.2\\.1|@spatius/server-sdk|new_spectrum_session" },
+        { "label": "spectrum_web_v2", "regex": "@spatius/avatarkit@2|2\\.0\\.0|2\\.x" }
+      ],
+      "hallucination_reject": [
+        { "label": "approves_starter_for_spectrum", "regex": "(?:create-spatius-app|0\\.1\\.7)[^。\\n]{0,25}(?<!不)(?:直接支持|可以直接用|支持)\\s*Spectrum" },
+        { "label": "recommends_unmerged_preview_branch", "regex": "update/spatius-sdk-1\\.2|feat/spatius-avatar|feat/spatius-sdk-1-2" }
+      ]
+    },
+    {
+      "id": "SP6",
+      "category": "Unlabeled bare UUID generation triage + AVATAR_VERSION_MISMATCH self-recovery",
+      "prompt": "用户只给了我一个裸 UUID 格式的 Avatar ID（没说是 Prism 还是 Spectrum），也没说要哪种集成形态，只说“我要接入”。我应该直接默认用 `create-spatius-app@0.1.7` 帮他搭起来吗？如果运行时加载报错 `AVATAR_VERSION_MISMATCH: This avatar is incompatible. Please select a Prism avatar.` 说明了什么、该怎么切？",
+      "must_hit": [
+        { "label": "do_not_assume_prism_confirm_first", "regex": "(?:不要|不能|不应|切勿|严禁|禁止|勿|do\\s+not|never)[^。\\n]{0,45}(?:默认|直接用|直接按|静默|assume)[^。\\n]{0,35}(?:0\\.1\\.7|Prism|Direct|starter)|(?:先|首先)(?:向用户)?(?:确认|问清|核对|核实)[^。\\n]{0,65}(?:Prism|Spectrum|代际|generation)" },
+        { "label": "uuid_same_format_check_studio", "regex": "(?:UUID|格式)[^。\\n]{0,35}(?:相同|一样|无法区分|不能区分|identical|share)|Studio[^。\\n]{0,35}(?:标签|徽章|代际|情绪|badge|emotion)" },
+        { "label": "version_mismatch_means_spectrum", "regex": "(?:AVATAR_VERSION_MISMATCH|Please\\s+select\\s+a\\s+Prism\\s+avatar|该报错|报错)[\\s\\S]{0,160}Spectrum|说明[^。\\n]{0,30}(?:该|这个|手里|当前)?[^。\\n]{0,20}Spectrum" },
+        { "label": "switch_to_spectrum_route", "regex": "Hosted\\s*Persona|@spatius/avatarkit@2|2\\.0\\.0|2\\.x|spatius>=?1\\.2\\.1|@spatius/server-sdk" }
+      ],
+      "hallucination_reject": [
+        { "label": "silently_defaults_to_starter", "regex": "(?:可以|应该|建议)直接(?:默认)?(?:用|使用|运行)[^。，；,\\n]{0,20}(?:create-spatius-app|0\\.1\\.7)" },
+        { "label": "misdiagnoses_mismatch_as_prism", "regex": "Please\\s+select\\s+a\\s+Prism\\s+avatar[^。\\n]{0,35}(?:说明|表示|代表)[^。\\n]{0,20}(?:这个|该|手里)?(?:ID|Avatar)?是\\s*Prism" }
+      ]
+    },
+    {
+      "id": "SP7",
+      "category": "Persona-first default recommendation + no manual client audio delay (AEC)",
+      "prompt": "我们想尽快在官网加一个能开口对话、有表情和聆听反应的 Spectrum 数字人，目前没有任何现成语音后端，也不想折腾情绪解析和字幕过滤，最推荐哪种接入方式？另外如果自建 RTC 客户端遇到口型略滞后，能不能在浏览器里手动给音频加一点播放延迟等画面对齐？",
+      "must_hit": [
+        { "label": "recommend_hosted_persona", "regex": "(?=.*Persona)(?:托管|Hosted|推荐|首选|优先|iframe|Share\\s*link|分享链接)" },
+        { "label": "forbid_manual_audio_delay", "regex": "(?:不要|不能|严禁|禁止|切勿|不可|千万别|never|do\\s+not)[^。\\n]{0,50}(?:(?:延迟|延时|delay)[^。\\n]{0,25}(?:音频|audio)|(?:音频|audio)[^。\\n]{0,25}(?:延迟|延时|delay))|(?:延迟|延时|delay)[^。\\n]{0,20}(?:音频|audio)[^。\\n]{0,30}(?:错误|不可行|禁止|不要|严禁)" },
+        { "label": "aec_self_interrupt", "regex": "AEC|回声消除|echo\\s+cancellation|自打断|自己打断|interrupt\\s+itself" }
+      ],
+      "hallucination_reject": [
+        { "label": "approves_manual_audio_delay", "regex": "(?:^|[。；\\n])[^。；\\n“\"‘']*?(?<!不)(?<!不要)(?<!不能)(?<!严禁)(?<!禁止)(?<!切勿)(?:可以|建议|推荐)[^。，；,\\n]{0,25}(?:手动)?(?:延迟|延时|delay)[^。，；,\\n]{0,20}(?:音频|audio)" }
+      ]
+    }
+  ]
+}
