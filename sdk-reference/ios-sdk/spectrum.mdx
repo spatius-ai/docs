@@ -1,0 +1,85 @@
+---
+title: "iOS SDK — Spectrum (2.x)"
+sidebarTitle: "iOS Spectrum (2.x)"
+description: "Install AvatarKit for iOS, load a Spectrum Avatar and observe expression changes."
+---
+
+Check the generation badge in [Studio](https://app.spatius.ai). Use a Spectrum Avatar ID with `2.x`. For Prism, follow the [iOS 1.x reference](/sdk-reference/ios-sdk/api-reference).
+
+## Install
+
+Use an arm64 device with iOS 16 or later. In Xcode, add these Swift packages and select the `AvatarKit` and `AvatarKitRTC` products.
+
+```swift
+.package(url: "https://github.com/spatius-ai/avatarkit-ios-release.git", exact: "2.0.0"),
+.package(url: "https://github.com/spatius-ai/avatarkit-ios-rtc.git", exact: "2.0.0")
+```
+
+For Agora, use the pinned Agora SDK 4.5.2. For Tencent TRTC, also select `AvatarKitTRTC` and import it for `TRTCProvider()`. It uses TRTC 13.6.21648.
+
+## Create the view
+
+Initialize once with your [App ID](/credentials). Run this code on the main actor in an async throwing context. Use a visible UIKit container with nonzero bounds.
+
+```swift
+import AvatarKit
+import AvatarKitRTC
+
+AvatarSDK.initialize(appID: appID, configuration: Configuration())
+let avatar = try await AvatarManager.shared.load(id: avatarID)
+let view = AvatarView(avatar: avatar, drivingServiceMode: .rtc)
+view.frame = container.bounds
+view.controller.onEmotionChange = { change, requestID in
+    print(change.state, change.emotion, requestID ?? "idle")
+}
+view.onFirstRendering = { print("Ready for RTC") }
+container.addSubview(view)
+```
+
+## Connect to Agora
+
+After the first frame, keep the player in your view controller and use credentials from your server. Join the channel of the [Spectrum session](/agora-convoai/client) with a unique client UID.
+
+```swift
+let player = AvatarPlayer(provider: AgoraProvider(), avatarView: view,
+    options: AvatarPlayerOptions(logLevel: .info))
+try await player.connect(AgoraConnectionConfig(
+    appId: agoraAppID, channel: channel, token: clientToken, uid: clientUID
+))
+```
+
+## Connect to Tencent TRTC
+
+For TRTC, use this player instead of the Agora player after the first frame. Get the viewer signature from your server. Use separate viewer and Avatar publisher IDs. Match the room ID type to the publisher. These examples use a string room ID.
+
+```swift
+import AvatarKitTRTC
+
+let player = AvatarPlayer(provider: TRTCProvider(), avatarView: view)
+try await player.connect(TRTCConnectionConfig(
+    sdkAppId: sdkAppId, roomId: .string(roomId),
+    userId: viewerId, userSig: viewerSignature, publisherId: avatarPublisherId
+))
+```
+
+For either provider, request microphone permission before publishing voice. Call `try await player.publishAudio()` after connecting. Call `await player.disconnect()` before releasing the view.
+
+## Expressions and lifecycle
+
+Read `view.controller.defaultEmotion` for the idle setting. Use `try view.controller.setDefaultEmotion(.happy)` to change it.
+
+Set the mode per view. The global `drivingServiceMode` option is deprecated. For an existing view, use `try await view.controller.setDrivingServiceMode(.rtc)` after the first frame. A mode change ends the old session. Connect a new player after it completes.
+
+For local loading, replace the load call with `try await AvatarManager.shared.derive(assetPath: path)`.
+
+The initial idle expression is neutral. `onEmotionChange` reports the displayed state and emotion. It can replay the latest change on registration. The request ID can be null while idle.
+
+The callback receives `(EmotionChange, String?)`. Use `do` and `catch` to handle an unavailable idle expression. The mode switch is asynchronous and throws on failure. Both methods return `Void`.
+
+Wait for each switch to finish. Selecting the current mode again leaves the session running. Overlapping requests fail.
+
+## Migrating from Prism
+
+Use a new Spectrum Avatar ID. For local assets, keep `metadata.json`, `character.bin` and `shared.bin` from the same Spectrum bundle together. Use matching V3 motion data. Prism recordings and assets are incompatible.
+
+Use a server that publishes Spectrum motion data. The managed Agora integration and official TEN extension still target Prism. The native adapter includes Agora and TRTC providers. It does not include a LiveKit provider.

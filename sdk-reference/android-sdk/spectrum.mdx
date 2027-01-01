@@ -1,0 +1,99 @@
+---
+title: "Android SDK — Spectrum (2.x)"
+sidebarTitle: "Android Spectrum (2.x)"
+description: "Install AvatarKit for Android, load a Spectrum Avatar and observe expression changes."
+---
+
+Check the generation badge in [Studio](https://app.spatius.ai). Use a Spectrum Avatar ID with `2.x`. For Prism, follow the [Android 1.x reference](/sdk-reference/android-sdk/api-reference).
+
+## Install
+
+Use Android API 24 or later on `arm64-v8a`. Add Maven Central and the following dependencies to your app. Include the provider SDK you use.
+
+```kotlin
+dependencies {
+    implementation("ai.spatius:avatarkit:2.0.1")
+    implementation("ai.spatius:avatarkit-rtc:2.0.0")
+    implementation("io.agora.rtc:full-sdk:4.5.2")
+}
+```
+
+For Tencent TRTC, replace the Agora dependency with this line.
+
+```kotlin
+implementation("com.tencent.liteav:LiteAVSDK_TRTC:13.6.0.20760")
+```
+
+Declare Internet and network state permissions. For microphone publishing, also declare audio settings and recording permissions and request microphone access at runtime.
+
+## Create the view
+
+Initialize once with your [App ID](/credentials). Run the view setup in a lifecycle coroutine on the main thread. Use a visible container.
+
+```kotlin
+import ai.spatius.avatarkit.*
+import ai.spatius.avatarkit.assets.AvatarManager
+import ai.spatius.avatarkit.rtc.*
+import ai.spatius.avatarkit.rtc.providers.AgoraProvider
+
+AvatarSDK.initialize(context = context, appId = appId, configuration = Configuration())
+val avatar = AvatarManager.load(avatarId)
+val view = AvatarView(context)
+view.onFirstRendering = { println("Ready for RTC") }
+view.init(avatar, lifecycleScope, drivingServiceMode = DrivingServiceMode.RTC)
+container.addView(view)
+val controller = checkNotNull(view.controller)
+controller.onEmotionChange = { change, requestId ->
+    println("${change.state} ${change.emotion} $requestId")
+}
+```
+
+## Connect to Agora
+
+After the first frame, retain the player and use credentials from your server. Join the channel of the [Spectrum session](/agora-convoai/client) with a unique client UID.
+
+```kotlin
+val player = AvatarPlayer(
+    provider = AgoraProvider(context), avatarView = view,
+    options = AvatarPlayerOptions(logLevel = RTCLogLevel.INFO)
+)
+player.connect(AgoraConnectionConfig(
+    appId = agoraAppId, channel = channel, token = clientToken, uid = clientUid
+))
+```
+
+## Connect to Tencent TRTC
+
+For TRTC, use this player instead of the Agora player after the first frame. Get the viewer signature from your server. Use separate viewer and Avatar publisher IDs. Match the room ID type to the publisher. These examples use a string room ID.
+
+```kotlin
+import ai.spatius.avatarkit.rtc.providers.TRTCProvider
+
+val player = AvatarPlayer(provider = TRTCProvider(context), avatarView = view)
+player.connect(TRTCConnectionConfig(
+    sdkAppId = sdkAppId, roomId = TRTCRoomID.Text(roomId),
+    userId = viewerId, userSig = viewerSignature, publisherId = avatarPublisherId
+))
+```
+
+For either provider, request microphone permission before publishing voice. Call `player.publishAudio()` after connecting. Call `player.disconnect()` before disposing of the view.
+
+## Expressions and lifecycle
+
+Read `controller.defaultEmotion` for the idle setting. Call `controller.setDefaultEmotion(Emotion.HAPPY)` on a live view. An unavailable expression raises `IllegalArgumentException`.
+
+Set the mode per view. The global `drivingServiceMode` option is deprecated. For an existing view, call `controller.setDrivingServiceMode(DrivingServiceMode.RTC)` in a coroutine after the first frame. A mode change ends the old session. Connect a new player after it completes.
+
+For local loading, replace the load call with `AvatarManager.derive(assetPath)`. Call `view.dispose()` when you remove the view permanently.
+
+The initial idle expression is neutral. `onEmotionChange` reports the displayed state and emotion. It can replay the latest change on registration. The request ID can be null while idle.
+
+The callback receives `(EmotionChange, String?)`. The idle setter and the suspending mode switch return `Unit`. A mode switch on a disposed view or during another switch throws `IllegalStateException`.
+
+Wait for each switch to finish. Selecting the current mode again leaves the session running. Overlapping requests fail.
+
+## Migrating from Prism
+
+Use a new Spectrum Avatar ID. For local assets, keep `metadata.json`, `character.bin` and `shared.bin` from the same Spectrum bundle together. Use matching V3 motion data. Prism recordings and assets are incompatible.
+
+Use a server that publishes Spectrum motion data. The managed Agora integration and official TEN extension still target Prism. The native adapter includes Agora and TRTC providers. It does not include a LiveKit provider.

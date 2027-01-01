@@ -1,0 +1,59 @@
+---
+title: "Flutter SDK — Spectrum (2.x)"
+sidebarTitle: "Flutter Spectrum (2.x)"
+description: "Install AvatarKit for Flutter, load a Spectrum Avatar and observe expression changes."
+---
+
+Check the generation badge in [Studio](https://app.spatius.ai). Use a Spectrum Avatar ID with `2.x`. For Prism, follow the [Flutter 1.x reference](/sdk-reference/flutter-sdk/api-reference).
+
+## Install
+
+Use Flutter 3.10+ and Dart 3+ on Android API 24+ (arm64-v8a) or iOS 16+ (arm64). Add the [Flutter package](https://pub.dev/packages/spatius_avatarkit/versions/2.0.0) to `pubspec.yaml` and run `flutter pub get`.
+
+```yaml
+dependencies:
+  spatius_avatarkit: ^2.0.0
+```
+
+The plugin bridges the native renderers. It does not bundle a Flutter RTC provider. Setting a view to RTC mode does not join a room. For packaged RTC clients, see [iOS](/sdk-reference/ios-sdk/spectrum) or [Android](/sdk-reference/android-sdk/spectrum).
+
+## Load and display an Avatar
+
+Import `package:spatius_avatarkit/spatius_avatarkit.dart`. Initialize once with your [App ID](/credentials). Await loading outside `build()` and keep the Avatar in your widget state.
+
+```dart
+await AvatarSDK.initialize(appID: appId, configuration: const Configuration());
+final avatar = await AvatarManager.shared.load(id: avatarId);
+```
+
+Return this widget from `build()`. Store the controller in your State object if you need to update the expression later.
+
+```dart
+AvatarWidget(
+  avatar: avatar,
+  drivingServiceMode: DrivingServiceMode.rtc,
+  onPlatformViewCreated: (controller) {
+    controller.onEmotionChange = (change, requestId) {
+      debugPrint('${change.state.name} ${change.emotion.name} ($requestId)');
+    };
+  },
+)
+```
+
+## Expressions and lifecycle
+
+Use `await controller.setDefaultEmotion(Emotion.happy)` to change the idle expression. An unavailable expression fails with `EMOTION_UNAVAILABLE`. Read the setting with `await controller.getDefaultEmotion()`.
+
+Set `drivingServiceMode` on each `AvatarWidget`. The global option is deprecated. For an existing view, wait for `controller.onFirstRendering` before calling `await controller.setDrivingServiceMode(DrivingServiceMode.rtc)`. Changing modes ends the previous session and keeps the view.
+
+For local loading, use `await AvatarManager.shared.derive(assetPath)` before creating the widget. The native SDK may download missing shared templates.
+
+The initial idle expression is neutral. `onEmotionChange` reports the displayed state and emotion. It can replay the latest change on registration. The request ID can be null while idle.
+
+The callback receives `(EmotionChange, String?)`. The getter returns `Future<Emotion>`. Both setters return `Future<void>`. A failed mode switch raises a `PlatformException` with code `MODE_CHANGE_FAILED`.
+
+Wait for each switch to finish. Selecting the current mode again leaves the session running. Overlapping requests fail.
+
+## Migrating from Prism
+
+Use a new Spectrum Avatar ID. For local assets, keep `metadata.json`, `character.bin` and `shared.bin` from the same Spectrum bundle together. Use matching V3 motion data. Prism recordings and assets are incompatible.

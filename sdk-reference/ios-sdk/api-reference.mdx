@@ -1,15 +1,21 @@
 ---
 title: "iOS SDK Reference"
 description: "Browse the iOS AvatarKit SDK API reference."
-sidebarTitle: "iOS SDK reference"
+sidebarTitle: "iOS Prism (1.x)"
 ---
 
+<Note>
+  This page covers **Prism 1.x**. For a Spectrum Avatar, use the [iOS Spectrum 2.x reference](/sdk-reference/ios-sdk/spectrum).
+</Note>
+
 ## Installation
+
+For [Agora calls](/agora-convoai/client), follow the adapter installation instructions. AvatarKitRTC `1.2.1` requires AvatarKit `1.3.10`. The instructions below install the standalone core.
 
 <Tabs>
 <Tab title="Swift Package Manager">
 
-In Xcode, open **File > Add Package Dependencies**, enter `https://github.com/spatius-ai/avatarkit-ios-release.git`, and select the latest stable release.
+In Xcode, open **File > Add Package Dependencies**, enter `https://github.com/spatius-ai/avatarkit-ios-release.git`, and select exact version `1.3.11`.
 
 </Tab>
 <Tab title="CocoaPods">
@@ -20,7 +26,7 @@ AvatarKit is published to its own [CocoaPods spec repository](https://github.com
 source 'https://github.com/spatius-ai/avatarkit-specs.git'
 source 'https://cdn.cocoapods.org/'
 
-pod 'SpatiusAvatarKit'
+pod 'SpatiusAvatarKit', '1.3.11'
 ```
 
 Then run `pod install --repo-update`.
@@ -30,7 +36,7 @@ The pod is named `SpatiusAvatarKit`, but the module name is unchanged: import it
 </Tab>
 <Tab title="Manual">
 
-Download the latest [AvatarKit.xcframework](https://github.com/spatius-ai/avatarkit-ios-release/releases/latest) from the releases page, unzip, and drag it into your Xcode project. Set **Embed & Sign** in your target's **Frameworks, Libraries, and Embedded Content**.
+Download the Prism 1.3.11 [AvatarKit.xcframework](https://github.com/spatius-ai/avatarkit-ios-release/releases/tag/v1.3.11) from the releases page, unzip, and drag it into your Xcode project. Set **Embed & Sign** in your target's **Frameworks, Libraries, and Embedded Content**.
 
 </Tab>
 </Tabs>

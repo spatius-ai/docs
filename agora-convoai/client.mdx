@@ -27,7 +27,7 @@ For voice calls, grant the client channel access and audio publishing. Spectrum 
 
 ## Connect the client
 
-Choose your generation and platform below. Native iOS and Android support **Prism** only ([support matrix](/reference/sdk-capabilities#integration-support)).
+Choose your generation and platform below. The native examples below use Prism. For Spectrum with a custom server, follow the [iOS 2.x](/sdk-reference/ios-sdk/spectrum) or [Android 2.x](/sdk-reference/android-sdk/spectrum) steps.
 
 <Tabs>
 <Tab title="Web — Prism (1.x GA)">
@@ -205,9 +205,9 @@ See [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) for WebGPU/Web
 </Tab>
 <Tab title="iOS (Prism)">
 
-Install `AvatarKitRTC` with Swift Package Manager or CocoaPods:
+Install `AvatarKitRTC` with Swift Package Manager or CocoaPods. Both resolve AvatarKit `1.3.10` for adapter `1.2.1`. Remove any conflicting core version pin.
 
-In Xcode, open **File > Add Package Dependencies**, enter `https://github.com/spatius-ai/avatarkit-ios-rtc.git`, and select the latest stable release.
+In Xcode, open **File > Add Package Dependencies**, enter `https://github.com/spatius-ai/avatarkit-ios-rtc.git`, and select exact version `1.2.1`.
 
 With CocoaPods, add the Spatius [spec repository](https://github.com/spatius-ai/avatarkit-specs) and the CocoaPods CDN as sources at the top of your `Podfile`. The AvatarKit pods are published to the Spatius spec repository; Agora and other third-party dependencies still come from the CDN.
 
@@ -215,7 +215,7 @@ With CocoaPods, add the Spatius [spec repository](https://github.com/spatius-ai/
 source 'https://github.com/spatius-ai/avatarkit-specs.git'
 source 'https://cdn.cocoapods.org/'
 
-pod 'AvatarKitRTC'
+pod 'AvatarKitRTC', '1.2.1'
 ```
 
 Then run `pod install --repo-update`.
@@ -296,14 +296,15 @@ Your app keeps owning the engine: it creates it, sets the client role, joins and
 </Tab>
 <Tab title="Android (Prism)">
 
-Add the Android RTC package and Agora's Android SDK:
+Add the Prism core SDK, the RTC adapter and Agora's Android SDK:
 
 ```kotlin
-implementation("ai.spatius:avatarkit-rtc:<latest-version>")
+implementation("ai.spatius:avatarkit:1.3.10")
+implementation("ai.spatius:avatarkit-rtc:1.2.1")
 implementation("io.agora.rtc:full-sdk:4.5.2")
 ```
 
-Use the latest stable release from [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc). The RTC package does not bring in Agora's SDK, so your app must declare it. Use Agora 4.5.2: Agora 4.6.x is not supported.
+Use the Prism adapter from [Maven Central](https://central.sonatype.com/artifact/ai.spatius/avatarkit-rtc). The RTC package does not bring in Agora's SDK, so your app must declare it. Use Agora 4.5.2: Agora 4.6.x is not supported.
 
 Initialize AvatarKit in RTC mode, load the Avatar, add its view to a visible `ViewGroup` named `container`, then connect the player:
 
