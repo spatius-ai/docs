@@ -186,7 +186,7 @@ Before submitting an SDK documentation PR, classify the source releases by branc
 
 ## Public SDK API coverage check
 
-For each newly published public API, compare the release-tag source and changelog against the relevant navigable API reference page. Record the method name, signature, defaults, return type, errors and lifecycle semantics, including platform differences such as asynchronous Flutter calls. Verify the exact method name appears in the page and the page is listed in `docs.json`. Record the source release tag and page in the PR; passing site checks alone does not establish API coverage.
+For each newly published public API, compare the release-tag source and changelog against the relevant navigable API reference page. Record the method name, signature, defaults, return type, errors and lifecycle semantics, including platform differences such as asynchronous Flutter calls. Verify the exact method name appears in the page and the page is listed in `docs.json`. When a new SDK generation ships, check platform restrictions in skill.md, llms.txt and scripts/ai-page-notes.mjs against the same tagged APIs and generated Markdown. Distinguish selectable view modes from bundled transports. Record the source release tag and page in the PR; passing site checks alone does not establish API coverage.
 
 ## Reproducible documentation checks
 

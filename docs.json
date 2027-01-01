@@ -148,8 +148,11 @@
           {
             "group": "Native & Flutter",
             "pages": [
+              "sdk-reference/ios-sdk/spectrum",
               "sdk-reference/ios-sdk/api-reference",
+              "sdk-reference/android-sdk/spectrum",
               "sdk-reference/android-sdk/api-reference",
+              "sdk-reference/flutter-sdk/spectrum",
               "sdk-reference/flutter-sdk/api-reference"
             ]
           }

@@ -10,13 +10,16 @@ Spatius renders Avatars locally on the user's device using **AvatarKit**. Pair t
 
 | Track | Platforms | Packages | Best for |
 | --- | --- | --- | --- |
-| **Spectrum** *(Next-gen · `2.x`)* | Web (WebGPU, WebGL2 fallback) | Paired `2.x` Web core + RTC packages (`@2` / `latest`) | Expressive Web avatars with 5 emotions and automatic listening over RTC. |
-| **Prism** *(GA · `1.x`)* | Web, iOS, Android, Flutter | Web `@1` + native mainline packages | Multi-platform RTC (LiveKit / Agora) or Direct Mode audio playback. |
+| **Spectrum** *(Next-gen · `2.x`)* | Web, iOS, Android, Flutter | Use `2.x` for the core and any RTC adapter | Expressive Avatars. Flutter provides rendering without a bundled RTC adapter. |
+| **Prism** *(GA · `1.x`)* | Web, iOS, Android, Flutter | Use `1.x` on each platform | Multi-platform RTC (LiveKit / Agora) or Direct Mode audio playback. |
 
 <CardGroup cols={2}>
   <Card title="Web SDK — Spectrum (2.x)" icon="sparkles" href="/sdk-reference/web-sdk/spectrum">Install the paired `2.x` packages and wire `emotion-changed` over RTC.</Card>
   <Card title="Web SDK — Prism (1.x)" icon="globe" href="/sdk-reference/web-sdk/reference">Prism `1.x` Web core API reference for RTC and Direct Mode.</Card>
   <Card title="Web RTC Adapter" icon="plug" href="/sdk-reference/web-sdk/rtc-adapter">Connect `AvatarPlayer` to LiveKit or Agora rooms.</Card>
+  <Card title="iOS — Spectrum (2.x)" icon="mobile" href="/sdk-reference/ios-sdk/spectrum" />
+  <Card title="Android — Spectrum (2.x)" icon="mobile" href="/sdk-reference/android-sdk/spectrum" />
+  <Card title="Flutter — Spectrum (2.x)" icon="mobile" href="/sdk-reference/flutter-sdk/spectrum" />
   <Card title="iOS, Android & Flutter" icon="mobile" href="/reference/sdk-capabilities">Compare native platform capabilities and packaged RTC providers.</Card>
 </CardGroup>
 

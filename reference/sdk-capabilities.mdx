@@ -24,11 +24,23 @@ For backend HTTP requests, open the [API Reference](/api-reference/overview). Us
 | Web `@spatius/avatarkit@2` (Spectrum `2.x`) | [Web SDK — Spectrum (2.x)](/sdk-reference/web-sdk/spectrum) | Spectrum `2.0.0+` RTC WebGPU/WebGL2 rendering, embedded WASM, protocol negotiation, listening, and `emotion-changed` callbacks. |
 | Web toolchain | [Toolchain Setup](/sdk-reference/web-sdk/toolchain) | Configure bundlers to serve AvatarKit WebAssembly assets correctly. |
 | Web RTC Adapter `@spatius/avatarkit-rtc` | [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) | Render avatar output from LiveKit or Agora RTC providers on Web. |
-| iOS AvatarKit | [iOS SDK Reference](/sdk-reference/ios-sdk/api-reference) | Native iOS AvatarKit methods, enums, callbacks, and rendering controls. |
-| Android AvatarKit | [Android SDK Reference](/sdk-reference/android-sdk/api-reference) | Native Android AvatarKit methods, enums, callbacks, and rendering controls. |
-| Flutter `spatius_avatarkit` | [Flutter SDK Reference](/sdk-reference/flutter-sdk/api-reference) | Flutter setup, Direct Mode, state callbacks, and demos. |
+| iOS AvatarKit | [iOS Prism 1.x](/sdk-reference/ios-sdk/api-reference) | Native iOS AvatarKit methods, enums, callbacks, and rendering controls. |
+| Android AvatarKit | [Android Prism 1.x](/sdk-reference/android-sdk/api-reference) | Native Android AvatarKit methods, enums, callbacks, and rendering controls. |
+| Flutter `spatius_avatarkit` | [Flutter Prism 1.x](/sdk-reference/flutter-sdk/api-reference) | Flutter setup, Direct Mode, state callbacks, and demos. |
+
+## Mobile SDKs by generation
+
+| Platform | Spectrum 2.x | Prism 1.x |
+| --- | --- | --- |
+| iOS | [Rendering and RTC](/sdk-reference/ios-sdk/spectrum) | [Prism API](/sdk-reference/ios-sdk/api-reference) |
+| Android | [Rendering and RTC](/sdk-reference/android-sdk/spectrum) | [Prism API](/sdk-reference/android-sdk/api-reference) |
+| Flutter | [Rendering and expressions](/sdk-reference/flutter-sdk/spectrum) | [Prism API](/sdk-reference/flutter-sdk/api-reference) |
+
+Both native 2.x adapters support Agora and Tencent TRTC. Neither bundles LiveKit. Flutter ships without an RTC adapter. Use a compatible Spectrum publisher for 2.x sessions. Managed Agora Convo AI and the official TEN extension still use Prism.
 
 ## Client SDK capabilities
+
+The mobile API entries below describe Prism 1.x. Use the Spectrum references above for 2.x.
 
 | Capability | Web | iOS | Android | Flutter |
 | --- | --- | --- | --- | --- |
@@ -64,6 +76,8 @@ For backend HTTP requests, open the [API Reference](/api-reference/overview). Us
 | `@spatius/avatarkit-rtc` | Web RTC transport adapter for LiveKit and Agora providers. | [RTC Adapter](/sdk-reference/web-sdk/rtc-adapter) |
 
 ## Integration support
+
+For Spectrum over Agora with a custom server, see the [mobile SDKs by generation](#mobile-sdks-by-generation).
 
 | Integration | Web | iOS | Android | Flutter | Server-side component |
 | --- | --- | --- | --- | --- | --- |
